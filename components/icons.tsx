@@ -25,19 +25,20 @@ const base = (size: number) => ({
 
 /**
  * `brand` draws it in Instagram's own gradient instead of the text colour.
- * The gradient has a fixed id, so use `brand` once per page.
+ * Give each branded icon on a page its own `gradientId`.
  */
 export function InstagramIcon({
   size = 14,
   brand = false,
-}: IconProps & { brand?: boolean }) {
-  const paint = brand ? "url(#instagram-gradient)" : "currentColor";
+  gradientId = "instagram-gradient",
+}: IconProps & { brand?: boolean; gradientId?: string }) {
+  const paint = brand ? `url(#${gradientId})` : "currentColor";
   return (
     <svg {...base(size)} stroke={paint}>
       {brand && (
         <defs>
           <radialGradient
-            id="instagram-gradient"
+            id={gradientId}
             gradientUnits="userSpaceOnUse"
             cx="6"
             cy="24"

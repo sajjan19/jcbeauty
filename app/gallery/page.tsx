@@ -3,6 +3,7 @@ import Link from "next/link";
 import { business, gallery } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
 import { GalleryGrid } from "@/components/gallery-grid";
+import { InstagramIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -27,6 +28,11 @@ export default function GalleryPage() {
           rel="noopener noreferrer"
           className="btn btn-outline"
         >
+          <InstagramIcon
+            size={16}
+            brand
+            gradientId="instagram-gradient-gallery"
+          />
           More on Instagram
         </a>
       </PageHeader>
