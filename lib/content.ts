@@ -226,7 +226,7 @@ export const services: Service[] = [
     slug: "nano-infusion-pdrn",
     name: "Nano Infusion with PDRN",
     category: "skin",
-    price: 150,
+    price: 225,
     durationMinutes: 90,
     summary:
       "A gentler, needle-free alternative to microneedling, pressing a PDRN serum into the skin's surface.",
@@ -240,7 +240,7 @@ export const services: Service[] = [
     slug: "nano-infusion-exosomes",
     name: "Nano Infusion with Exosomes",
     category: "skin",
-    price: 200,
+    price: 275,
     durationMinutes: 90,
     summary:
       "A gentler, needle-free alternative to microneedling, pressing an exosome serum into the skin's surface.",
