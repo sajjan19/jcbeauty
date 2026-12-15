@@ -575,6 +575,8 @@ export type Certification = {
   /** The academy, brand or body that issued it. */
   issuer: string;
   year?: number;
+  /** A photo of the certificate in public/about/certificates/. */
+  image?: string;
 };
 
 /**
@@ -609,9 +611,24 @@ export const about = {
   portrait: "/about/japman.jpg" as string | null,
   /** From her certificates of completion. Emptying the list hides the section. */
   certifications: [
-    { name: "All-In-One Brow Artistry", issuer: "MJP Beauty", year: 2026 },
-    { name: "Korean Lash Lift", issuer: "Vancity Beauty Lounge", year: 2026 },
-    { name: "Microneedling & Nano Infusion", issuer: "The Beauty Haus Collective", year: 2026 },
+    {
+      name: "All-In-One Brow Artistry",
+      issuer: "MJP Beauty",
+      year: 2026,
+      image: "/about/certificates/brow-artistry.jpg",
+    },
+    {
+      name: "Korean Lash Lift",
+      issuer: "Vancity Beauty Lounge",
+      year: 2026,
+      image: "/about/certificates/korean-lash-lift.jpg",
+    },
+    {
+      name: "Microneedling & Nano Infusion",
+      issuer: "The Beauty Haus Collective",
+      year: 2026,
+      image: "/about/certificates/microneedling-nano-infusion.jpg",
+    },
   ] as Certification[],
 };
 
