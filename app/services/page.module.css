@@ -189,3 +189,15 @@
   font-size: 1.75rem;
   margin: 0;
 }
+
+.certified {
+  margin: calc(var(--sp-2) * -1) 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.certified a {
+  color: var(--char);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

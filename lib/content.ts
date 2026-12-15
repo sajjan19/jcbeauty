@@ -22,7 +22,7 @@ export const business = {
    * want a fuller sentence than the page itself does.
    */
   description:
-    "Brow lamination, threading, tinting, Korean lash lifts, microneedling and nano infusion in Vancouver. Fuller, softer, more defined brows, tailored to your face.",
+    "Certified Vancouver esthetician offering brow lamination, threading, tinting, Korean lash lifts, microneedling and nano infusion. Fuller, softer, more defined brows, tailored to your face.",
   city: "Vancouver, BC",
 
   /**
@@ -577,6 +577,10 @@ export type Certification = {
   year?: number;
   /** A photo of the certificate in public/about/certificates/. */
   image?: string;
+  /** The service group it covers, so the services page can mention it. */
+  category: ServiceCategory;
+  /** How it reads mid-sentence, e.g. "Certified in Korean lash lifts". */
+  short: string;
 };
 
 /**
@@ -616,18 +620,24 @@ export const about = {
       issuer: "MJP Beauty",
       year: 2026,
       image: "/about/certificates/brow-artistry.jpg",
+      category: "brows",
+      short: "brow artistry",
     },
     {
       name: "Korean Lash Lift",
       issuer: "Vancity Beauty Lounge",
       year: 2026,
       image: "/about/certificates/korean-lash-lift.jpg",
+      category: "lashes",
+      short: "Korean lash lifts",
     },
     {
       name: "Microneedling & Nano Infusion",
       issuer: "The Beauty Haus Collective",
       year: 2026,
       image: "/about/certificates/microneedling-nano-infusion.jpg",
+      category: "skin",
+      short: "microneedling & nano infusion",
     },
   ] as Certification[],
 };
@@ -652,6 +662,10 @@ export const faqs = [
   {
     q: "How many skin treatments will I need?",
     a: "It depends on your skin and what you're after. Many people book a short course a few weeks apart. We'll talk it through at your consultation.",
+  },
+  {
+    q: "Are you certified?",
+    a: "Yes. I've completed certified training in all-in-one brow artistry with MJP Beauty, Korean lash lifts with Vancity Beauty Lounge and microneedling and nano infusion with The Beauty Haus Collective. You can see each certificate on the About page.",
   },
   {
     q: "Is a deposit required?",

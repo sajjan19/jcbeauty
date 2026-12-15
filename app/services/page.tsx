@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  about,
   comingSoon,
   deposit,
   serviceCategories,
@@ -13,7 +14,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Services & Prices",
   description:
-    "Brow lamination, sculpting, tinting, Korean lash lifts, microneedling and nano infusion in Vancouver. Full service list with prices and appointment lengths.",
+    "Brow lamination, sculpting, tinting, Korean lash lifts, microneedling and nano infusion from a certified Vancouver esthetician. Full service list with prices and appointment lengths.",
 };
 
 export default function ServicesPage() {
@@ -32,7 +33,11 @@ export default function ServicesPage() {
       <section className="section-sm">
         <div className="container">
           <div className={styles.list}>
-            {serviceCategories.map((category) => (
+            {serviceCategories.map((category) => {
+              const cert = about.certifications.find(
+                (c) => c.category === category.id,
+              );
+              return (
               <section
                 key={category.id}
                 id={category.id}
@@ -42,6 +47,12 @@ export default function ServicesPage() {
                 <h2 id={`${category.id}-title`} className={styles.groupTitle}>
                   {category.label}
                 </h2>
+                {cert && (
+                  <p className={styles.certified}>
+                    Certified in {cert.short}, {cert.issuer}.{" "}
+                    <Link href="/about#certifications">See certificate</Link>
+                  </p>
+                )}
                 {services
                   .filter((service) => service.category === category.id)
                   .map((service) => (
@@ -83,7 +94,8 @@ export default function ServicesPage() {
                   </article>
                 ))}
               </section>
-            ))}
+              );
+            })}
 
             {/* No price, no length, nothing to click: it isn't bookable yet. */}
             {comingSoon.map((item) => (

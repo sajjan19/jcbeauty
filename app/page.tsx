@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  about,
   business,
   gallery,
   home,
@@ -44,6 +45,18 @@ export default function HomePage() {
                   View Prices
                 </Link>
               </div>
+
+              {about.certifications.length > 0 && (
+                <p className={styles.heroCertified}>
+                  Certified in{" "}
+                  {about.certifications
+                    .map((c) => c.short)
+                    .join(", ")
+                    .replace(/, ([^,]*)$/, " and $1")}
+                  .{" "}
+                  <Link href="/about#certifications">See certificates</Link>
+                </p>
+              )}
 
               <div className={styles.heroMeta}>
                 <div className={styles.metaItem}>

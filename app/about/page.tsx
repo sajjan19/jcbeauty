@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: `About ${business.artist}`,
-  description: `Meet ${business.artist}, an esthetician in ${business.city} specialising in brow lamination, sculpting, tinting, lash lifts and skin treatments.`,
+  description: `Meet ${business.artist}, a certified esthetician in ${business.city} specialising in brow lamination, sculpting, tinting, lash lifts and skin treatments.`,
 };
 
 export default function AboutPage() {
@@ -65,7 +65,11 @@ export default function AboutPage() {
 
           {/* Hidden when the certifications list in content.ts is empty. */}
           {about.certifications.length > 0 && (
-            <section className={styles.certs} aria-labelledby="certs-title">
+            <section
+              id="certifications"
+              className={styles.certs}
+              aria-labelledby="certs-title"
+            >
               <p className="eyebrow">Training</p>
               <h2 id="certs-title" className={styles.certsTitle}>
                 Certifications
