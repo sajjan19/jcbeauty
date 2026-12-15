@@ -85,7 +85,7 @@ export default function HomePage() {
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
               <p className="eyebrow">Services</p>
-              <h2>Brows, lashes &amp; skin.</h2>
+              <h2>Skin, brows &amp; lashes.</h2>
             </div>
             <Link href="/services" className="btn btn-outline btn-sm">
               All Services
@@ -132,8 +132,8 @@ export default function HomePage() {
               <span className={styles.stepNumber}>01</span>
               <h3 className={styles.stepTitle}>Consultation</h3>
               <p className={styles.stepBody}>
-                We talk through what you want and what your brows, lashes or
-                skin can take, so there are no surprises later.
+                We talk through what you want and what your skin, brows or
+                lashes can take, so there are no surprises later.
               </p>
             </div>
             <div>
@@ -148,7 +148,7 @@ export default function HomePage() {
               <span className={styles.stepNumber}>03</span>
               <h3 className={styles.stepTitle}>The service</h3>
               <p className={styles.stepBody}>
-                Brows, lashes or skin. Whichever you booked, it&apos;s done
+                Skin, brows or lashes. Whichever you booked, it&apos;s done
                 unhurried in a private studio.
               </p>
             </div>

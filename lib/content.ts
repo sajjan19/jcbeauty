@@ -16,7 +16,7 @@ export const business = {
   tagline: "Vancouver Esthetician",
   /** Shown in the hero, under the headline. */
   intro:
-    "Brows, lashes and skin, cared for one client at a time in a private Vancouver studio.",
+    "Skin, brows and lashes, cared for one client at a time in a private Vancouver studio.",
   /**
    * The longer version, for search results and link previews only. Those
    * want a fuller sentence than the page itself does.
@@ -80,9 +80,9 @@ export type ServiceCategory = "brows" | "lashes" | "skin";
 
 /** In the order they're listed on the site. */
 export const serviceCategories: { id: ServiceCategory; label: string }[] = [
+  { id: "skin", label: "Skin" },
   { id: "brows", label: "Brows" },
   { id: "lashes", label: "Lashes" },
-  { id: "skin", label: "Skin" },
 ];
 
 export type Service = {

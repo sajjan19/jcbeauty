@@ -22,7 +22,7 @@ export default function ServicesPage() {
       <PageHeader
         eyebrow="Services"
         title="Services & price list."
-        lede="Brows, lashes and skin. Every appointment starts with a consultation. Not sure which to pick? Message me and I'll help you choose."
+        lede="Skin, brows and lashes. Every appointment starts with a consultation. Not sure which to pick? Message me and I'll help you choose."
       >
         <Link href="/book" className="btn">
           Book an Appointment

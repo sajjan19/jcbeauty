@@ -23,35 +23,46 @@ export default function InfoPage() {
         <div className="container">
           {/* One card per kind of service: what to do before, what after. */}
           <div id="pre-appointment" className={styles.guides}>
-            {careGuides.map((guide) => (
-              <section
-                key={guide.category}
-                id={guide.category}
-                className={styles.block}
-              >
-                <p className="eyebrow">
-                  {serviceCategories.find((c) => c.id === guide.category)?.label}
-                </p>
-                <div className={styles.columns}>
-                  <div>
-                    <h3 className={styles.guideTitle}>Before you come in</h3>
-                    <ul className={styles.checkList}>
-                      {guide.before.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
+            {[...careGuides]
+              .sort(
+                (a, b) =>
+                  serviceCategories.findIndex((c) => c.id === a.category) -
+                  serviceCategories.findIndex((c) => c.id === b.category),
+              )
+              .map((guide) => (
+                <section
+                  key={guide.category}
+                  id={guide.category}
+                  className={styles.block}
+                >
+                  <p className="eyebrow">
+                    {
+                      serviceCategories.find((c) => c.id === guide.category)
+                        ?.label
+                    }
+                  </p>
+                  <div className={styles.columns}>
+                    <div>
+                      <h3 className={styles.guideTitle}>Before you come in</h3>
+                      <ul className={styles.checkList}>
+                        {guide.before.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div
+                      id={guide.category === "brows" ? "aftercare" : undefined}
+                    >
+                      <h3 className={styles.guideTitle}>Once you leave</h3>
+                      <ul className={styles.checkList}>
+                        {guide.after.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <div id={guide.category === "brows" ? "aftercare" : undefined}>
-                    <h3 className={styles.guideTitle}>Once you leave</h3>
-                    <ul className={styles.checkList}>
-                      {guide.after.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </section>
-            ))}
+                </section>
+              ))}
             <p className="hint">
               Not sure whether something applies to you? Message me before
               booking and we&apos;ll work it out. The first 24 hours after any
