@@ -63,7 +63,7 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Hidden until real certifications are listed in content.ts. */}
+          {/* Hidden when the certifications list in content.ts is empty. */}
           {about.certifications.length > 0 && (
             <section className={styles.certs} aria-labelledby="certs-title">
               <p className="eyebrow">Training</p>

@@ -607,15 +607,11 @@ export const about = {
    * Leave null to show the logo instead.
    */
   portrait: "/about/japman.jpg" as string | null,
-  /**
-   * TODO: lorem ipsum placeholders — replace with her real certifications.
-   * Keep them obviously fake until then, so nothing reads as a real
-   * credential. Emptying the list hides the section entirely.
-   */
+  /** From her certificates of completion. Emptying the list hides the section. */
   certifications: [
-    { name: "Lorem Ipsum Dolor", issuer: "Consectetur Academy", year: 2024 },
-    { name: "Sit Amet Certificate", issuer: "Adipiscing Institute", year: 2024 },
-    { name: "Elit Sed Do", issuer: "Eiusmod Tempor Studio", year: 2025 },
+    { name: "All-In-One Brow Artistry", issuer: "MJP Beauty", year: 2026 },
+    { name: "Korean Lash Lift", issuer: "Vancity Beauty Lounge", year: 2026 },
+    { name: "Microneedling & Nano Infusion", issuer: "The Beauty Haus Collective", year: 2026 },
   ] as Certification[],
 };
 

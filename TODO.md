@@ -96,7 +96,6 @@ with Japman's prices and lengths. Some of the wording is still mine rather than 
   number that used to be on the contact page.
 - **The business card designs still show the street address**, which is now
   deliberately private on the site. The cards live in a Claude artifact.
-- **The certifications on the About page are lorem ipsum.**
 - **The hero photograph is AI generated.**
 - **No sitemap, robots file or structured data**, which is most of what would
   help her show up in local searches for an esthetician in Vancouver.
