@@ -25,6 +25,13 @@ export const metadata: Metadata = {
     template: `%s | ${business.name}`,
   },
   description: business.description,
+  // Full-screen when opened from a phone's home screen.
+  appleWebApp: {
+    capable: true,
+    title: business.name,
+    statusBarStyle: "default",
+  },
+  icons: { apple: "/icons/site-180.png" },
   openGraph: {
     title: `${business.name} | ${business.tagline}`,
     description: business.description,
