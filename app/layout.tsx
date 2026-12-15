@@ -38,8 +38,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // data-scroll-behavior: Next jumps straight to the top of a new page
+  // instead of smooth-scrolling there, which got cut off mid-way. In-page
+  // links (like "See certificates") still scroll smoothly.
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html
+      lang="en"
+      className={`${serif.variable} ${sans.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <a className="skip-link" href="#main">
           Skip to content
