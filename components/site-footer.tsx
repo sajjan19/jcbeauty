@@ -54,9 +54,9 @@ export function SiteFooter() {
                   href={business.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${styles.handle} ${styles.instagram}`}
+                  className={styles.handle}
                 >
-                  <InstagramIcon />@{business.instagram}
+                  <InstagramIcon brand />@{business.instagram}
                 </a>
               </li>
               <li>

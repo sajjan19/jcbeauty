@@ -23,12 +23,37 @@ const base = (size: number) => ({
   style: { flex: "none", verticalAlign: "-0.12em" },
 });
 
-export function InstagramIcon({ size = 14 }: IconProps) {
+/**
+ * `brand` draws it in Instagram's own gradient instead of the text colour.
+ * The gradient has a fixed id, so use `brand` once per page.
+ */
+export function InstagramIcon({
+  size = 14,
+  brand = false,
+}: IconProps & { brand?: boolean }) {
+  const paint = brand ? "url(#instagram-gradient)" : "currentColor";
   return (
-    <svg {...base(size)}>
+    <svg {...base(size)} stroke={paint}>
+      {brand && (
+        <defs>
+          <radialGradient
+            id="instagram-gradient"
+            gradientUnits="userSpaceOnUse"
+            cx="6"
+            cy="24"
+            r="26"
+          >
+            <stop offset="0" stopColor="#fdf497" />
+            <stop offset="0.1" stopColor="#fdf497" />
+            <stop offset="0.45" stopColor="#fd5949" />
+            <stop offset="0.65" stopColor="#d6249f" />
+            <stop offset="0.95" stopColor="#285aeb" />
+          </radialGradient>
+        </defs>
+      )}
       <rect x="2" y="2" width="20" height="20" rx="5" />
       <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="17.5" cy="6.5" r="1.2" fill={paint} stroke="none" />
     </svg>
   );
 }
