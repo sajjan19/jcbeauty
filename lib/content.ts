@@ -106,7 +106,7 @@ export const services: Service[] = [
     slug: "brow-sculpt",
     name: "Brow Sculpt",
     category: "brows",
-    price: 15,
+    price: 20,
     durationMinutes: 30,
     summary:
       "Brow mapping and threading, for a clean shape without any wax.",
@@ -120,7 +120,7 @@ export const services: Service[] = [
     slug: "brow-sculpt-tint",
     name: "Brow Sculpt + Tint",
     category: "brows",
-    price: 30,
+    price: 35,
     durationMinutes: 45,
     summary:
       "Brow mapping and threading, finished with a tint matched to your colouring.",
@@ -198,7 +198,7 @@ export const services: Service[] = [
     slug: "microneedling-pdrn",
     name: "Microneedling with PDRN",
     category: "skin",
-    price: 150,
+    price: 225,
     durationMinutes: 90,
     summary:
       "Microneedling finished with a PDRN serum, for skin that looks smoother and more even.",
@@ -212,7 +212,7 @@ export const services: Service[] = [
     slug: "microneedling-exosomes",
     name: "Microneedling with Exosomes",
     category: "skin",
-    price: 200,
+    price: 275,
     durationMinutes: 90,
     summary:
       "Microneedling finished with an exosome serum, for a brighter, more refreshed look.",
@@ -388,7 +388,7 @@ export function careGuideFor(slug: string): CareGuide | undefined {
  * Set to null if she ever stops taking deposits.
  */
 export const deposit = {
-  /** The same on every service, including the $15 sculpt. */
+  /** The same on every service, including the $20 sculpt. */
   amount: 10,
   refundable: false,
   /** Where the deposit is sent. Follows her contact address unless changed. */
