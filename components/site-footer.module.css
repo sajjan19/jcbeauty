@@ -18,6 +18,15 @@
   gap: var(--sp-2);
 }
 
+/* Only the icon takes the colour; the number and address stay as text. */
+.phone svg {
+  color: #4cc276;
+}
+
+.email svg {
+  color: #5aa8f0;
+}
+
 /* An email or a street address is longer than a nav link. */
 .wrap {
   overflow-wrap: anywhere;

@@ -23,7 +23,7 @@ export function SiteFooter() {
             <ul className={styles.list}>
               {business.phone && telHref && (
                 <li>
-                  <a href={telHref} className={styles.handle}>
+                  <a href={telHref} className={`${styles.handle} ${styles.phone}`}>
                     <PhoneIcon />
                     {business.phone}
                   </a>
@@ -32,7 +32,7 @@ export function SiteFooter() {
               {hasEmail && (
                 <li>
                   <a
-                    className={`${styles.wrap} ${styles.handle}`}
+                    className={`${styles.wrap} ${styles.handle} ${styles.email}`}
                     href={`mailto:${business.email}`}
                   >
                     <EmailIcon />
