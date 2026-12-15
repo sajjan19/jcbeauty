@@ -118,8 +118,16 @@ The admin area is excluded from search engines. Sessions last 14 days.
 
 ## Deploying
 
-The database is a single SQLite file, so the host **must give you a persistent
-disk**. Render, Railway, Fly.io, or any VPS work as-is with no code changes.
+The live site runs on **Railway** at https://jcbeautylounge.ca (Japman's
+Railway account, Hobby plan). Every push to `main` on GitHub deploys
+automatically. The domain is registered at Namecheap; its DNS has an ALIAS for
+`@` and a CNAME for `www` pointing at Railway, plus two `_railway-verify` TXT
+records.
+
+The database is a single SQLite file on a Railway volume mounted at `/data`
+(`DATABASE_PATH=/data/jcbeauty.db`), so bookings survive restarts and deploys.
+Any host with a persistent disk (Render paid, Fly.io, a VPS) would also work
+with no code changes.
 
 > **Careful:** on Vercel or Netlify's serverless runtime the filesystem is
 > ephemeral — every booking would be wiped on redeploy. To use those, the data

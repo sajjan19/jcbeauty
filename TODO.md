@@ -8,20 +8,17 @@ needs, so none of it has to be worked out again from scratch.
 Decided: fully automatic, sent 24 hours before the appointment, by both
 email and text.
 
-Not started, because it can't run on the current hosting. What it needs
-first, none of which is code:
+Not started. Hosting (Railway, always on, persistent database) and the domain
+(jcbeautylounge.ca, needed because email providers only send from an address
+at a domain you control) are now in place. Still needed, none of which is
+code:
 
-- **A paid Render instance with a disk** (~$7/month). Free instances sleep
-  and lose their database, so anything scheduled is lost with it. This is the
-  same change the database needs anyway (see below).
-- **A domain**, around $15/year. Email providers will only send from an
-  address at a domain you control — a Hotmail address can't be the sender.
 - **A Twilio account** for texts: a Canadian number is roughly $1–2/month
   plus about a cent a message. Carriers also require the number to be
   registered for business messaging before they will deliver, which takes a
   few days.
-- **Something to run on a schedule.** A Render cron job is the simplest once
-  the instance is paid.
+- **Something to run on a schedule.** A Railway cron service calling a
+  protected endpoint is the simplest.
 
 When those exist, the build is roughly: a `reminders_sent` table with a
 unique index on (booking, channel) so nothing sends twice; message templates;
@@ -54,18 +51,6 @@ Three shapes worth choosing between:
 Also to decide: whether clients see their own progress when booking, or
 whether it stays in the admin so she can offer it in person.
 
-**Wait for the persistent database first.** Visit counts reset when the free
-instance wipes its database, and a loyalty program that forgets your visits
-is worse than not having one.
-
-## Bookings disappear from the live site
-
-Free Render instances have no persistent disk, so the database is wiped on
-every deploy and whenever the instance restarts after idling. Fine for
-demonstrating, not for real clients.
-
-`render.yaml` carries the exact five lines to fix it. It needs a paid
-instance, around $7/month, and no code changes.
 
 ## Have the intake form read properly
 
