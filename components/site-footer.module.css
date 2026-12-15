@@ -27,6 +27,46 @@
   color: #5aa8f0;
 }
 
+.instagram svg {
+  color: #f0609a;
+}
+
+.location svg {
+  color: #f06a5a;
+}
+
+/* Logo, name and a one-line description above the columns. */
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-6);
+  padding-bottom: var(--sp-6);
+  margin-bottom: var(--sp-7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--shell);
+  text-decoration: none;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.brandLine {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--taupe);
+  font-size: 0.9375rem;
+}
+
 /* An email or a street address is longer than a nav link. */
 .wrap {
   overflow-wrap: anywhere;

@@ -7,6 +7,7 @@ import {
   LocationIcon,
   PhoneIcon,
 } from "./icons";
+import { Logo } from "./logo";
 import styles from "./site-footer.module.css";
 
 export function SiteFooter() {
@@ -17,6 +18,14 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className="container">
+        <div className={styles.brand}>
+          <Link href="/" className={styles.brandLink}>
+            <Logo size={52} />
+            <span className={styles.brandName}>{business.artist}</span>
+          </Link>
+          <p className={styles.brandLine}>{business.footerLine}</p>
+        </div>
+
         <div className={styles.grid}>
           <div>
             <p className={styles.colTitle}>Contact</p>
@@ -45,7 +54,7 @@ export function SiteFooter() {
                   href={business.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={styles.handle}
+                  className={`${styles.handle} ${styles.instagram}`}
                 >
                   <InstagramIcon />@{business.instagram}
                 </a>
@@ -53,7 +62,7 @@ export function SiteFooter() {
               <li>
                 {business.showAddress ? (
                   <a
-                    className={`${styles.wrap} ${styles.handle}`}
+                    className={`${styles.wrap} ${styles.handle} ${styles.location}`}
                     href={mapsUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -63,7 +72,7 @@ export function SiteFooter() {
                   </a>
                 ) : (
                   /* No map link: there's nowhere specific to send them yet. */
-                  <span className={`${styles.wrap} ${styles.handle}`}>
+                  <span className={`${styles.wrap} ${styles.handle} ${styles.location}`}>
                     <LocationIcon />
                     {business.area}
                   </span>

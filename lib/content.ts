@@ -23,6 +23,9 @@ export const business = {
    */
   description:
     "Certified Vancouver esthetician offering brow lamination, threading, tinting, Korean lash lifts, microneedling and nano infusion. Fuller, softer, more defined brows, tailored to your face.",
+  /** The one-liner beside the logo in the footer. */
+  footerLine:
+    "A certified esthetician for skin, brows and lashes, in a private Vancouver studio by appointment only.",
   city: "Vancouver, BC",
 
   /**
