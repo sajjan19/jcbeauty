@@ -201,3 +201,14 @@ p.hoursNote {
     grid-template-columns: 1fr;
   }
 }
+
+/* An eyebrow label with its drawn icon in front. */
+.labelWithIcon {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.labelWithIcon > svg {
+  color: var(--accent);
+}

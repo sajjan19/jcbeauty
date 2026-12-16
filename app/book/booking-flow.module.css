@@ -246,6 +246,13 @@
   transform: translateY(-2px);
 }
 
+/* The service name with its category icon in front. */
+.serviceNameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
 .serviceSelected {
   border-color: var(--char);
   background: var(--shell);
@@ -457,6 +464,10 @@
   max-width: 640px;
   margin: 0 auto;
   text-align: center;
+}
+
+.confirmIcon {
+  margin: 0 auto var(--sp-5);
 }
 
 .confirmTitle {

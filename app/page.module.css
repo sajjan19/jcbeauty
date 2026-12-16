@@ -308,13 +308,20 @@
   gap: var(--sp-6);
 }
 
+/* The step number with its drawn icon beside it. */
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
 .stepNumber {
   font-family: var(--font-display);
   font-size: 2.25rem;
   color: var(--taupe);
   line-height: 1;
   display: block;
-  margin-bottom: var(--sp-3);
 }
 
 .stepTitle {
@@ -347,11 +354,38 @@
 }
 
 .ctaPanel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--char);
   color: var(--shell);
   text-align: center;
   padding: var(--sp-8) var(--sp-5);
   border-radius: var(--radius-lg);
+}
+
+/* Faint, off to the right and partly cropped, behind the text. */
+.ctaArt {
+  position: absolute;
+  right: -30px;
+  bottom: -110px;
+  z-index: -1;
+  color: var(--accent);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ctaArt path {
+  stroke-width: 1.5;
+}
+
+@media (max-width: 700px) {
+  .ctaArt {
+    width: 240px;
+    height: 240px;
+    right: -70px;
+    bottom: -70px;
+  }
 }
 
 .ctaTitle {

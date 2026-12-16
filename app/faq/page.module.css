@@ -59,6 +59,9 @@
 }
 
 .groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
   font-size: 1.75rem;
   margin: 0 0 var(--sp-5);
 }

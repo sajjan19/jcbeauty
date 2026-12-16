@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BrowStroke, CategoryIcon } from "@/components/motifs";
+import { BrowStroke, CategoryIcon, LineIcon } from "@/components/motifs";
 import {
   about,
   business,
@@ -209,7 +209,10 @@ export default function HomePage() {
 
           <div className={styles.steps}>
             <div>
-              <span className={styles.stepNumber}>01</span>
+              <div className={styles.stepHead}>
+                <span className={styles.stepNumber}>01</span>
+                <LineIcon name="consult" size={34} />
+              </div>
               <h3 className={styles.stepTitle}>Consultation</h3>
               <p className={styles.stepBody}>
                 We talk through what you want and what your skin, brows or
@@ -217,7 +220,10 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <span className={styles.stepNumber}>02</span>
+              <div className={styles.stepHead}>
+                <span className={styles.stepNumber}>02</span>
+                <LineIcon name="plan" size={34} />
+              </div>
               <h3 className={styles.stepTitle}>A plan for you</h3>
               <p className={styles.stepBody}>
                 Brows are mapped to your facial proportions and skin is
@@ -225,7 +231,10 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <span className={styles.stepNumber}>03</span>
+              <div className={styles.stepHead}>
+                <span className={styles.stepNumber}>03</span>
+                <LineIcon name="service" size={34} />
+              </div>
               <h3 className={styles.stepTitle}>The service</h3>
               <p className={styles.stepBody}>
                 Skin, brows or lashes. Whichever you booked, it&apos;s done
@@ -233,7 +242,10 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <span className={styles.stepNumber}>04</span>
+              <div className={styles.stepHead}>
+                <span className={styles.stepNumber}>04</span>
+                <LineIcon name="aftercare" size={34} />
+              </div>
               <h3 className={styles.stepTitle}>Aftercare</h3>
               <p className={styles.stepBody}>
                 You leave knowing exactly how to look after your results, so
@@ -273,6 +285,13 @@ export default function HomePage() {
       <section className={styles.cta}>
         <div className="container">
           <div className={styles.ctaPanel}>
+            {/* A faint brow-and-eye drawing behind the text. */}
+            <LineIcon
+              name="browAndEye"
+              size={340}
+              large
+              className={styles.ctaArt}
+            />
             <h2 className={styles.ctaTitle}>Ready when you are.</h2>
             <p className={styles.ctaBody}>
               Pick your service, choose a time that works and I&apos;ll confirm

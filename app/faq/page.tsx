@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CategoryIcon, LineIcon } from "@/components/motifs";
 import { faqGroups } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
 import { FaqNav } from "./faq-nav";
@@ -56,6 +57,11 @@ export default function FaqPage() {
                 aria-labelledby={`${group.id}-title`}
               >
                 <h2 id={`${group.id}-title`} className={styles.groupTitle}>
+                  {group.category ? (
+                    <CategoryIcon category={group.category} size={32} />
+                  ) : (
+                    <LineIcon name="calendar" size={32} />
+                  )}
                   {group.label}
                 </h2>
                 <div className={styles.faqs}>

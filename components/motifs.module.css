@@ -70,3 +70,16 @@
     transform: scale(1);
   }
 }
+
+/* ── Larger, quieter variants ─────────────────────────────────────── */
+
+/* Big icons keep a hairline stroke instead of scaling it up. */
+.icon.fine path {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.icon.slow path {
+  animation-duration: 1.4s;
+  animation-delay: calc(0.2s + var(--i) * 160ms);
+}

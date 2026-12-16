@@ -16,6 +16,7 @@ import {
   parseTime,
 } from "@/lib/time";
 import { Calendar } from "@/components/calendar";
+import { CategoryIcon, LineIcon } from "@/components/motifs";
 import { AddToCalendar } from "@/components/add-to-calendar";
 import {
   fetchMonthAvailability,
@@ -273,7 +274,10 @@ export function BookingFlow({
                   onClick={() => chooseService(s)}
                 >
                   <span className={styles.serviceMain}>
-                    <span className={styles.serviceName}>{s.name}</span>
+                    <span className={styles.serviceNameRow}>
+                      <CategoryIcon category={s.category} size={24} />
+                      <span className={styles.serviceName}>{s.name}</span>
+                    </span>
                     <span className={styles.serviceSummary}>{s.summary}</span>
                   </span>
                   <span className={styles.serviceMeta}>
@@ -583,6 +587,7 @@ function Confirmation({
 }) {
   return (
     <div className={styles.confirmation}>
+      <LineIcon name="booked" size={72} className={styles.confirmIcon} />
       <p className="eyebrow">Request received</p>
       <h2 className={styles.confirmTitle}>Thank you. You&apos;re on my list.</h2>
 

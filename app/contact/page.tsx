@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LineIcon, PolicyIcon } from "@/components/motifs";
+import { EmailIcon, InstagramIcon, LocationIcon, PhoneIcon } from "@/components/icons";
 import {
   business,
   dayNames,
@@ -45,9 +47,10 @@ export default function ContactPage() {
                     rel="noopener noreferrer"
                     className={styles.card}
                   >
-                    <span className={`eyebrow ${styles.cardLabel}`}>
-                      Instagram
-                    </span>
+                    <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                        <InstagramIcon size={13} />
+                        Instagram
+                      </span>
                     <span className={styles.cardBody}>
                       <span className={styles.cardValue}>
                         @{business.instagram}
@@ -65,9 +68,10 @@ export default function ContactPage() {
                       href={`mailto:${business.email}`}
                       className={styles.card}
                     >
-                      <span className={`eyebrow ${styles.cardLabel}`}>
-                        Email
-                      </span>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                          <EmailIcon size={13} />
+                          Email
+                        </span>
                       <span className={styles.cardBody}>
                         <span
                           className={`${styles.cardValue} ${styles.cardValueAddress}`}
@@ -85,9 +89,10 @@ export default function ContactPage() {
                 {business.phone && telHref && (
                   <li>
                     <a href={telHref} className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel}`}>
-                        Phone
-                      </span>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                          <PhoneIcon size={13} />
+                          Phone
+                        </span>
                       <span className={styles.cardBody}>
                         <span className={styles.cardValue}>
                           {business.phone}
@@ -105,9 +110,10 @@ export default function ContactPage() {
                 {!business.showAddress && (
                   <li>
                     <div className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel}`}>
-                        Studio
-                      </span>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                          <LocationIcon size={13} />
+                          Studio
+                        </span>
                       <span className={styles.cardBody}>
                         <span className={styles.cardValue}>
                           {business.area}
@@ -126,7 +132,10 @@ export default function ContactPage() {
                 <div className={styles.mapBlock}>
                   <div className={styles.mapHead}>
                     <div>
-                      <span className="eyebrow">Studio</span>
+                      <span className={`eyebrow ${styles.labelWithIcon}`}>
+                        <LineIcon name="pin" size={22} />
+                        Studio
+                      </span>
                       <p className={styles.mapTitle}>{business.street}</p>
                       <p className={styles.mapSub}>{business.city}</p>
                     </div>
@@ -154,7 +163,10 @@ export default function ContactPage() {
             </div>
 
             <aside className={styles.hoursPanel}>
-              <p className="eyebrow">Studio hours</p>
+              <p className={`eyebrow ${styles.labelWithIcon}`}>
+                <PolicyIcon kind="late" size={22} />
+                Studio hours
+              </p>
               <ul className={styles.hoursList}>
                 {[0, 1, 2, 3, 4, 5, 6].map((day) => {
                   const h = hours[day];
