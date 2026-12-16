@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import styles from "./page.module.css";
+
+/**
+ * The section buttons at the top of the FAQ. They stay pinned under the
+ * site header while scrolling and highlight whichever section is on
+ * screen, so it's always clear where you are on a long page.
+ */
+export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) {
+  const [active, setActive] = useState(groups[0]?.id);
+  const barRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // A section counts as current once its top passes just under the bar.
+      const line = (barRef.current?.getBoundingClientRect().bottom ?? 0) + 40;
+      let current = groups[0]?.id;
+      for (const { id } of groups) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      // At the very bottom, the last section wins even if it's short.
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      if (atEnd) current = groups[groups.length - 1]?.id;
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [groups]);
+
+  // On phones the buttons scroll sideways: keep the current one in view.
+  useEffect(() => {
+    const bar = barRef.current;
+    const chip = bar?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!bar || !chip) return;
+    const left = chip.offsetLeft - (bar.clientWidth - chip.clientWidth) / 2;
+    bar.scrollTo({ left, behavior: "smooth" });
+  }, [active]);
+
+  return (
+    <nav ref={barRef} className={styles.jump} aria-label="FAQ sections">
+      {groups.map((group) => (
+        <a
+          key={group.id}
+          href={`#${group.id}`}
+          data-id={group.id}
+          className={`${styles.chip} ${
+            active === group.id ? styles.chipActive : ""
+          }`}
+          aria-current={active === group.id ? "true" : undefined}
+          onClick={() => setActive(group.id)}
+        >
+          {group.label}
+        </a>
+      ))}
+    </nav>
+  );
+}

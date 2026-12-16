@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { faqGroups } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
+import { FaqNav } from "./faq-nav";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -42,13 +43,9 @@ export default function FaqPage() {
 
       <section className="section-sm">
         <div className="container">
-          <nav className={styles.jump} aria-label="Jump to a service">
-            {faqGroups.map((group) => (
-              <a key={group.id} href={`#${group.id}`} className={styles.chip}>
-                {group.label}
-              </a>
-            ))}
-          </nav>
+          <FaqNav
+            groups={faqGroups.map(({ id, label }) => ({ id, label }))}
+          />
 
           <div className={styles.groups}>
             {faqGroups.map((group) => (

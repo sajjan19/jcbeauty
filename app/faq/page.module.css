@@ -1,11 +1,26 @@
+/* Pinned just under the 76px site header (plus its 1px border). */
 .jump {
+  position: sticky;
+  top: 77px;
+  z-index: 50;
   display: flex;
-  flex-wrap: wrap;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-8);
+  margin: 0 calc(var(--sp-5) * -1) var(--sp-8);
+  padding: var(--sp-3) var(--sp-5);
+  background: rgba(247, 244, 240, 0.92);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jump::-webkit-scrollbar {
+  display: none;
 }
 
 .chip {
+  flex-shrink: 0;
   padding: var(--sp-2) var(--sp-5);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -13,11 +28,23 @@
   letter-spacing: 0.04em;
   color: var(--char);
   background: var(--surface);
-  transition: border-color 0.2s ease;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .chip:hover {
   border-color: var(--taupe);
+}
+
+/* The section currently on screen. */
+.chipActive,
+.chipActive:hover {
+  background: var(--char);
+  border-color: var(--char);
+  color: var(--white);
 }
 
 .groups {
@@ -26,8 +53,9 @@
   gap: var(--sp-8);
 }
 
+/* Clears the header and the pinned section bar when jumped to. */
 .group {
-  scroll-margin-top: 100px;
+  scroll-margin-top: 150px;
 }
 
 .groupTitle {
