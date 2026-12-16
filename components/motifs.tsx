@@ -25,7 +25,7 @@ export function BrowStroke() {
   );
 }
 
-const iconPaths: Record<ServiceCategory, { lines: string[]; dots?: [number, number][] }> = {
+const iconPaths: Record<ServiceCategory, DrawnIconShape> = {
   // A microneedling pen, with the dots it leaves on the skin.
   skin: {
     lines: [
@@ -65,6 +65,8 @@ const iconPaths: Record<ServiceCategory, { lines: string[]; dots?: [number, numb
   },
 };
 
+type DrawnIconShape = { lines: string[]; dots?: [number, number][] };
+
 /** A thin gold line icon for a service category, drawn in on scroll. */
 export function CategoryIcon({
   category,
@@ -75,7 +77,78 @@ export function CategoryIcon({
   size?: number;
   className?: string;
 }) {
-  const icon = iconPaths[category];
+  return <DrawnIcon shape={iconPaths[category]} size={size} className={className} />;
+}
+
+/** Circles as paths, so they draw in like the lines do. */
+const ring = (cx: number, cy: number, r: number) =>
+  `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0`;
+
+const policyPaths = {
+  // A banknote, for the deposit.
+  deposit: {
+    lines: ["M3 7 H21 V17 H3 Z", ring(12, 12, 2.6), "M6 10 V14", "M18 10 V14"],
+  },
+  // A clock, for running late.
+  late: {
+    lines: [ring(12, 12, 8.5), "M12 7.5 V12 L15 14"],
+  },
+  // A calendar page with a cross, for cancelling or rescheduling.
+  cancellation: {
+    lines: [
+      "M4 6 H20 V20 H4 Z",
+      "M4 10 H20",
+      "M8 3.5 V7.5",
+      "M16 3.5 V7.5",
+      "M10 13 L14 17",
+      "M14 13 L10 17",
+    ],
+  },
+  // A wallet, for paying by e-transfer or cash.
+  payment: {
+    lines: [
+      "M3 8 H19 Q21 8 21 10 V18.5 Q21 20.5 19 20.5 H5 Q3 20.5 3 18.5 Z",
+      "M4 8 L15.5 4 L17 8",
+      "M16 12.5 H21 V16 H16 Q14.3 16 14.3 14.25 Q14.3 12.5 16 12.5 Z",
+    ],
+    dots: [[16.4, 14.25]],
+  },
+} satisfies Record<string, DrawnIconShape>;
+
+export type PolicyKind = keyof typeof policyPaths;
+
+/** Picks the policy icon from its title ("Late policy" → late), if any. */
+export function policyKind(title: string): PolicyKind | undefined {
+  const t = title.toLowerCase();
+  if (t.includes("deposit")) return "deposit";
+  if (t.includes("late")) return "late";
+  if (t.includes("cancel") || t.includes("reschedul")) return "cancellation";
+  if (t.includes("pay")) return "payment";
+  return undefined;
+}
+
+/** A thin gold line icon for a booking policy, drawn in on scroll. */
+export function PolicyIcon({
+  kind,
+  size = 28,
+  className,
+}: {
+  kind: PolicyKind;
+  size?: number;
+  className?: string;
+}) {
+  return <DrawnIcon shape={policyPaths[kind]} size={size} className={className} />;
+}
+
+function DrawnIcon({
+  shape,
+  size,
+  className,
+}: {
+  shape: DrawnIconShape;
+  size: number;
+  className?: string;
+}) {
   return (
     <svg
       className={`${styles.icon} ${className ?? ""}`}
@@ -86,7 +159,7 @@ export function CategoryIcon({
       aria-hidden
       focusable="false"
     >
-      {icon.lines.map((d, i) => (
+      {shape.lines.map((d, i) => (
         <path
           key={d}
           d={d}
@@ -94,13 +167,13 @@ export function CategoryIcon({
           style={{ "--i": i } as React.CSSProperties}
         />
       ))}
-      {icon.dots?.map(([cx, cy], i) => (
+      {shape.dots?.map(([cx, cy], i) => (
         <circle
           key={`${cx}-${cy}`}
           cx={cx}
           cy={cy}
           r={0.9}
-          style={{ "--i": icon.lines.length + i } as React.CSSProperties}
+          style={{ "--i": shape.lines.length + i } as React.CSSProperties}
         />
       ))}
     </svg>

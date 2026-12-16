@@ -78,6 +78,9 @@
 }
 
 .policyTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
   font-size: 1.125rem;
   margin: 0 0 var(--sp-2);
 }

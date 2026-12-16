@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { careGuides, policies, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
-import { CategoryIcon } from "@/components/motifs";
+import { CategoryIcon, PolicyIcon, policyKind } from "@/components/motifs";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -81,7 +81,12 @@ export default function InfoPage() {
             <div className={styles.policyGrid}>
               {policies.map((policy) => (
                 <div key={policy.title} className={styles.policy}>
-                  <h3 className={styles.policyTitle}>{policy.title}</h3>
+                  <h3 className={styles.policyTitle}>
+                    {policyKind(policy.title) && (
+                      <PolicyIcon kind={policyKind(policy.title)!} size={26} />
+                    )}
+                    {policy.title}
+                  </h3>
                   <p className={styles.policyBody}>{policy.body}</p>
                 </div>
               ))}
