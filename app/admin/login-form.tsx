@@ -30,7 +30,6 @@ export function LoginForm() {
               name="password"
               type="password"
               autoComplete="current-password"
-              autoFocus
               required
             />
           </label>
