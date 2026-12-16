@@ -413,8 +413,12 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 12%;
+    /* Pushed down so the top fade ends above Japman's head. */
+    top: 17%;
     bottom: 14%;
+    /* Soft top edge, short enough to stay above her head. */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 9%);
   }
 
   /* Framed on Japman's face, which stays clear between the two blocks. */
@@ -434,10 +438,8 @@
     background:
       linear-gradient(
         180deg,
-        var(--bone) 12%,
-        rgba(247, 244, 240, 0.9) 22%,
-        rgba(247, 244, 240, 0.5) 32%,
-        rgba(247, 244, 240, 0) 44%
+        var(--bone) 16%,
+        rgba(247, 244, 240, 0) 16%
       ),
       linear-gradient(
         0deg,
