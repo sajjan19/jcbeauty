@@ -68,14 +68,17 @@ export default function HomePage() {
                */}
               {home.photo && (
                 <div className={styles.heroPhotoInline}>
-                  <Image
-                    src={home.photo}
-                    alt={home.photoAlt}
-                    fill
-                    sizes="(max-width: 1023px) 100vw, 1px"
-                    className={styles.heroPhotoInlineImg}
-                    priority
-                  />
+                  {/* Shorter than the box, so the photo is less zoomed in. */}
+                  <div className={styles.heroPhotoFrame}>
+                    <Image
+                      src={home.photo}
+                      alt={home.photoAlt}
+                      fill
+                      sizes="(max-width: 1023px) 100vw, 1px"
+                      className={styles.heroPhotoInlineImg}
+                      priority
+                    />
+                  </div>
                 </div>
               )}
 
