@@ -153,9 +153,6 @@ export default function HomePage() {
               <p className="eyebrow">Services</p>
               <h2>Skin, brows &amp; lashes.</h2>
             </div>
-            <Link href="/services" className="btn btn-outline btn-sm">
-              All Services
-            </Link>
           </div>
 
           <div className={styles.services}>
@@ -177,15 +174,25 @@ export default function HomePage() {
                     />
                     <span className={styles.serviceName}>{service.name}</span>
                   </span>
-                  <span className={styles.servicePrice}>${service.price}</span>
                 </div>
                 <p className={styles.serviceSummary}>{service.summary}</p>
+                {/* The price lives down here so the name gets the full width
+                    and stays on one line. */}
                 <div className={styles.serviceFoot}>
-                  <span>{formatDuration(service.durationMinutes)}</span>
-                  <span aria-hidden>Details →</span>
+                  <span className={styles.servicePrice}>${service.price}</span>
+                  <span>
+                    {formatDuration(service.durationMinutes)}
+                    <span aria-hidden> · Details →</span>
+                  </span>
                 </div>
               </Link>
             ))}
+          </div>
+
+          <div className={styles.sectionFoot}>
+            <Link href="/services" className="btn btn-outline">
+              All Services
+            </Link>
           </div>
         </div>
       </section>
@@ -245,9 +252,6 @@ export default function HomePage() {
               <p className="eyebrow">Recent work</p>
               <h2>Before &amp; after.</h2>
             </div>
-            <Link href="/gallery" className="btn btn-outline btn-sm">
-              Full Gallery
-            </Link>
           </div>
 
           {/* Same tiles as the gallery page, so a paired one opens the
@@ -256,6 +260,12 @@ export default function HomePage() {
             items={gallery.slice(0, 4)}
             className={styles.galleryStrip}
           />
+
+          <div className={styles.sectionFoot}>
+            <Link href="/gallery" className="btn btn-outline">
+              Full Gallery
+            </Link>
+          </div>
         </div>
       </section>
 
