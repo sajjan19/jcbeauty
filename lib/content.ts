@@ -646,54 +646,94 @@ export const about = {
 };
 
 /**
- * Questions for the FAQ page, one group per kind of service plus booking.
- * TODO: the skin and lash answers are my wording from standard practice,
+ * Questions for the FAQ page, grouped by service plus booking. The
+ * microneedling and nano infusion groups are capped at 4 questions each, at
+ * Japman's request, and the first two microneedling questions are hers.
+ * TODO: the nano and lash answers are my wording from standard practice,
  * worth Japman reading, especially anything that sounds like a promise.
  */
+export type FaqItem = {
+  q: string;
+  a: string;
+  /** Optional bullet points shown under the answer. */
+  list?: string[];
+};
+
 export type FaqGroup = {
-  id: ServiceCategory | "booking";
+  /** Anchor on the FAQ page, e.g. /faq#microneedling. */
+  id: string;
   label: string;
-  items: { q: string; a: string }[];
+  /** Which services and care-guide section the group links back to. */
+  category?: ServiceCategory;
+  items: FaqItem[];
 };
 
 export const faqGroups: FaqGroup[] = [
   {
-    id: "skin",
-    label: "Skin",
+    id: "microneedling",
+    label: "Microneedling",
+    category: "skin",
     items: [
       {
-        q: "What's the difference between microneedling and nano infusion?",
-        a: "Microneedling uses fine needles to make tiny channels in the skin, so the serum can work deeper. Nano infusion uses a needle-free tip that presses the serum into the skin's surface. Microneedling is the stronger treatment, while nano infusion is gentler, with little to no downtime.",
+        q: "What is microneedling?",
+        a: "Microneedling is a minimally invasive skin treatment that uses tiny, controlled needles to create microchannels in the skin. This stimulates the skin's natural repair process and supports collagen production.",
       },
       {
-        q: "What's the difference between PDRN and exosomes?",
-        a: "Both are serums applied during the treatment. PDRN is chosen for skin that looks smoother and more even, while exosomes are chosen for a brighter, more refreshed look. If you're not sure which suits your skin, we'll decide together at your appointment.",
+        q: "What are the benefits of microneedling?",
+        a: "Microneedling may help improve:",
+        list: [
+          "Uneven skin texture",
+          "The appearance of fine lines",
+          "Acne scarring",
+          "Enlarged-looking pores",
+          "Uneven skin tone",
+          "Overall skin appearance",
+        ],
       },
       {
         q: "Does microneedling hurt?",
-        a: "Most people describe it as a light prickling. Numbing cream goes on first to keep you comfortable. Nano infusion has no needles, so it's gentler still.",
+        a: "Sensitivity varies from person to person. You may feel mild discomfort, warmth or a prickling sensation, and numbing cream goes on first to keep you comfortable.",
       },
       {
         q: "Is there downtime?",
-        a: "After microneedling, expect some redness for a day or two, a bit like mild sunburn, and possibly light flaking after that. Nano infusion has little to no downtime. Either way, skip makeup for 24 hours.",
+        a: "Expect some redness, sensitivity and mild swelling for a day or two, a bit like mild sunburn, and possibly light flaking after that. Skip makeup for 24 hours.",
+      },
+    ],
+  },
+  {
+    id: "nano-infusion",
+    label: "Nano Infusion",
+    category: "skin",
+    items: [
+      {
+        q: "What is nano infusion?",
+        a: "Nano infusion is a needle-free skin treatment. A tip covered in tiny nano-sized points gently presses a serum into the surface of the skin, without breaking it the way microneedling does.",
       },
       {
-        q: "How many skin treatments will I need?",
-        a: "It depends on your skin and what you're after. Many people book a short course a few weeks apart. We'll talk it through at your appointment.",
+        q: "What are the benefits of nano infusion?",
+        a: "Nano infusion may help with:",
+        list: [
+          "Hydration and a healthy glow",
+          "Dull or tired-looking skin",
+          "Uneven skin tone",
+          "Skin texture",
+          "Sensitive skin that isn't ready for microneedling",
+        ],
       },
       {
-        q: "Who shouldn't book a skin treatment?",
-        a: "Skin treatments aren't suitable if you're pregnant or breastfeeding, have been on Accutane in the last 6 months, or have a cold sore or active breakout on your face. Botox, fillers, peels and laser need a 2 week gap first. The full list is on the Before & Aftercare page.",
+        q: "How is it different from microneedling?",
+        a: "Nano infusion is gentler. There are no needles, it's comfortable without numbing and there's little to no downtime, so it's a good first treatment or a gentle top-up between microneedling sessions. Microneedling works deeper.",
       },
       {
-        q: "How long does a skin appointment take?",
-        a: "Allow about 90 minutes, including numbing time for microneedling.",
+        q: "Should I choose PDRN or exosomes?",
+        a: "Both are serums applied during the treatment. PDRN is chosen for skin that looks smoother and more even, while exosomes are chosen for a brighter, more refreshed look. If you're not sure which suits your skin, we'll decide together at your appointment.",
       },
     ],
   },
   {
     id: "brows",
     label: "Brows",
+    category: "brows",
     items: [
       {
         q: "Which brow service should I pick?",
@@ -728,6 +768,7 @@ export const faqGroups: FaqGroup[] = [
   {
     id: "lashes",
     label: "Lashes",
+    category: "lashes",
     items: [
       {
         q: "What is a Korean lash lift?",

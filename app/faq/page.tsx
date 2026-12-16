@@ -18,7 +18,10 @@ const structuredData = {
     group.items.map((item) => ({
       "@type": "Question",
       name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.list ? `${item.a} ${item.list.join(", ")}.` : item.a,
+      },
     })),
   ),
 };
@@ -63,16 +66,25 @@ export default function FaqPage() {
                     <details key={item.q} className={styles.faq}>
                       <summary className={styles.faqQ}>{item.q}</summary>
                       <p className={styles.faqA}>{item.a}</p>
+                      {item.list && (
+                        <ul className={styles.faqList}>
+                          {item.list.map((point) => (
+                            <li key={point}>{point}</li>
+                          ))}
+                        </ul>
+                      )}
                     </details>
                   ))}
                 </div>
-                {group.id !== "booking" && (
+                {group.category && (
                   <p className={styles.more}>
-                    <Link href={`/services#${group.id}`}>
+                    <Link href={`/services#${group.category}`}>
                       See {group.label.toLowerCase()} prices
                     </Link>
                     {" · "}
-                    <Link href={`/info#${group.id}`}>Before &amp; aftercare</Link>
+                    <Link href={`/info#${group.category}`}>
+                      Before &amp; aftercare
+                    </Link>
                   </p>
                 )}
               </section>

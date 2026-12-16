@@ -52,9 +52,17 @@ export default function ServicesPage() {
                     Certified in {cert.short}, {cert.issuer}.{" "}
                     <Link href="/about#certifications">See certificate</Link>
                     {" · "}
-                    <Link href={`/faq#${category.id}`}>
-                      {category.label} FAQ
-                    </Link>
+                    {category.id === "skin" ? (
+                      <>
+                        <Link href="/faq#microneedling">Microneedling FAQ</Link>
+                        {" · "}
+                        <Link href="/faq#nano-infusion">Nano infusion FAQ</Link>
+                      </>
+                    ) : (
+                      <Link href={`/faq#${category.id}`}>
+                        {category.label} FAQ
+                      </Link>
+                    )}
                   </p>
                 )}
                 {services

@@ -80,6 +80,17 @@
   max-width: 68ch;
 }
 
+/* Pulled up under the answer's lead-in line, e.g. "may help improve:". */
+.faqList {
+  color: var(--slate);
+  margin: calc(var(--sp-3) * -1) 0 var(--sp-5);
+  padding-left: 1.25em;
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1, 0.25rem);
+}
+
 .more {
   margin: var(--sp-4) 0 0;
   font-size: 0.875rem;
