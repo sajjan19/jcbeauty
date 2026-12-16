@@ -261,6 +261,46 @@ img {
   border-color: var(--accent);
 }
 
+/*
+ * Booking buttons: on hover, three small lashes curl up from the top edge
+ * of the button, as if it were an eyelid. Outside the button, so they
+ * never crowd the label whatever its padding. Drawn as a mask so they
+ * take the accent colour. Mouse and trackpad only: on touch, hover would
+ * stick after a tap.
+ */
+a.btn[href="/book"] {
+  position: relative;
+}
+
+@media (hover: hover) {
+  a.btn[href="/book"]::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    bottom: calc(100% - 1px);
+    width: 16px;
+    height: 9px;
+    background: var(--accent);
+    -webkit-mask: var(--lash-mask) center bottom / contain no-repeat;
+    mask: var(--lash-mask) center bottom / contain no-repeat;
+    opacity: 0;
+    transform: scaleY(0.2) rotate(-25deg);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    transition: opacity 0.2s ease,
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  a.btn[href="/book"]:hover::after {
+    opacity: 1;
+    transform: scaleY(1) rotate(0deg);
+  }
+}
+
+:root {
+  --lash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 17 C 6 12, 4 9, 1.5 7.5'/%3E%3Cpath d='M16 17 C 16 11, 15 6, 13.5 2'/%3E%3Cpath d='M25 17 C 26 12, 28 9, 30.5 7.5'/%3E%3C/svg%3E");
+}
+
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }

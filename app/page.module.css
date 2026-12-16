@@ -202,6 +202,16 @@
   box-shadow: var(--shadow);
 }
 
+/* Holds the brow stroke drawn under "you" in the headline. */
+.you {
+  position: relative;
+  display: inline-block;
+}
+
+.serviceIcon {
+  margin-bottom: var(--sp-4);
+}
+
 .serviceTop {
   display: flex;
   justify-content: space-between;

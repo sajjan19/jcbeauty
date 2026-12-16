@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CategoryIcon } from "@/components/motifs";
 import {
   about,
   comingSoon,
@@ -45,6 +46,7 @@ export default function ServicesPage() {
                 aria-labelledby={`${category.id}-title`}
               >
                 <h2 id={`${category.id}-title`} className={styles.groupTitle}>
+                  <CategoryIcon category={category.id} size={34} />
                   {category.label}
                 </h2>
                 {cert && (

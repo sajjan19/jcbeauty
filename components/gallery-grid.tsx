@@ -46,7 +46,12 @@ export function GalleryGrid({
           // become buttons — the rest stay plain figures.
           if (!item.pair) {
             return (
-              <figure key={item.src} className={tileStyles.tile}>
+              <figure
+                key={item.src}
+                className={tileStyles.tile}
+                data-animate
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 <Image
                   src={item.src}
                   alt={item.alt}
@@ -67,6 +72,8 @@ export function GalleryGrid({
               key={item.src}
               type="button"
               className={`${tileStyles.tile} ${styles.tileButton}`}
+              data-animate
+              style={{ "--i": i } as React.CSSProperties}
               onClick={() => setOpenIndex(i)}
               aria-label={`${item.caption}: view before and after`}
             >

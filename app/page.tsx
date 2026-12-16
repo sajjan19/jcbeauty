@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BrowStroke, CategoryIcon } from "@/components/motifs";
 import {
   about,
   business,
@@ -57,7 +58,12 @@ export default function HomePage() {
               <div className={styles.heroTop}>
                 <p className="eyebrow">{business.tagline}</p>
                 <h1 className={styles.heroTitle}>
-                  Beauty that suits <em>you</em>.
+                  Beauty that suits{" "}
+                  <em className={styles.you}>
+                    you
+                    <BrowStroke />
+                  </em>
+                  .
                 </h1>
                 <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
               </div>
@@ -162,6 +168,11 @@ export default function HomePage() {
                 {service.popular && (
                   <span className={styles.popularFlag}>Most Booked</span>
                 )}
+                <CategoryIcon
+                  category={service.category}
+                  size={30}
+                  className={styles.serviceIcon}
+                />
                 <div className={styles.serviceTop}>
                   <span className={styles.serviceName}>{service.name}</span>
                   <span className={styles.servicePrice}>${service.price}</span>

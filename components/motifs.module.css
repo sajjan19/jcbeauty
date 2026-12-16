@@ -1,0 +1,72 @@
+/* ── Brow stroke under a word ─────────────────────────────────────── */
+
+.brow {
+  position: absolute;
+  left: -4%;
+  bottom: -0.16em;
+  width: 108%;
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.brow path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Category icons ───────────────────────────────────────────────── */
+
+.icon {
+  display: block;
+  flex: none;
+  color: var(--accent);
+  overflow: visible;
+}
+
+.icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.icon circle {
+  fill: currentColor;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.2);
+}
+
+.icon[data-inview] path {
+  animation: draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.icon[data-inview] circle {
+  animation: dot 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: calc(0.35s + var(--i) * 90ms);
+}
+
+@keyframes dot {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
