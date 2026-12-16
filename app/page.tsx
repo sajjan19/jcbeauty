@@ -170,7 +170,7 @@ export default function HomePage() {
                 )}
                 <CategoryIcon
                   category={service.category}
-                  size={30}
+                  size={26}
                   className={styles.serviceIcon}
                 />
                 <div className={styles.serviceTop}>
