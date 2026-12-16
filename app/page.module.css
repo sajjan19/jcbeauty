@@ -15,8 +15,15 @@
   align-items: center;
 }
 
+/*
+ * Kept on one line. The text is about 9.4 times its font size wide, so the
+ * size follows the column: half the 1120px container beside the photo,
+ * then the full screen width once the photo stacks above it on a phone.
+ */
 .heroTitle {
   margin-bottom: var(--sp-5);
+  white-space: nowrap;
+  font-size: min(3.6rem, 5.1vw);
 }
 
 .heroTitle em {
@@ -286,6 +293,10 @@
     grid-template-columns: 1fr;
     gap: var(--sp-7);
     justify-items: center;
+  }
+
+  .heroTitle {
+    font-size: min(4.25rem, calc((100vw - 40px) / 9.6));
   }
 
   .heroArt {
