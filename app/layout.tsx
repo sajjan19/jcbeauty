@@ -4,6 +4,7 @@ import "./globals.css";
 import { business } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ServiceWorker } from "@/components/service-worker";
 
 // High-contrast Didone, chosen to sit alongside the "JC" in her logo.
 const serif = Playfair_Display({
@@ -31,7 +32,11 @@ export const metadata: Metadata = {
     title: business.name,
     statusBarStyle: "default",
   },
-  icons: { apple: "/icons/site-180.png" },
+  // app/favicon.ico covers older browsers; the PNG is the sharp version.
+  icons: {
+    icon: [{ url: "/icons/favicon-512.png", type: "image/png", sizes: "512x512" }],
+    apple: "/icons/site-180.png",
+  },
   openGraph: {
     title: `${business.name} | ${business.tagline}`,
     description: business.description,
@@ -63,6 +68,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <ServiceWorker />
       </body>
     </html>
   );
