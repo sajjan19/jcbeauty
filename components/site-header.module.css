@@ -134,7 +134,15 @@
    * fixed inside it, so a full-screen menu would only ever be header-sized.
    * Dropped while the menu is open, which lets it take the whole viewport.
    */
+  /*
+   * Fixed rather than sticky while open: iOS Safari loses a sticky
+   * header's position when the page scroll is locked, so after scrolling
+   * down the logo and close button vanished off the top of the screen.
+   */
   .headerOpen {
+    position: fixed;
+    left: 0;
+    right: 0;
     background: var(--bone);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
