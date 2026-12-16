@@ -208,9 +208,15 @@
   display: inline-block;
 }
 
-/* Tucked up toward the card's top edge, close to the name below. */
+/* The category icon beside the service name, level with its first line. */
+.serviceTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
 .serviceIcon {
-  margin: calc(var(--sp-2) * -1) 0 var(--sp-2);
+  margin-top: 0.1em;
 }
 
 .serviceTop {

@@ -168,13 +168,15 @@ export default function HomePage() {
                 {service.popular && (
                   <span className={styles.popularFlag}>Most Booked</span>
                 )}
-                <CategoryIcon
-                  category={service.category}
-                  size={26}
-                  className={styles.serviceIcon}
-                />
                 <div className={styles.serviceTop}>
-                  <span className={styles.serviceName}>{service.name}</span>
+                  <span className={styles.serviceTitle}>
+                    <CategoryIcon
+                      category={service.category}
+                      size={24}
+                      className={styles.serviceIcon}
+                    />
+                    <span className={styles.serviceName}>{service.name}</span>
+                  </span>
                   <span className={styles.servicePrice}>${service.price}</span>
                 </div>
                 <p className={styles.serviceSummary}>{service.summary}</p>
