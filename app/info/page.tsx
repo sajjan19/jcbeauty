@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { careGuides, policies, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
+import { CategoryIcon } from "@/components/motifs";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -35,7 +36,8 @@ export default function InfoPage() {
                   id={guide.category}
                   className={styles.block}
                 >
-                  <p className="eyebrow">
+                  <p className={`eyebrow ${styles.guideLabel}`}>
+                    <CategoryIcon category={guide.category} size={24} />
                     {
                       serviceCategories.find((c) => c.id === guide.category)
                         ?.label
