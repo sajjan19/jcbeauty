@@ -589,18 +589,19 @@ export type Certification = {
 /**
  * The home page hero.
  *
- * Drop a photo into public/home/ and set `photo` to its path, e.g.
- * "/home/hero.jpg". Leave it null and the logo lockup shows instead.
- * Portrait orientation suits the arch best (4:5, at least 1200x1500).
+ * The photo fills the whole hero, with the text over its left side. It
+ * needs a landscape shot (16:9, ideally 2400px wide or more) with the
+ * people on the right and open space on the left. Leave `photo` null and
+ * the hero falls back to a plain background.
  *
  * Use a real photograph. An AI-generated image here would misrepresent
  * Japman, her studio and her work to people deciding whether to book.
  */
 export const home = {
-  // NOTE: this hero image is AI-generated, not a photograph of Japman or
-  // her studio. Swap in a real photo when one is available.
-  photo: "/home/hero.jpg" as string | null,
-  photoAlt: "Brow threading in progress at the JC Beauty studio",
+  // NOTE: supplied in December 2026. If this isn't a real photo of Japman
+  // in her studio, swap one in when available (see above).
+  photo: "/home/hero-studio.jpg" as string | null,
+  photoAlt: "Japman shaping a client's brows in the JC Beauty studio",
 };
 
 /** Japman's own wording, December 2026. */

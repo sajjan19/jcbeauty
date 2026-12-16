@@ -2,10 +2,52 @@
 
 .hero {
   position: relative;
-  padding: var(--sp-8) 0 var(--sp-8);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(560px, 82vh, 780px);
+  padding: var(--sp-8) 0;
   background: linear-gradient(180deg, var(--shell) 0%, var(--bone) 100%);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
+}
+
+.hero > :global(.container) {
+  width: 100%;
+}
+
+/* The full-bleed photo and its overlay, behind everything else. */
+.heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/*
+ * Same as background-size: cover. The people are in the right half of the
+ * photo, so it's anchored right of centre: when a screen is narrower than
+ * the photo, the empty room on the left is what gets cropped.
+ */
+.heroBgImg {
+  object-fit: cover;
+  object-position: 75% center;
+}
+
+/*
+ * Warm cream, nearly solid behind the text on the left, clear by the
+ * middle so the right of the photo stays bright. Cream rather than dark
+ * keeps the site's dark text and buttons, and suits the light photo.
+ */
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(247, 244, 240, 0.94) 0%,
+    rgba(247, 244, 240, 0.86) 32%,
+    rgba(247, 244, 240, 0.45) 48%,
+    rgba(247, 244, 240, 0) 62%
+  );
 }
 
 .heroGrid {
@@ -16,14 +58,23 @@
 }
 
 /*
+ * With a photo, the text keeps over the empty room on the left. Japman
+ * starts at about half the screen width at any desktop size, so the column
+ * ends at 46% of the screen: half the container, less 4vw, once the
+ * container's centring margin is counted.
+ */
+.heroBg ~ :global(.container) .heroGrid {
+  grid-template-columns: minmax(0, calc(50% - 4vw));
+}
+
+/*
  * Kept on one line. The text is about 9.4 times its font size wide, so the
- * size follows the column: half the 1120px container beside the photo,
- * then the full screen width once the photo stacks above it on a phone.
+ * size follows the left column, then the full screen width on a phone.
  */
 .heroTitle {
   margin-bottom: var(--sp-5);
   white-space: nowrap;
-  font-size: min(3.6rem, 5.1vw);
+  font-size: min(3rem, 4.3vw);
 }
 
 .heroTitle em {
@@ -98,10 +149,6 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-}
-
-.heroPhoto {
-  object-fit: cover;
 }
 
 /* ── Section headers ─────────────────────── */
@@ -283,13 +330,18 @@
   color: var(--char);
 }
 
-@media (max-width: 900px) {
+/*
+ * Below 1024px the screen gets too square for the side-by-side layout: the
+ * photo crops in from the right and Japman ends up behind the text.
+ */
+@media (max-width: 1023px) {
   /* The photo sits first on a phone, so it needs little room above it. */
   .hero {
     padding: var(--sp-6) 0 var(--sp-7);
   }
 
-  .heroGrid {
+  .heroGrid,
+  .heroBg ~ :global(.container) .heroGrid {
     grid-template-columns: 1fr;
     gap: var(--sp-7);
     justify-items: center;
@@ -297,6 +349,36 @@
 
   .heroTitle {
     font-size: min(4.25rem, calc((100vw - 40px) / 9.6));
+  }
+
+  /*
+   * On a phone the photo becomes a band across the top, framed on Japman,
+   * and the text stacks underneath it instead of covering her face.
+   */
+  .hero:has(.heroBg) {
+    display: block;
+    min-height: 0;
+    padding-top: calc(var(--hero-photo-h) - var(--sp-6));
+    --hero-photo-h: clamp(340px, 62vh, 520px);
+  }
+
+  .heroBg {
+    bottom: auto;
+    height: var(--hero-photo-h);
+  }
+
+  .heroBgImg {
+    object-position: 64% 25%;
+  }
+
+  /* Clear photo, melting into the cream background where the text starts. */
+  .heroOverlay {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 244, 240, 0) 55%,
+      rgba(247, 244, 240, 0.85) 88%,
+      var(--bone) 100%
+    );
   }
 
   .heroArt {

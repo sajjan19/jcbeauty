@@ -28,6 +28,25 @@ export default function HomePage() {
     <>
       {/* ── Hero ─────────────────────────────── */}
       <section className={styles.hero}>
+        {/*
+         * Full-bleed photo behind the text: object-fit cover is the same as
+         * background-size: cover, but goes through next/image so phones get
+         * a smaller, optimised file. The overlay fades the left side to
+         * cream so the text stays readable over the photo.
+         */}
+        {home.photo && (
+          <div className={styles.heroBg} aria-hidden>
+            <Image
+              src={home.photo}
+              alt=""
+              fill
+              sizes="100vw"
+              className={styles.heroBgImg}
+              priority
+            />
+            <div className={styles.heroOverlay} />
+          </div>
+        )}
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
@@ -74,20 +93,11 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className={styles.heroArt}>
-              {home.photo ? (
-                <Image
-                  src={home.photo}
-                  alt={home.photoAlt}
-                  fill
-                  sizes="(max-width: 900px) 320px, 440px"
-                  className={styles.heroPhoto}
-                  priority
-                />
-              ) : (
+            {!home.photo && (
+              <div className={styles.heroArt}>
                 <LogoLockup size={220} />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
