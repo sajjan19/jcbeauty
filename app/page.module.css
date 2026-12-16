@@ -87,6 +87,11 @@
   margin-bottom: var(--sp-6);
 }
 
+/* "Book Now" replaces "Book an Appointment" only on small phones. */
+.labelShort {
+  display: none;
+}
+
 /* The phone-only copy of the hero photo, between the intro and buttons. */
 .heroPhotoInline {
   display: none;
@@ -382,21 +387,19 @@
     display: grid;
     grid-template-areas:
       "photo"
-      "lede"
-      "certified"
       "meta";
   }
 
-  /* Edge to edge: cancels the container's side padding. */
+  /*
+   * Edge to edge (cancels the container's side padding) and exactly one
+   * screen tall under the 77px header, so the headline, intro,
+   * certificates and buttons are all visible before scrolling.
+   */
   .heroPhotoInline {
     grid-area: photo;
     display: block;
     position: relative;
-    /*
-     * Capped below full screen height: any taller and the landscape photo
-     * zooms in so far that the client is cropped off and it goes soft.
-     */
-    height: clamp(520px, calc(100svh - 77px), 640px);
+    height: max(560px, calc(100svh - 77px));
     margin: 0 calc(var(--sp-5) * -1);
     overflow: hidden;
   }
@@ -404,12 +407,12 @@
   /* Framed on Japman's face, which stays clear between the two blocks. */
   .heroPhotoInlineImg {
     object-fit: cover;
-    object-position: 77% center;
+    object-position: 74% center;
   }
 
   /*
-   * Cream at the top behind the headline and at the foot behind the
-   * buttons, clear through the middle so the photo stays bright.
+   * Cream at the top behind the headline and intro, and at the foot behind
+   * the certificates and buttons, clear through the middle.
    */
   .heroPhotoInline::after {
     content: "";
@@ -418,45 +421,52 @@
     background:
       linear-gradient(
         180deg,
-        rgba(247, 244, 240, 0.92) 0%,
-        rgba(247, 244, 240, 0.6) 12%,
-        rgba(247, 244, 240, 0) 24%
+        rgba(247, 244, 240, 0.95) 0%,
+        rgba(247, 244, 240, 0.85) 20%,
+        rgba(247, 244, 240, 0) 36%
       ),
       linear-gradient(
         0deg,
         var(--bone) 0%,
-        rgba(247, 244, 240, 0.85) 20%,
+        rgba(247, 244, 240, 0.92) 22%,
         rgba(247, 244, 240, 0) 38%
       );
   }
 
-  .hero:has(.heroBg) .heroTitle {
+  .hero:has(.heroBg) .heroTop {
     grid-area: photo;
     align-self: start;
     position: relative;
     z-index: 1;
-    margin: var(--sp-5) 0 0;
+    padding-top: var(--sp-5);
   }
 
-  /*
-   * Only the buttons go over the photo's foot. The intro moves to just
-   * below the photo, so it doesn't cover Japman's hands or the client.
-   */
+  .hero:has(.heroBg) .heroTitle {
+    margin-bottom: var(--sp-3);
+  }
+
+  .hero:has(.heroBg) .heroLede {
+    margin-bottom: 0;
+    color: var(--char);
+    font-size: 1rem;
+  }
+
+  /* Certificates first, then the buttons, at the photo's foot. */
   .hero:has(.heroBg) .heroBottom {
-    display: contents;
-  }
-
-  .hero:has(.heroBg) .heroActions {
     grid-area: photo;
     align-self: end;
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
     padding-bottom: var(--sp-5);
   }
 
-  .hero:has(.heroBg) .heroLede {
-    grid-area: lede;
-    margin: var(--sp-6) auto 0;
+  .hero:has(.heroBg) .heroCertified {
+    order: -1;
+    margin: 0 auto;
+    color: var(--char);
   }
 
   /* Solid fill so the outline button reads over the photo. */
@@ -464,16 +474,12 @@
     background: var(--bone);
   }
 
-  .hero:has(.heroBg) .heroCertified {
-    grid-area: certified;
-  }
-
   .hero:has(.heroBg) .heroMeta {
     grid-area: meta;
   }
 
   /* The header right above already says "Vancouver Esthetician". */
-  .hero:has(.heroBg) .heroCopy > :global(.eyebrow) {
+  .hero:has(.heroBg) .heroTop > :global(.eyebrow) {
     display: none;
   }
 
@@ -503,9 +509,25 @@
 }
 
 @media (max-width: 560px) {
+  /* Side by side, equal widths, with the shorter "Book Now" label. */
   .heroActions {
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: var(--sp-3);
+  }
+
+  .heroActions :global(.btn) {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
+
+  .labelLong {
+    display: none;
+  }
+
+  .labelShort {
+    display: inline;
   }
 
   /* Three equal columns, one row, so nothing is left on a line of its own. */

@@ -54,13 +54,17 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className="eyebrow">{business.tagline}</p>
-              <h1 className={styles.heroTitle}>
-                Beauty that suits <em>you</em>.
-              </h1>
+              <div className={styles.heroTop}>
+                <p className="eyebrow">{business.tagline}</p>
+                <h1 className={styles.heroTitle}>
+                  Beauty that suits <em>you</em>.
+                </h1>
+                <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
+              </div>
+
               {/*
-               * Phones: this photo fills the screen, with the headline over
-               * its top and the intro and buttons (heroBottom) over its foot.
+               * Phones: this photo fills the screen, with heroTop over its
+               * top and heroBottom (certificates and buttons) over its foot.
                */}
               {home.photo && (
                 <div className={styles.heroPhotoInline}>
@@ -76,29 +80,30 @@ export default function HomePage() {
               )}
 
               <div className={styles.heroBottom}>
-                <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
-
                 <div className={styles.heroActions}>
                   <Link href="/book" className="btn">
-                    Book an Appointment
+                    {/* Shorter on phones, where the buttons sit side by side. */}
+                    <span className={styles.labelLong}>Book an Appointment</span>
+                    <span className={styles.labelShort}>Book Now</span>
                   </Link>
                   <Link href="/services" className="btn btn-outline">
                     View Prices
                   </Link>
                 </div>
-              </div>
 
-              {about.certifications.length > 0 && (
-                <p className={styles.heroCertified}>
-                  Certified in{" "}
-                  {about.certifications
-                    .map((c) => c.short)
-                    .join(", ")
-                    .replace(/, ([^,]*)$/, " and $1")}
-                  .{" "}
-                  <Link href="/about#certifications">See certificates</Link>
-                </p>
-              )}
+                {/* On phones this moves above the buttons, on the photo. */}
+                {about.certifications.length > 0 && (
+                  <p className={styles.heroCertified}>
+                    Certified in{" "}
+                    {about.certifications
+                      .map((c) => c.short)
+                      .join(", ")
+                      .replace(/, ([^,]*)$/, " and $1")}
+                    .{" "}
+                    <Link href="/about#certifications">See certificates</Link>
+                  </p>
+                )}
+              </div>
 
               <div className={styles.heroMeta}>
                 <div className={styles.metaItem}>
