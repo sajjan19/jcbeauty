@@ -87,7 +87,13 @@ export default function HomePage() {
                   <span className={styles.metaLabel}>Treatments</span>
                 </div>
                 <div className={styles.metaItem}>
-                  <span className={styles.metaValue}>{business.city}</span>
+                  <span className={styles.metaValue}>
+                    {/* ", BC" drops on phones so all three stats fit in a row. */}
+                    {business.city.split(",")[0]}
+                    <span className={styles.metaRegion}>
+                      {business.city.slice(business.city.split(",")[0].length)}
+                    </span>
+                  </span>
                   <span className={styles.metaLabel}>Private studio</span>
                 </div>
               </div>

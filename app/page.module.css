@@ -355,11 +355,18 @@
    * On a phone the photo becomes a band across the top, framed on Japman,
    * and the text stacks underneath it instead of covering her face.
    */
+  /*
+   * Roughly square, so the crop is wide enough to keep both Japman and her
+   * client's face in frame. A taller band zooms in and cuts the client off.
+   * Flat cream behind, so the photo's fade meets the text area without a
+   * seam.
+   */
   .hero:has(.heroBg) {
+    --hero-photo-h: min(95vw, 560px);
     display: block;
     min-height: 0;
-    padding-top: calc(var(--hero-photo-h) - var(--sp-6));
-    --hero-photo-h: clamp(340px, 62vh, 520px);
+    padding-top: calc(var(--hero-photo-h) - var(--sp-4));
+    background: var(--bone);
   }
 
   .heroBg {
@@ -368,17 +375,22 @@
   }
 
   .heroBgImg {
-    object-position: 64% 25%;
+    object-position: 78% 30%;
   }
 
   /* Clear photo, melting into the cream background where the text starts. */
   .heroOverlay {
     background: linear-gradient(
       180deg,
-      rgba(247, 244, 240, 0) 55%,
-      rgba(247, 244, 240, 0.85) 88%,
+      rgba(247, 244, 240, 0) 62%,
+      rgba(247, 244, 240, 0.7) 85%,
       var(--bone) 100%
     );
+  }
+
+  /* The header right above already says "Vancouver Esthetician". */
+  .hero:has(.heroBg) .heroCopy > :global(.eyebrow) {
+    display: none;
   }
 
   .heroArt {
@@ -412,7 +424,18 @@
     align-items: stretch;
   }
 
+  /* Three equal columns, one row, so nothing is left on a line of its own. */
   .heroMeta {
-    gap: var(--sp-5);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .metaValue {
+    font-size: 1.375rem;
+  }
+
+  .metaRegion {
+    display: none;
   }
 }
