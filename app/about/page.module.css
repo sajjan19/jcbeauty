@@ -25,11 +25,6 @@
   object-fit: cover;
 }
 
-.headline {
-  font-size: clamp(1.875rem, 4vw, 2.5rem);
-  margin-bottom: var(--sp-5);
-}
-
 .paragraph {
   color: var(--slate);
   font-size: 1.0625rem;

@@ -17,8 +17,8 @@ export default function AboutPage() {
     <>
       <PageHeader
         eyebrow="About"
-        title={`Meet ${business.artist}.`}
-        lede="The person behind JC Beauty and what to expect when you're in her chair."
+        title={about.title}
+        lede={about.lede}
       />
 
       <section className="section-sm">
@@ -40,7 +40,6 @@ export default function AboutPage() {
             </div>
 
             <div className={styles.bio}>
-              <h2 className={styles.headline}>{about.headline}</h2>
               {about.paragraphs.map((p) => (
                 <p key={p} className={styles.paragraph}>
                   {p}

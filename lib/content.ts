@@ -603,13 +603,16 @@ export const home = {
   photoAlt: "Brow threading in progress at the JC Beauty studio",
 };
 
+/** Japman's own wording, December 2026. */
 export const about = {
-  headline: "Hi, I'm Japman.",
+  title: "Meet Japman Chera",
+  lede: "The person behind JC Beauty.",
   paragraphs: [
-    "I'm an esthetician working from a private studio in Vancouver, specialising in brow lamination, sculpting, tinting, Korean lash lifts, microneedling and nano infusion.",
-    "Every brow appointment starts with mapping your brows to your features, so the shape we land on suits your face rather than a template.",
-    "I keep the studio small and book by appointment only, so you have my full attention from consultation to aftercare.",
-    "Outside the studio, I love all things beauty, from makeup and hair to skin and I care just as much about health and fitness. I love cooking, being out in nature and travelling.",
+    "Hi, I'm Japman, a certified esthetician based in South Vancouver. I specialize in brow lamination, brow sculpting, brow tinting, Korean lash lifts, microneedling and nano infusion.",
+    "My goal is to help every client feel confident and comfortable while achieving results that complement their natural features.",
+    "Every appointment is personalized to your needs. From brow mapping and consultations to treatment and aftercare, I take the time to ensure every detail is considered.",
+    "JC Beauty is a private, appointment-only studio where I focus on providing a comfortable experience, personalized care and quality results.",
+    "Outside the studio, I enjoy exploring all things beauty, travelling, cooking, fitness and spending time in nature.",
   ],
   /**
    * Put a portrait in public/about/ and set the path, e.g. "/about/japman.jpg".
