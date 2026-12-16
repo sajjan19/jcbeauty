@@ -33,6 +33,10 @@ export default function HomePage() {
          * background-size: cover, but goes through next/image so phones get
          * a smaller, optimised file. The overlay fades the left side to
          * cream so the text stays readable over the photo.
+         *
+         * Desktop only: phones get the inline photo further down instead.
+         * The sizes hint means each device only downloads a tiny copy of
+         * the version it hides.
          */}
         {home.photo && (
           <div className={styles.heroBg} aria-hidden>
@@ -40,7 +44,7 @@ export default function HomePage() {
               src={home.photo}
               alt=""
               fill
-              sizes="100vw"
+              sizes="(max-width: 1023px) 1px, 100vw"
               className={styles.heroBgImg}
               priority
             />
@@ -55,6 +59,20 @@ export default function HomePage() {
                 Beauty that suits <em>you</em>.
               </h1>
               <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
+
+              {/* Phones: text first, then the photo, then the buttons. */}
+              {home.photo && (
+                <div className={styles.heroPhotoInline}>
+                  <Image
+                    src={home.photo}
+                    alt={home.photoAlt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, 1px"
+                    className={styles.heroPhotoInlineImg}
+                    priority
+                  />
+                </div>
+              )}
 
               <div className={styles.heroActions}>
                 <Link href="/book" className="btn">

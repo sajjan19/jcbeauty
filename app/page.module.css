@@ -87,6 +87,11 @@
   margin-bottom: var(--sp-6);
 }
 
+/* The phone-only copy of the hero photo, between the intro and buttons. */
+.heroPhotoInline {
+  display: none;
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -356,36 +361,38 @@
    * and the text stacks underneath it instead of covering her face.
    */
   /*
-   * Roughly square, so the crop is wide enough to keep both Japman and her
-   * client's face in frame. A taller band zooms in and cuts the client off.
-   * Flat cream behind, so the photo's fade meets the text area without a
-   * seam.
+   * Phones and tablets: no background photo. The headline and intro come
+   * first, the photo sits inline below them, then the buttons.
    */
   .hero:has(.heroBg) {
-    --hero-photo-h: min(95vw, 560px);
     display: block;
     min-height: 0;
-    padding-top: calc(var(--hero-photo-h) - var(--sp-4));
     background: var(--bone);
   }
 
   .heroBg {
-    bottom: auto;
-    height: var(--hero-photo-h);
+    display: none;
   }
 
-  .heroBgImg {
+  /*
+   * Roughly square, so the crop is wide enough to keep both Japman and her
+   * client's face in frame. A taller frame zooms in and cuts the client off.
+   */
+  .heroPhotoInline {
+    display: block;
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1 / 0.95;
+    margin: 0 auto var(--sp-6);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 48px -24px rgba(22, 19, 15, 0.4);
+  }
+
+  .heroPhotoInlineImg {
+    object-fit: cover;
     object-position: 78% 30%;
-  }
-
-  /* Clear photo, melting into the cream background where the text starts. */
-  .heroOverlay {
-    background: linear-gradient(
-      180deg,
-      rgba(247, 244, 240, 0) 62%,
-      rgba(247, 244, 240, 0.7) 85%,
-      var(--bone) 100%
-    );
   }
 
   /* The header right above already says "Vancouver Esthetician". */
