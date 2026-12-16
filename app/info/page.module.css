@@ -137,6 +137,8 @@
 .cta {
   margin-top: var(--sp-8);
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
   justify-content: center;
 }
 
