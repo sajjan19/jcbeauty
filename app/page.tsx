@@ -58,9 +58,10 @@ export default function HomePage() {
               <h1 className={styles.heroTitle}>
                 Beauty that suits <em>you</em>.
               </h1>
-              <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
-
-              {/* Phones: text first, then the photo, then the buttons. */}
+              {/*
+               * Phones: this photo fills the screen, with the headline over
+               * its top and the intro and buttons (heroBottom) over its foot.
+               */}
               {home.photo && (
                 <div className={styles.heroPhotoInline}>
                   <Image
@@ -74,13 +75,17 @@ export default function HomePage() {
                 </div>
               )}
 
-              <div className={styles.heroActions}>
-                <Link href="/book" className="btn">
-                  Book an Appointment
-                </Link>
-                <Link href="/services" className="btn btn-outline">
-                  View Prices
-                </Link>
+              <div className={styles.heroBottom}>
+                <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
+
+                <div className={styles.heroActions}>
+                  <Link href="/book" className="btn">
+                    Book an Appointment
+                  </Link>
+                  <Link href="/services" className="btn btn-outline">
+                    View Prices
+                  </Link>
+                </div>
               </div>
 
               {about.certifications.length > 0 && (

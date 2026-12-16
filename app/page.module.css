@@ -361,12 +361,15 @@
    * and the text stacks underneath it instead of covering her face.
    */
   /*
-   * Phones and tablets: no background photo. The headline and intro come
-   * first, the photo sits inline below them, then the buttons.
+   * Phones and tablets: the desktop background photo is swapped for the
+   * inline one, which fills the screen under the header. The headline sits
+   * over its top and the intro and buttons over its foot, all stacked in
+   * one grid cell ("photo"). The certificates line and stats follow below.
    */
   .hero:has(.heroBg) {
     display: block;
     min-height: 0;
+    padding-top: 0;
     background: var(--bone);
   }
 
@@ -374,25 +377,99 @@
     display: none;
   }
 
-  /*
-   * Roughly square, so the crop is wide enough to keep both Japman and her
-   * client's face in frame. A taller frame zooms in and cuts the client off.
-   */
-  .heroPhotoInline {
-    display: block;
-    position: relative;
+  .hero:has(.heroBg) .heroCopy {
     width: 100%;
-    max-width: 560px;
-    aspect-ratio: 1 / 0.95;
-    margin: 0 auto var(--sp-6);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: 0 24px 48px -24px rgba(22, 19, 15, 0.4);
+    display: grid;
+    grid-template-areas:
+      "photo"
+      "lede"
+      "certified"
+      "meta";
   }
 
+  /* Edge to edge: cancels the container's side padding. */
+  .heroPhotoInline {
+    grid-area: photo;
+    display: block;
+    position: relative;
+    /*
+     * Capped below full screen height: any taller and the landscape photo
+     * zooms in so far that the client is cropped off and it goes soft.
+     */
+    height: clamp(520px, calc(100svh - 77px), 640px);
+    margin: 0 calc(var(--sp-5) * -1);
+    overflow: hidden;
+  }
+
+  /* Framed on Japman's face, which stays clear between the two blocks. */
   .heroPhotoInlineImg {
     object-fit: cover;
-    object-position: 78% 30%;
+    object-position: 77% center;
+  }
+
+  /*
+   * Cream at the top behind the headline and at the foot behind the
+   * buttons, clear through the middle so the photo stays bright.
+   */
+  .heroPhotoInline::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(247, 244, 240, 0.92) 0%,
+        rgba(247, 244, 240, 0.6) 12%,
+        rgba(247, 244, 240, 0) 24%
+      ),
+      linear-gradient(
+        0deg,
+        var(--bone) 0%,
+        rgba(247, 244, 240, 0.85) 20%,
+        rgba(247, 244, 240, 0) 38%
+      );
+  }
+
+  .hero:has(.heroBg) .heroTitle {
+    grid-area: photo;
+    align-self: start;
+    position: relative;
+    z-index: 1;
+    margin: var(--sp-5) 0 0;
+  }
+
+  /*
+   * Only the buttons go over the photo's foot. The intro moves to just
+   * below the photo, so it doesn't cover Japman's hands or the client.
+   */
+  .hero:has(.heroBg) .heroBottom {
+    display: contents;
+  }
+
+  .hero:has(.heroBg) .heroActions {
+    grid-area: photo;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+    padding-bottom: var(--sp-5);
+  }
+
+  .hero:has(.heroBg) .heroLede {
+    grid-area: lede;
+    margin: var(--sp-6) auto 0;
+  }
+
+  /* Solid fill so the outline button reads over the photo. */
+  .heroActions :global(.btn-outline) {
+    background: var(--bone);
+  }
+
+  .hero:has(.heroBg) .heroCertified {
+    grid-area: certified;
+  }
+
+  .hero:has(.heroBg) .heroMeta {
+    grid-area: meta;
   }
 
   /* The header right above already says "Vancouver Esthetician". */
