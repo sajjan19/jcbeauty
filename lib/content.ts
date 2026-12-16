@@ -645,41 +645,152 @@ export const about = {
   ] as Certification[],
 };
 
-export const faqs = [
+/**
+ * Questions for the FAQ page, one group per kind of service plus booking.
+ * TODO: the skin and lash answers are my wording from standard practice,
+ * worth Japman reading, especially anything that sounds like a promise.
+ */
+export type FaqGroup = {
+  id: ServiceCategory | "booking";
+  label: string;
+  items: { q: string; a: string }[];
+};
+
+export const faqGroups: FaqGroup[] = [
   {
-    q: "How long does brow lamination last?",
-    a: "Usually 6 to 8 weeks, depending on your hair type and how well you follow the aftercare. Most clients rebook around the 8 week mark. A lash lift lasts about as long.",
+    id: "skin",
+    label: "Skin",
+    items: [
+      {
+        q: "What's the difference between microneedling and nano infusion?",
+        a: "Microneedling uses fine needles to make tiny channels in the skin, so the serum can work deeper. Nano infusion uses a needle-free tip that presses the serum into the skin's surface. Microneedling is the stronger treatment, while nano infusion is gentler, with little to no downtime.",
+      },
+      {
+        q: "What's the difference between PDRN and exosomes?",
+        a: "Both are serums applied during the treatment. PDRN is chosen for skin that looks smoother and more even, while exosomes are chosen for a brighter, more refreshed look. If you're not sure which suits your skin, we'll decide together at your appointment.",
+      },
+      {
+        q: "Does microneedling hurt?",
+        a: "Most people describe it as a light prickling. Numbing cream goes on first to keep you comfortable. Nano infusion has no needles, so it's gentler still.",
+      },
+      {
+        q: "Is there downtime?",
+        a: "After microneedling, expect some redness for a day or two, a bit like mild sunburn, and possibly light flaking after that. Nano infusion has little to no downtime. Either way, skip makeup for 24 hours.",
+      },
+      {
+        q: "How many skin treatments will I need?",
+        a: "It depends on your skin and what you're after. Many people book a short course a few weeks apart. We'll talk it through at your appointment.",
+      },
+      {
+        q: "Who shouldn't book a skin treatment?",
+        a: "Skin treatments aren't suitable if you're pregnant or breastfeeding, have been on Accutane in the last 6 months, or have a cold sore or active breakout on your face. Botox, fillers, peels and laser need a 2 week gap first. The full list is on the Before & Aftercare page.",
+      },
+      {
+        q: "How long does a skin appointment take?",
+        a: "Allow about 90 minutes, including numbing time for microneedling.",
+      },
+    ],
   },
   {
-    q: "Does it hurt?",
-    a: "Lamination, tinting and lash lifts are painless. Threading is a quick pinch for some people, though it's over in minutes. Microneedling feels like a light prickling and numbing cream is applied first to keep you comfortable. Nano infusion is gentler still.",
+    id: "brows",
+    label: "Brows",
+    items: [
+      {
+        q: "Which brow service should I pick?",
+        a: "Choose the Brow Sculpt if you just want a clean shape, and add a tint for more definition. For the lifted, brushed-up, fuller look, Brow Lamination is the one, and adding a tint to that gives the most definition of all.",
+      },
+      {
+        q: "Do you wax?",
+        a: "No. Every brow service is threading only, which is gentler on sensitive skin.",
+      },
+      {
+        q: "How long does brow lamination last?",
+        a: "Usually 6 to 8 weeks, depending on your hair type and how well you follow the aftercare. Most clients rebook around the 8 week mark.",
+      },
+      {
+        q: "How long does a brow tint last?",
+        a: "Typically 2 to 4 weeks. The shade is matched to your hair and skin tone.",
+      },
+      {
+        q: "Should I grow my brows out first?",
+        a: "Yes. Please don't tweeze or trim for 3 to 4 weeks before your appointment, so there's enough hair to shape.",
+      },
+      {
+        q: "Does threading hurt?",
+        a: "Some people feel a quick pinch, but it's over in minutes. Lamination and tinting are painless.",
+      },
+      {
+        q: "How do I look after my brows afterwards?",
+        a: "Keep them dry for 24 hours and avoid steam, saunas and heavy workouts for that first day. Brush them with a little castor oil each night.",
+      },
+    ],
   },
   {
-    q: "Can I wear makeup afterwards?",
-    a: "Give the treated area 24 hours first, so no brow product after a brow service, no mascara after a lash lift and no makeup after a skin treatment. After that you're free to go back to your usual routine.",
+    id: "lashes",
+    label: "Lashes",
+    items: [
+      {
+        q: "What is a Korean lash lift?",
+        a: "A lift and set for your own natural lashes, curling them upward so your eyes look more open. There are no extensions and no daily upkeep.",
+      },
+      {
+        q: "How long does a lash lift last?",
+        a: "Usually 6 to 8 weeks.",
+      },
+      {
+        q: "Should I add a tint?",
+        a: "A tint makes your lashes look darker and fuller, so you can skip mascara. It's a popular add-on if your lashes are light at the tips.",
+      },
+      {
+        q: "Does a lash lift hurt?",
+        a: "No. Your eyes stay closed the whole time and most people find it relaxing.",
+      },
+      {
+        q: "Can I wear contact lenses?",
+        a: "They need to come out for the appointment, so bring your case or wear glasses.",
+      },
+      {
+        q: "Can I wear mascara afterwards?",
+        a: "Wait 24 hours, and keep your lashes dry for that time too. After that, you're free to go back to your usual routine.",
+      },
+    ],
   },
   {
-    q: "Which service should I pick?",
-    a: "For brows, start with the Brow Sculpt if you just want a clean shape. For the lifted, fuller look, Brow Lamination is the one and adding a tint gives the most definition. For lashes, the Korean Lash Lift curls your own lashes. For skin, nano infusion is the gentler, needle-free option while microneedling works deeper. Message me if you're not sure and I'll help you choose.",
-  },
-  {
-    q: "How many skin treatments will I need?",
-    a: "It depends on your skin and what you're after. Many people book a short course a few weeks apart. We'll talk it through at your consultation.",
-  },
-  {
-    q: "Are you certified?",
-    a: "Yes. I've completed certified training in all-in-one brow artistry with MJP Beauty, Korean lash lifts with Vancity Beauty Lounge and microneedling and nano infusion with The Beauty Haus Collective. You can see each certificate on the About page.",
-  },
-  {
-    q: "Is a deposit required?",
-    a: `Yes, a non-refundable $${deposit.amount} deposit secures your appointment, sent by e-transfer to ${deposit.etransferEmail}.`,
-  },
-  {
-    q: "Do you see men?",
-    a: "Absolutely. Men's brows, lash lifts and skin treatments are a regular part of what I do, with a focus on keeping things natural.",
-  },
-  {
-    q: "What if I've never had a treatment like this before?",
-    a: "That's very common. We'll talk through what you want at the start of the appointment and plan it together before anything begins.",
+    id: "booking",
+    label: "Booking & general",
+    items: [
+      {
+        q: "Are you certified?",
+        a: "Yes. I've completed certified training in all-in-one brow artistry with MJP Beauty, Korean lash lifts with Vancity Beauty Lounge and microneedling and nano infusion with The Beauty Haus Collective. You can see each certificate on the About page.",
+      },
+      {
+        q: "Is a deposit required?",
+        a: `Yes, a non-refundable $${deposit.amount} deposit secures your appointment, sent by e-transfer to ${deposit.etransferEmail}.`,
+      },
+      {
+        q: "How do I pay?",
+        a: `By e-transfer to ${business.email} or by cash, before you leave the appointment.`,
+      },
+      {
+        q: "What if I need to cancel or reschedule?",
+        a: "Please give at least 24 hours' notice. With less notice than that, the deposit is forfeited.",
+      },
+      {
+        q: "What if I'm running late?",
+        a: "There's a 10 minute grace period. If you arrive more than 15 minutes late, the appointment is cancelled and the deposit is forfeited.",
+      },
+      {
+        q: "Where is the studio?",
+        a: `A private studio in Vancouver, by appointment only. ${business.addressNote}`,
+      },
+      {
+        q: "Do you see men?",
+        a: "Absolutely. Men's brows, lash lifts and skin treatments are a regular part of what I do, with a focus on keeping things natural.",
+      },
+      {
+        q: "What if I've never had a treatment like this before?",
+        a: "That's very common. We'll talk through what you want at the start of the appointment and plan it together before anything begins.",
+      },
+    ],
   },
 ];

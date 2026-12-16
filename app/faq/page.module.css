@@ -1,0 +1,101 @@
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-8);
+}
+
+.chip {
+  padding: var(--sp-2) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--char);
+  background: var(--surface);
+  transition: border-color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--taupe);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.group {
+  scroll-margin-top: 100px;
+}
+
+.groupTitle {
+  font-size: 1.75rem;
+  margin: 0 0 var(--sp-5);
+}
+
+.faqs {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.faq {
+  border-bottom: 1px solid var(--border);
+}
+
+.faqQ {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--sp-5) var(--sp-6) var(--sp-5) 0;
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  color: var(--char);
+}
+
+.faqQ::-webkit-details-marker {
+  display: none;
+}
+
+.faqQ::after {
+  content: "+";
+  position: absolute;
+  right: var(--sp-2);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  color: var(--taupe);
+}
+
+.faq[open] .faqQ::after {
+  content: "−";
+}
+
+.faqA {
+  color: var(--slate);
+  margin: 0 0 var(--sp-5);
+  max-width: 68ch;
+}
+
+.more {
+  margin: var(--sp-4) 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.more a {
+  color: var(--char);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cta {
+  margin-top: var(--sp-8);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: center;
+}

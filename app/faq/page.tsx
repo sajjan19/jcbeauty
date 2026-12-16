@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { faqGroups } from "@/lib/content";
+import { PageHeader } from "@/components/page-header";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  title: "FAQ",
+  description:
+    "Answers to common questions about microneedling, nano infusion, brow lamination, threading, tinting and Korean lash lifts, plus deposits and booking, from a certified Vancouver esthetician.",
+};
+
+// Lets Google show the questions directly in search results.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqGroups.flatMap((group) =>
+    group.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  ),
+};
+
+export default function FaqPage() {
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
+      <PageHeader
+        eyebrow="Questions"
+        title="Frequently asked."
+        lede="Everything people usually ask about each service, before they book. Can't see your question? Message me and I'll answer it."
+      />
+
+      <section className="section-sm">
+        <div className="container">
+          <nav className={styles.jump} aria-label="Jump to a service">
+            {faqGroups.map((group) => (
+              <a key={group.id} href={`#${group.id}`} className={styles.chip}>
+                {group.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className={styles.groups}>
+            {faqGroups.map((group) => (
+              <section
+                key={group.id}
+                id={group.id}
+                className={styles.group}
+                aria-labelledby={`${group.id}-title`}
+              >
+                <h2 id={`${group.id}-title`} className={styles.groupTitle}>
+                  {group.label}
+                </h2>
+                <div className={styles.faqs}>
+                  {group.items.map((item) => (
+                    <details key={item.q} className={styles.faq}>
+                      <summary className={styles.faqQ}>{item.q}</summary>
+                      <p className={styles.faqA}>{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+                {group.id !== "booking" && (
+                  <p className={styles.more}>
+                    <Link href={`/services#${group.id}`}>
+                      See {group.label.toLowerCase()} prices
+                    </Link>
+                    {" · "}
+                    <Link href={`/info#${group.id}`}>Before &amp; aftercare</Link>
+                  </p>
+                )}
+              </section>
+            ))}
+          </div>
+
+          <div className={styles.cta}>
+            <Link href="/book" className="btn">
+              Book an Appointment
+            </Link>
+            <Link href="/contact" className="btn btn-outline">
+              Ask a Question
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

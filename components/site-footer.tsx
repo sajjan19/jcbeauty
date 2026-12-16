@@ -97,6 +97,9 @@ export function SiteFooter() {
                 <Link href="/info">Before &amp; Aftercare</Link>
               </li>
               <li>
+                <Link href="/faq">FAQ</Link>
+              </li>
+              <li>
                 <Link href="/book">Book an Appointment</Link>
               </li>
               <li>

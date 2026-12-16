@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { careGuides, faqs, policies, serviceCategories } from "@/lib/content";
+import { careGuides, policies, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
 import styles from "./page.module.css";
 
@@ -88,21 +88,20 @@ export default function InfoPage() {
 
           <hr className="rule" />
 
-          {/* ── FAQs ────────────────────────── */}
+          {/* ── FAQs live on their own page ─── */}
           <section id="faq">
             <p className="eyebrow">Questions</p>
-            <h2 className={styles.blockTitle}>Frequently asked</h2>
-            <div className={styles.faqs}>
-              {faqs.map((faq) => (
-                <details key={faq.q} className={styles.faq}>
-                  <summary className={styles.faqQ}>{faq.q}</summary>
-                  <p className={styles.faqA}>{faq.a}</p>
-                </details>
-              ))}
-            </div>
+            <h2 className={styles.blockTitle}>Still have questions?</h2>
+            <p className={styles.faqA}>
+              The FAQ covers each service in detail, from downtime and how long
+              results last to deposits and cancellations.
+            </p>
           </section>
 
           <div className={styles.cta}>
+            <Link href="/faq" className="btn btn-outline">
+              Read the FAQ
+            </Link>
             <Link href="/book" className="btn">
               Book an Appointment
             </Link>

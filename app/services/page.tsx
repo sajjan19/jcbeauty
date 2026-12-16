@@ -51,6 +51,10 @@ export default function ServicesPage() {
                   <p className={styles.certified}>
                     Certified in {cert.short}, {cert.issuer}.{" "}
                     <Link href="/about#certifications">See certificate</Link>
+                    {" · "}
+                    <Link href={`/faq#${category.id}`}>
+                      {category.label} FAQ
+                    </Link>
                   </p>
                 )}
                 {services
