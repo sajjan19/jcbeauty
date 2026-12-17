@@ -105,12 +105,13 @@ export default function InfoPage() {
             </p>
           </section>
 
-          <div className={styles.cta}>
+          <div className={`${styles.cta} btn-pair`}>
             <Link href="/faq" className="btn btn-outline">
               Read the FAQ
             </Link>
             <Link href="/book" className="btn">
-              Book an Appointment
+              <span className="label-long">Book an Appointment</span>
+              <span className="label-short">Book Now</span>
             </Link>
           </div>
         </div>

@@ -209,6 +209,19 @@ p.hoursNote {
   gap: var(--sp-2);
 }
 
+/* Each contact icon in its own colour, matching the footer. */
 .labelWithIcon > svg {
   color: var(--accent);
+}
+
+.labelWithIcon.email > svg {
+  color: #5aa8f0;
+}
+
+.labelWithIcon.phone > svg {
+  color: #4cc276;
+}
+
+.labelWithIcon.location > svg {
+  color: #f06a5a;
 }

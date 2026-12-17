@@ -4,7 +4,7 @@
  * decorative, so hidden from screen readers. Each path has pathLength="1"
  * so the CSS can "draw" it with a dash offset whatever its real length.
  *
- * Elements with data-animate start when AnimateOnView sees them on screen.
+ * Only the brow stroke animates; the icons are still drawings.
  */
 import type { ServiceCategory } from "@/lib/content";
 import styles from "./motifs.module.css";
@@ -67,7 +67,7 @@ const iconPaths: Record<ServiceCategory, DrawnIconShape> = {
 
 type DrawnIconShape = { lines: string[]; dots?: [number, number][] };
 
-/** A thin gold line icon for a service category, drawn in on scroll. */
+/** A thin gold line icon for a service category. */
 export function CategoryIcon({
   category,
   size = 32,
@@ -127,7 +127,7 @@ export function policyKind(title: string): PolicyKind | undefined {
   return undefined;
 }
 
-/** A thin gold line icon for a booking policy, drawn in on scroll. */
+/** A thin gold line icon for a booking policy. */
 export function PolicyIcon({
   kind,
   size = 28,
@@ -232,7 +232,7 @@ export function LineIcon({
 }: {
   name: LineIconName;
   size?: number;
-  /** For big decorative use: a hairline stroke and a slower draw. */
+  /** For big decorative use: a hairline stroke. */
   large?: boolean;
   className?: string;
 }) {
@@ -240,7 +240,7 @@ export function LineIcon({
     <DrawnIcon
       shape={extraPaths[name]}
       size={size}
-      className={`${large ? `${styles.fine} ${styles.slow}` : ""} ${className ?? ""}`}
+      className={`${large ? styles.fine : ""} ${className ?? ""}`}
     />
   );
 }
@@ -260,7 +260,6 @@ function DrawnIcon({
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      data-animate
       aria-hidden
       focusable="false"
     >

@@ -94,9 +94,10 @@ export default function FaqPage() {
             ))}
           </div>
 
-          <div className={styles.cta}>
+          <div className={`${styles.cta} btn-pair`}>
             <Link href="/book" className="btn">
-              Book an Appointment
+              <span className="label-long">Book an Appointment</span>
+              <span className="label-short">Book Now</span>
             </Link>
             <Link href="/contact" className="btn btn-outline">
               Ask a Question

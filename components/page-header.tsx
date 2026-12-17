@@ -17,7 +17,9 @@ export function PageHeader({
         <p className="eyebrow">{eyebrow}</p>
         <h1 className={styles.title}>{title}</h1>
         {lede && <p className={`lede ${styles.lede}`}>{lede}</p>}
-        {children && <div className={styles.actions}>{children}</div>}
+        {children && (
+          <div className={`${styles.actions} btn-pair`}>{children}</div>
+        )}
       </div>
     </header>
   );

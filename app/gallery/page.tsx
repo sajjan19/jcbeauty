@@ -20,7 +20,8 @@ export default function GalleryPage() {
         lede="A look at recent appointments. Every result is tailored to the person it's on, so no two are identical."
       >
         <Link href="/book" className="btn">
-          Book an Appointment
+          <span className="label-long">Book an Appointment</span>
+          <span className="label-short">Book Now</span>
         </Link>
         <a
           href={business.instagramUrl}
@@ -33,7 +34,8 @@ export default function GalleryPage() {
             brand
             gradientId="instagram-gradient-gallery"
           />
-          More on Instagram
+          <span className="label-long">More on Instagram</span>
+          <span className="label-short">Instagram</span>
         </a>
       </PageHeader>
 

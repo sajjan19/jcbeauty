@@ -48,7 +48,7 @@ export default function ContactPage() {
                     className={styles.card}
                   >
                     <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
-                        <InstagramIcon size={13} />
+                        <InstagramIcon size={13} brand gradientId="contact-instagram-gradient" />
                         Instagram
                       </span>
                     <span className={styles.cardBody}>
@@ -68,7 +68,7 @@ export default function ContactPage() {
                       href={`mailto:${business.email}`}
                       className={styles.card}
                     >
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.email}`}>
                           <EmailIcon size={13} />
                           Email
                         </span>
@@ -89,7 +89,7 @@ export default function ContactPage() {
                 {business.phone && telHref && (
                   <li>
                     <a href={telHref} className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.phone}`}>
                           <PhoneIcon size={13} />
                           Phone
                         </span>
@@ -110,7 +110,7 @@ export default function ContactPage() {
                 {!business.showAddress && (
                   <li>
                     <div className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.location}`}>
                           <LocationIcon size={13} />
                           Studio
                         </span>

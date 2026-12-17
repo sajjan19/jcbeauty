@@ -310,6 +310,41 @@ a.btn[href="/book"] {
   cursor: not-allowed;
 }
 
+/*
+ * A pair of buttons that stays side by side on phones instead of stacking:
+ * equal widths, tighter padding and spacing. Long labels can swap to a
+ * shorter one there with .label-long / .label-short.
+ */
+.label-short {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .btn-pair {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: var(--sp-3) !important;
+  }
+
+  .btn-pair > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .label-long {
+    display: none;
+  }
+
+  .label-short {
+    display: inline;
+  }
+}
+
 .btn-outline {
   background: transparent;
   color: var(--char);

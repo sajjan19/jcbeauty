@@ -46,9 +46,10 @@ export default function AboutPage() {
                 </p>
               ))}
 
-              <div className={styles.actions}>
+              <div className={`${styles.actions} btn-pair`}>
                 <Link href="/book" className="btn">
-                  Book with Japman
+                  <span className="label-long">Book with Japman</span>
+                  <span className="label-short">Book Now</span>
                 </Link>
                 <a
                   href={business.instagramUrl}
