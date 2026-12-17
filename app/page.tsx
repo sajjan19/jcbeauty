@@ -209,10 +209,7 @@ export default function HomePage() {
 
           <div className={styles.steps}>
             <div>
-              <div className={styles.stepHead}>
-                <span className={styles.stepNumber}>01</span>
-                <LineIcon name="consult" size={34} />
-              </div>
+              <span className={styles.stepNumber}>01</span>
               <h3 className={styles.stepTitle}>Consultation</h3>
               <p className={styles.stepBody}>
                 We talk through what you want and what your skin, brows or
@@ -220,10 +217,7 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <div className={styles.stepHead}>
-                <span className={styles.stepNumber}>02</span>
-                <LineIcon name="plan" size={34} />
-              </div>
+              <span className={styles.stepNumber}>02</span>
               <h3 className={styles.stepTitle}>A plan for you</h3>
               <p className={styles.stepBody}>
                 Brows are mapped to your facial proportions and skin is
@@ -231,10 +225,7 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <div className={styles.stepHead}>
-                <span className={styles.stepNumber}>03</span>
-                <LineIcon name="service" size={34} />
-              </div>
+              <span className={styles.stepNumber}>03</span>
               <h3 className={styles.stepTitle}>The service</h3>
               <p className={styles.stepBody}>
                 Skin, brows or lashes. Whichever you booked, it&apos;s done
@@ -242,10 +233,7 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <div className={styles.stepHead}>
-                <span className={styles.stepNumber}>04</span>
-                <LineIcon name="aftercare" size={34} />
-              </div>
+              <span className={styles.stepNumber}>04</span>
               <h3 className={styles.stepTitle}>Aftercare</h3>
               <p className={styles.stepBody}>
                 You leave knowing exactly how to look after your results, so

@@ -49,8 +49,6 @@ export function GalleryGrid({
               <figure
                 key={item.src}
                 className={tileStyles.tile}
-                data-animate
-                style={{ "--i": i } as React.CSSProperties}
               >
                 <Image
                   src={item.src}
@@ -72,8 +70,6 @@ export function GalleryGrid({
               key={item.src}
               type="button"
               className={`${tileStyles.tile} ${styles.tileButton}`}
-              data-animate
-              style={{ "--i": i } as React.CSSProperties}
               onClick={() => setOpenIndex(i)}
               aria-label={`${item.caption}: view before and after`}
             >

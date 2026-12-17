@@ -141,48 +141,6 @@ export function PolicyIcon({
 }
 
 const extraPaths = {
-  // A speech bubble, for the consultation.
-  consult: {
-    lines: [
-      "M4.5 4.5 H19.5 Q21 4.5 21 6 V14.5 Q21 16 19.5 16 H10 L6 19.5 V16 H4.5 Q3 16 3 14.5 V6 Q3 4.5 4.5 4.5 Z",
-    ],
-    dots: [
-      [8, 10.3],
-      [12, 10.3],
-      [16, 10.3],
-    ],
-  },
-  // A shaped brow over a measuring line, marked where it starts, peaks
-  // and ends: the brow mapped to the face.
-  plan: {
-    lines: [
-      "M3 10.5 C 7 7, 13 5.6, 16.5 6 C 18.7 6.3, 20.4 7.6, 21.5 9.5",
-      "M3 11.8 C 7 9.2, 13 8, 16.5 8.2 C 18.7 8.4, 20.4 8.9, 21.5 9.5",
-      "M3 10.5 L 3 11.8",
-      "M3 17.5 H21.5",
-      "M3.5 15.5 V19.5",
-      "M15.5 15.5 V19.5",
-      "M21 15.5 V19.5",
-    ],
-  },
-  // Tweezers, for the service itself.
-  service: {
-    lines: [
-      "M20.5 3.5 L11.5 11 L4.5 19.5",
-      "M20.5 3.5 L13.5 13 L5.5 20.5",
-    ],
-    dots: [[3.2, 21.6]],
-  },
-  // A serum bottle with its dropper, and a drop, for aftercare.
-  aftercare: {
-    lines: [
-      "M7 12.5 Q7 10.5 9 10.5 H15 Q17 10.5 17 12.5 V19.5 Q17 21 15.5 21 H8.5 Q7 21 7 19.5 Z",
-      "M7 15 H17",
-      "M9.8 10.5 V8.3 H14.2 V10.5",
-      "M10.7 8.3 V6.4 C 9.6 5.2, 10 2.6, 12 2.6 C 14 2.6, 14.4 5.2, 13.3 6.4 V8.3",
-      "M20 13 Q21.6 15.2 20 16.5 Q18.4 15.2 20 13 Z",
-    ],
-  },
   // A calendar, for booking.
   calendar: {
     lines: ["M4 6 H20 V20 H4 Z", "M4 10 H20", "M8 3.5 V7.5", "M16 3.5 V7.5"],
@@ -223,7 +181,7 @@ const extraPaths = {
 
 export type LineIconName = keyof typeof extraPaths;
 
-/** One of the other drawn line icons (steps, calendar, pin, booked). */
+/** One of the other drawn line icons (calendar, pin, booked, brow and eye). */
 export function LineIcon({
   name,
   size = 28,
