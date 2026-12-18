@@ -44,54 +44,56 @@ export default function FaqPage() {
 
       <section className="section-sm">
         <div className="container">
-          <FaqNav
-            groups={faqGroups.map(({ id, label }) => ({ id, label }))}
-          />
+          <div className={styles.layout}>
+            <FaqNav
+              groups={faqGroups.map(({ id, label }) => ({ id, label }))}
+            />
 
-          <div className={styles.groups}>
-            {faqGroups.map((group) => (
-              <section
-                key={group.id}
-                id={group.id}
-                className={styles.group}
-                aria-labelledby={`${group.id}-title`}
-              >
-                <h2 id={`${group.id}-title`} className={styles.groupTitle}>
-                  {group.category ? (
-                    <CategoryIcon category={group.category} size={32} />
-                  ) : (
-                    <LineIcon name="calendar" size={32} />
+            <div className={styles.groups}>
+              {faqGroups.map((group) => (
+                <section
+                  key={group.id}
+                  id={group.id}
+                  className={styles.group}
+                  aria-labelledby={`${group.id}-title`}
+                >
+                  <h2 id={`${group.id}-title`} className={styles.groupTitle}>
+                    {group.category ? (
+                      <CategoryIcon category={group.category} size={32} />
+                    ) : (
+                      <LineIcon name="calendar" size={32} />
+                    )}
+                    {group.label}
+                  </h2>
+                  <div className={styles.faqs}>
+                    {group.items.map((item) => (
+                      <details key={item.q} className={styles.faq}>
+                        <summary className={styles.faqQ}>{item.q}</summary>
+                        <p className={styles.faqA}>{item.a}</p>
+                        {item.list && (
+                          <ul className={styles.faqList}>
+                            {item.list.map((point) => (
+                              <li key={point}>{point}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </details>
+                    ))}
+                  </div>
+                  {group.category && (
+                    <p className={styles.more}>
+                      <Link href={`/services#${group.category}`}>
+                        See {group.label.toLowerCase()} prices
+                      </Link>
+                      {" · "}
+                      <Link href={`/info#${group.category}`}>
+                        Before &amp; aftercare
+                      </Link>
+                    </p>
                   )}
-                  {group.label}
-                </h2>
-                <div className={styles.faqs}>
-                  {group.items.map((item) => (
-                    <details key={item.q} className={styles.faq}>
-                      <summary className={styles.faqQ}>{item.q}</summary>
-                      <p className={styles.faqA}>{item.a}</p>
-                      {item.list && (
-                        <ul className={styles.faqList}>
-                          {item.list.map((point) => (
-                            <li key={point}>{point}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </details>
-                  ))}
-                </div>
-                {group.category && (
-                  <p className={styles.more}>
-                    <Link href={`/services#${group.category}`}>
-                      See {group.label.toLowerCase()} prices
-                    </Link>
-                    {" · "}
-                    <Link href={`/info#${group.category}`}>
-                      Before &amp; aftercare
-                    </Link>
-                  </p>
-                )}
-              </section>
-            ))}
+                </section>
+              ))}
+            </div>
           </div>
 
           <div className={`${styles.cta} btn-pair`}>

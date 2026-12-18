@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./page.module.css";
 
 /**
- * The section buttons at the top of the FAQ. They stay pinned under the
- * site header while scrolling and highlight whichever section is on
- * screen, so it's always clear where you are on a long page.
+ * The FAQ sections: a bar across the top on phones, a list on the left on
+ * computers. Either stays pinned while scrolling and highlights whichever
+ * section is on screen, so it's always clear where you are on a long page.
  */
 export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) {
   const [active, setActive] = useState(groups[0]?.id);
@@ -16,8 +16,11 @@ export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) 
     let frame = 0;
     const update = () => {
       frame = 0;
-      // A section counts as current once its top passes just under the bar.
-      const line = (barRef.current?.getBoundingClientRect().bottom ?? 0) + 40;
+      // A section counts as current once its top passes just under the
+      // bar on phones, or just under the top of the sidebar on computers.
+      const bar = barRef.current?.getBoundingClientRect();
+      const sidebar = bar ? bar.height > bar.width : false;
+      const line = (bar ? (sidebar ? bar.top : bar.bottom) : 0) + 40;
       let current = groups[0]?.id;
       for (const { id } of groups) {
         const el = document.getElementById(id);
