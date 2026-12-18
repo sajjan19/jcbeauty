@@ -23,9 +23,9 @@ export function SectionNav({
     let frame = 0;
     const update = () => {
       frame = 0;
-      // A section counts as current once its top passes just under the
-      // bar on phones, or just under the top of the sidebar on computers.
-      // (The sidebar's pinned position, since it slides up near the end.)
+      // A section counts as current once its top passes a line: a third
+      // of the way down the screen, and never above the bar on phones or
+      // the sidebar's pinned top on computers (it slides up near the end).
       const el = barRef.current;
       const bar = el?.getBoundingClientRect();
       const sidebar = bar ? bar.height > bar.width : false;
@@ -34,7 +34,7 @@ export function SectionNav({
         : sidebar
           ? parseFloat(getComputedStyle(el).top) || 0
           : bar!.bottom;
-      const line = edge + 40;
+      const line = Math.max(edge + 40, window.innerHeight * 0.35);
       let current = groups[0]?.id;
       for (const { id } of groups) {
         const el = document.getElementById(id);
