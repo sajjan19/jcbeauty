@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { firstVisitScript } from "@/lib/first-visit";
 import { Playfair_Display, Jost } from "next/font/google";
 import "./globals.css";
 import { business } from "@/lib/content";
@@ -60,8 +58,6 @@ export default function RootLayout({
       lang="en"
       className={`${serif.variable} ${sans.variable}`}
       data-scroll-behavior="smooth"
-      // The first-visit script below may add data-first-visit before React loads.
-      suppressHydrationWarning
     >
       <body>
         <a className="skip-link" href="#main">
@@ -73,9 +69,6 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <ServiceWorker />
-        <Script id="first-visit" strategy="beforeInteractive">
-          {firstVisitScript}
-        </Script>
       </body>
     </html>
   );
