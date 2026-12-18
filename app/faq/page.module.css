@@ -23,7 +23,7 @@
   flex-shrink: 0;
   padding: var(--sp-2) var(--sp-5);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-size: 0.875rem;
   letter-spacing: 0.04em;
   color: var(--char);
