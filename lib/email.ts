@@ -18,6 +18,10 @@ export async function sendEmail(message: {
   subject: string;
   text: string;
   html?: string;
+  /** Where replies go, if not the From address. */
+  replyTo?: string;
+  /** Files to attach; content is the file's text (e.g. a calendar invite). */
+  attachments?: { filename: string; content: string }[];
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -46,6 +50,11 @@ export async function sendEmail(message: {
         subject: message.subject,
         text: message.text,
         html: message.html,
+        reply_to: message.replyTo,
+        attachments: message.attachments?.map((a) => ({
+          filename: a.filename,
+          content: Buffer.from(a.content).toString("base64"),
+        })),
       }),
     });
     if (!res.ok) {

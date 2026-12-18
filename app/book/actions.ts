@@ -1,5 +1,6 @@
 "use server";
 
+import { sendBookingEmail } from "@/lib/booking-emails";
 import { getService } from "@/lib/content";
 import {
   createBooking,
@@ -126,6 +127,8 @@ export async function submitBooking(
   if (!result.ok) {
     return { status: "error", message: result.error };
   }
+
+  await sendBookingEmail("received", result.booking);
 
   /*
    * A form is signed per service, not per client, so a regular booking

@@ -13,6 +13,7 @@ import {
   createBookingAsAdmin,
   createClient,
   deleteClient,
+  getBookingById,
   getClient,
   moveBooking,
   updateClientNotes,
@@ -30,6 +31,7 @@ import {
   sampleDataLoaded,
 } from "@/lib/sample-data";
 import { formatDateLong, formatTime12, parseTime } from "@/lib/time";
+import { sendBookingEmail } from "@/lib/booking-emails";
 
 export type LoginState = { error?: string };
 
@@ -79,7 +81,15 @@ export async function updateBookingStatus(formData: FormData): Promise<void> {
     throw new Error("Invalid status.");
   }
 
+  const before = getBookingById(id);
   setBookingStatus(id, status as BookingStatus, reason);
+
+  // Tell the client, but only when the status actually changed.
+  const after = getBookingById(id);
+  if (before && after && before.status !== after.status) {
+    if (after.status === "confirmed") await sendBookingEmail("confirmed", after);
+    if (after.status === "cancelled") await sendBookingEmail("cancelled", after);
+  }
   revalidatePath("/admin");
 }
 
@@ -120,6 +130,11 @@ export async function addBooking(
   });
 
   if (!result.ok) return { error: result.error };
+
+  // A booking she makes as confirmed gets the confirmation straight away.
+  if (result.booking.status === "confirmed") {
+    await sendBookingEmail("confirmed", result.booking);
+  }
 
   revalidatePath("/admin");
   return { added: `${name} booked in for ${date} at ${time}.` };

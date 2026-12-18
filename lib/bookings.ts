@@ -134,6 +134,12 @@ export function listBookings(filter: {
     .all(...params) as Booking[];
 }
 
+export function getBookingById(id: number): Booking | undefined {
+  return db.prepare(`SELECT * FROM bookings WHERE id = ?`).get(id) as
+    | Booking
+    | undefined;
+}
+
 export function getBookingByReference(reference: string): Booking | undefined {
   return db
     .prepare(`SELECT * FROM bookings WHERE reference = ?`)
