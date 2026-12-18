@@ -119,7 +119,7 @@ function content(kind: Kind, b: Booking) {
         ["Service", b.service_name],
         ["When", when],
         ["Address", business.address],
-        ["Arriving", business.arrival],
+        ["Entrance", business.arrival],
         ["Price", price],
         ["Reference", b.reference],
       ] as [string, string][],
