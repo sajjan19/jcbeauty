@@ -511,3 +511,13 @@ img {
   white-space: nowrap;
   border: 0;
 }
+
+/* Count-up numbers keep a steady width while they change, and stay hidden
+   on a first visit until the count starts (so the final value never flashes). */
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-first-visit] .count-up:not([data-counted]) {
+  visibility: hidden;
+}

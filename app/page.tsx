@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BrowStroke, CategoryIcon, LineIcon } from "@/components/motifs";
+import { CountUp } from "@/components/count-up";
 import {
   about,
   business,
@@ -116,11 +117,15 @@ export default function HomePage() {
 
               <div className={styles.heroMeta}>
                 <div className={styles.metaItem}>
-                  <span className={styles.metaValue}>${fromPrice}+</span>
+                  <span className={styles.metaValue}>
+                    $<CountUp value={fromPrice} />+
+                  </span>
                   <span className={styles.metaLabel}>Services from</span>
                 </div>
                 <div className={styles.metaItem}>
-                  <span className={styles.metaValue}>{services.length}</span>
+                  <span className={styles.metaValue}>
+                    <CountUp value={services.length} />
+                  </span>
                   <span className={styles.metaLabel}>Treatments</span>
                 </div>
                 <div className={styles.metaItem}>
