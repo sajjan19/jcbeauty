@@ -7,8 +7,8 @@ const SITE = "https://jcbeautylounge.ca";
  * The notes in a calendar invite: everything a client might look for on the
  * day, so they don't have to dig out an email.
  *
- * The street address only goes in once the appointment is confirmed, the
- * same rule as the rest of the site.
+ * The address isn't repeated here: it's the event's location (the street
+ * once confirmed, only the area before that, like the rest of the site).
  */
 export function appointmentNotes(a: {
   serviceName: string;
@@ -23,23 +23,19 @@ export function appointmentNotes(a: {
     ? `$${a.price - a.discount} ($${a.discount} off, your 6th visit reward)`
     : `$${a.price}`;
 
-  const contact = [
-    business.phone ? `Text ${business.phone}` : null,
-    `Instagram @${business.instagram}`,
-    `Email ${business.email}`,
-  ]
+  const contact = [`Instagram @${business.instagram}`, `Email ${business.email}`]
     .filter(Boolean)
     .join(" · ");
 
   return [
     `${a.serviceName} with ${business.artist} (${formatDuration(a.durationMinutes)})`,
-    a.confirmed
-      ? "Confirmed."
-      : "Pending: you'll get an email once it's confirmed.",
+    ...(a.confirmed
+      ? ["Confirmed.", business.arrival]
+      : ["Pending: you'll get an email with the address once it's confirmed."]),
     "",
-    a.confirmed
-      ? `Address: ${business.address}`
-      : `Address: sent once confirmed (${business.area})`,
+    ...(business.phone
+      ? [`${business.artist.split(" ")[0]}: ${business.phone} (call or text)`]
+      : []),
     `Price: ${price}`,
     `Payment: e-transfer to ${business.email} or cash, before you leave.`,
     `Reference: ${a.reference}`,
@@ -51,6 +47,6 @@ export function appointmentNotes(a: {
     `- How to prepare and aftercare: ${SITE}/info`,
     "",
     `Your appointments and loyalty card: ${SITE}/account`,
-    `Questions: ${contact}`,
+    `Also: ${contact}`,
   ].join("\n");
 }

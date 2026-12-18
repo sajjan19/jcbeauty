@@ -39,6 +39,11 @@ export const business = {
   street: "8138 Prince Edward Street",
   address: "8138 Prince Edward Street, Vancouver, BC",
   addressNote: "The exact address is sent once your appointment is confirmed.",
+  /**
+   * How to find the studio on the day. Sent with the address (confirmation
+   * email and calendar invite), never shown on the site.
+   */
+  arrival: "Please come to the laneway at the back of the house.",
 
   instagram: "jcbeauty.van",
   instagramUrl: "https://www.instagram.com/jcbeauty.van/",
