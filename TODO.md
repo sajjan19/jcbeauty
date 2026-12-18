@@ -24,6 +24,11 @@ Nothing emails anyone until this is done. Waiting on it:
 - **Booking emails:** request received, confirmed (with the address and a
   calendar invite) and cancelled. The booking page already tells clients
   they'll be confirmed by email.
+- **Reminders and aftercare** (automatic, every 10 minutes the server checks
+  what's due): a reminder from 10 AM the day before, with how to prepare, the
+  intake form if they still need it, and a "Yes, I'll be there" button that
+  shows as "✓ Coming" in her admin; aftercare two hours after, with when to
+  come back and a button to rebook.
 
 Steps:
 
@@ -47,27 +52,23 @@ The loyalty card (every 6th visit $10 off) works on the Account page. A
 Wallet pass needs an Apple Developer account (US$99/year, ideally in
 Japman's name) and a Pass Type ID certificate from it. Not started.
 
-## Appointment reminders, by email and text
+## Check the email wording
 
-Decided: fully automatic, sent 24 hours before the appointment, by both
-email and text.
+- **"When to come back"** in the aftercare email (`rebook` in the care
+  guides in `lib/content.ts`) is my estimate: brows every 4 to 6 weeks,
+  lash lifts 6 to 8, skin treatments about 4 weeks apart. Japman to adjust.
 
-Not started. Hosting (Railway, always on, persistent database) and the domain
-(jcbeautylounge.ca, needed because email providers only send from an address
-at a domain you control) are now in place. Still needed, none of which is
-code:
+## Text message reminders
 
-- **A Twilio account** for texts: a Canadian number is roughly $1–2/month
-  plus about a cent a message. Carriers also require the number to be
-  registered for business messaging before they will deliver, which takes a
-  few days.
-- **Something to run on a schedule.** A Railway cron service calling a
-  protected endpoint is the simplest.
+Email reminders are built (see Resend above). Texts are not started. Needs
+a **Twilio account**: a Canadian number is roughly $1–2/month plus about a
+cent a message, and carriers require the number to be registered for
+business messaging first, which takes a few days.
 
-When those exist, the build is roughly: a `reminders_sent` table with a
-unique index on (booking, channel) so nothing sends twice; message templates;
-a function that finds appointments due a reminder; provider calls behind
-environment variables; and a scheduled endpoint protected by a secret.
+The scheduling is already in place (`instrumentation.ts` calls
+`/api/cron/emails` every 10 minutes, and `booking_emails` stops anything
+sending twice), so texts would be a second channel alongside the emails in
+`lib/scheduled-emails.ts`.
 
 In the meantime she can text or email clients herself from her phone. If that
 gets tedious before the above is sorted, a one-tap version — tomorrow's

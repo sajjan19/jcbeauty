@@ -130,6 +130,15 @@ function connect(): Database.Database {
       created_at INTEGER NOT NULL,
       last_seen  INTEGER NOT NULL
     );
+
+    -- Which automatic emails each booking has had (reminder, aftercare), so
+    -- none is ever sent twice.
+    CREATE TABLE IF NOT EXISTS booking_emails (
+      booking_id INTEGER NOT NULL,
+      kind       TEXT    NOT NULL,
+      sent_at    INTEGER NOT NULL,
+      PRIMARY KEY (booking_id, kind)
+    );
   `);
 
   // Added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS",
@@ -147,6 +156,11 @@ function connect(): Database.Database {
     db.exec(
       `ALTER TABLE bookings ADD COLUMN discount INTEGER NOT NULL DEFAULT 0`,
     );
+  }
+
+  // When the client tapped "Yes, I'll be there" in their reminder email.
+  if (!bookingColumns.some((c) => c.name === "client_confirmed_at")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN client_confirmed_at INTEGER`);
   }
 
   // First run after this table appeared: seed it from whoever has booked.

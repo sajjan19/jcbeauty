@@ -3,9 +3,12 @@ import "server-only";
 import type { Booking } from "./bookings";
 import { appointmentNotes } from "./appointment-notes";
 import { buildIcs } from "./calendar";
-import { business, scheduling } from "./content";
+import { business, careGuideFor, scheduling } from "./content";
 import { escapeHtml, sendEmail } from "./email";
-import { formatDateLong, formatTime12 } from "./time";
+import { intakeStatusFor } from "./intake-store";
+import { loyalty, loyaltyFor } from "./loyalty";
+import { addDays, formatDateLong, formatTime12 } from "./time";
+import { visitUrl } from "./visit-link";
 
 /**
  * The emails a client gets about an appointment:
@@ -16,59 +19,55 @@ import { formatDateLong, formatTime12 } from "./time";
  *              a calendar invite that replaces the "pending" one from the
  *              booking page (same UID).
  * - cancelled: she cancelled it, with her reason if she gave one
+ * - reminder:  the day before (lib/scheduled-emails.ts): how to prepare,
+ *              where to go, and a button to say they're coming
+ *
+ * Everything before the visit (received, confirmed, reminder) asks for the
+ * intake form when they haven't signed one for this service, or theirs is
+ * over a year old, so she isn't chasing it at the door.
+ * - aftercare: a couple of hours after: aftercare, when to come back, their
+ *              loyalty card and a button to book again
  *
  * Never throws: a failed email is logged and the booking carries on.
+ * Returns whether it was handed to the mail service.
  */
 
 const SITE = "https://jcbeautylounge.ca";
 
-type Kind = "received" | "confirmed" | "cancelled";
+export type BookingEmailKind =
+  | "received"
+  | "confirmed"
+  | "cancelled"
+  | "reminder"
+  | "aftercare";
+
+type Section = { title: string; items: string[] };
+
+type Content = {
+  subject: string;
+  intro: string;
+  lines: [string, string][];
+  /** A call to action; shown before the sections unless `last`. */
+  button?: { label: string; url: string; last?: boolean };
+  sections?: Section[];
+  outro: string[];
+};
 
 export async function sendBookingEmail(
-  kind: Kind,
+  kind: BookingEmailKind,
   booking: Booking,
-): Promise<void> {
-  if (!booking.email?.trim()) return;
+): Promise<boolean> {
+  if (!booking.email?.trim()) return false;
 
   try {
-    const { subject, intro, lines, outro } = content(kind, booking);
+    const c = content(kind, booking);
     const firstName = booking.client_name.split(" ")[0] || "there";
-
-    const text = [
-      `Hi ${firstName},`,
-      "",
-      intro,
-      "",
-      ...lines.map(([label, value]) => `${label}: ${value}`),
-      "",
-      ...outro,
-      "",
-      business.artist,
-      business.name,
-    ].join("\n");
-
-    const html =
-      `<div style="font-family:Helvetica,Arial,sans-serif;color:#2a2522;line-height:1.55;max-width:520px">` +
-      `<p>Hi ${escapeHtml(firstName)},</p>` +
-      `<p>${escapeHtml(intro)}</p>` +
-      `<table style="border-collapse:collapse;margin:16px 0;width:100%">` +
-      lines
-        .map(
-          ([label, value]) =>
-            `<tr><td style="padding:6px 16px 6px 0;color:#8a7d70;font-size:13px;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td>` +
-            `<td style="padding:6px 0">${escapeHtml(value)}</td></tr>`,
-        )
-        .join("") +
-      `</table>` +
-      outro.map((p) => `<p>${linkify(escapeHtml(p))}</p>`).join("") +
-      `<p style="margin-top:24px">${escapeHtml(business.artist)}<br>` +
-      `<span style="color:#8a7d70">${escapeHtml(business.name)}</span></p></div>`;
 
     const result = await sendEmail({
       to: booking.email,
-      subject,
-      text,
-      html,
+      subject: c.subject,
+      text: toText(c, firstName),
+      html: toHtml(c, firstName),
       // Replies reach her own inbox.
       replyTo: business.email,
       attachments:
@@ -79,23 +78,36 @@ export async function sendBookingEmail(
     if (!result.ok) {
       console.error(`Booking email (${kind}) not sent:`, result.error);
     }
+    return result.ok;
   } catch (err) {
     console.error(`Booking email (${kind}) failed:`, err);
+    return false;
   }
 }
 
-function content(kind: Kind, b: Booking) {
-  const when = `${formatDateLong(b.date)} at ${formatTime12(b.start_minutes)}`;
+function content(kind: BookingEmailKind, b: Booking): Content {
+  const date = formatDateLong(b.date);
+  const time = formatTime12(b.start_minutes);
+  const when = `${date} at ${time}`;
   const price = b.discount
     ? `$${b.price - b.discount} ($${b.discount} off: your 6th visit reward)`
     : `$${b.price}`;
   const contact = business.phone
-    ? `Questions or need to change it? Reply to this email, text ${business.phone} or message @${business.instagram} on Instagram.`
+    ? `Questions or need to change it? Reply to this email, or call or text ${business.phone}.`
     : `Questions or need to change it? Reply to this email or message @${business.instagram} on Instagram.`;
+  const guide = careGuideFor(b.service_slug);
+
+  const intake = intakeStatusFor(b.email, b.service_slug);
+  const intakeUrl = `${SITE}/intake?service=${encodeURIComponent(b.service_slug)}`;
+  const intakeAsk = intake.needed
+    ? intake.reason === "expired"
+      ? `Your intake form for ${b.service_name} is over a year old, so please fill it in again before your visit (2 minutes): ${intakeUrl}`
+      : `As it's your first ${b.service_name}, please fill in the intake form before your visit (2 minutes): ${intakeUrl}`
+    : null;
 
   if (kind === "received") {
     return {
-      subject: `Request received: ${b.service_name}, ${formatDateLong(b.date)}`,
+      subject: `Request received: ${b.service_name}, ${date}`,
       intro:
         "Thank you for booking. I've got your request and will confirm it by email shortly.",
       lines: [
@@ -103,9 +115,10 @@ function content(kind: Kind, b: Booking) {
         ["When", when],
         ["Price", price],
         ["Reference", b.reference],
-      ] as [string, string][],
+      ],
       outro: [
         "Your time is held while I look it over. Once it's confirmed I'll send the address.",
+        ...(intakeAsk ? [intakeAsk] : []),
         contact,
       ],
     };
@@ -113,7 +126,7 @@ function content(kind: Kind, b: Booking) {
 
   if (kind === "confirmed") {
     return {
-      subject: `Confirmed: ${b.service_name}, ${formatDateLong(b.date)}`,
+      subject: `Confirmed: ${b.service_name}, ${date}`,
       intro: "Your appointment is confirmed. See you soon!",
       lines: [
         ["Service", b.service_name],
@@ -122,8 +135,9 @@ function content(kind: Kind, b: Booking) {
         ["Entrance", business.arrival],
         ["Price", price],
         ["Reference", b.reference],
-      ] as [string, string][],
+      ],
       outro: [
+        ...(intakeAsk ? [intakeAsk] : []),
         "The attached invite adds it to your calendar.",
         `Before you come, have a look at the booking policies and how to prepare: ${SITE}/info`,
         contact,
@@ -131,17 +145,145 @@ function content(kind: Kind, b: Booking) {
     };
   }
 
+  if (kind === "reminder") {
+    return {
+      subject: `See you tomorrow at ${time}: ${b.service_name}`,
+      intro: `A reminder that your ${b.service_name} is tomorrow, ${when}.`,
+      lines: [
+        ["Address", business.address],
+        ["Entrance", business.arrival],
+        ["Price", price],
+        ["Pay", `Cash or e-transfer to ${business.email}`],
+      ],
+      button: { label: "Yes, I'll be there", url: visitUrl(b.reference) },
+      sections: [
+        ...(intakeAsk
+          ? [{ title: "Your intake form (still needed)", items: [intakeAsk] }]
+          : []),
+        ...(guide ? [{ title: "Before you come", items: guide.before }] : []),
+        {
+          title: "Good to know",
+          items: [
+            "Please arrive on time. After 15 minutes late the appointment is cancelled.",
+            "Can't make it? Let me know as soon as you can.",
+          ],
+        },
+      ],
+      outro: [contact],
+    };
+  }
+
+  if (kind === "aftercare") {
+    // Today's visit earns its stamp from tomorrow, so count as of then.
+    const card = loyaltyFor(b.email, addDays(b.date, 1));
+    const toGo = loyalty.stampsNeeded - card.stamps;
+    return {
+      subject: `Your ${b.service_name} aftercare`,
+      intro: "Thank you for coming in today! Here's how to look after your results.",
+      lines: [],
+      sections: [
+        ...(guide ? [{ title: "Aftercare", items: guide.after }] : []),
+        {
+          title: "When to come back",
+          items: [
+            ...(guide ? [guide.rebook] : []),
+            card.rewardReady
+              ? `Your next appointment is $${loyalty.reward} off, your 6th visit reward.`
+              : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off. See your card at ${SITE}/account`,
+          ],
+        },
+      ],
+      button: {
+        label: "Book your next appointment",
+        url: `${SITE}/book?service=${encodeURIComponent(b.service_slug)}`,
+        last: true,
+      },
+      outro: [
+        business.phone
+          ? `Anything unexpected while it heals? Reply to this email or text ${business.phone}.`
+          : "Anything unexpected while it heals? Reply to this email.",
+        `Love your results? Tag @${business.instagram} on Instagram.`,
+      ],
+    };
+  }
+
   return {
-    subject: `Cancelled: ${b.service_name}, ${formatDateLong(b.date)}`,
+    subject: `Cancelled: ${b.service_name}, ${date}`,
     intro: "Your appointment has been cancelled.",
     lines: [
       ["Service", b.service_name],
       ["Was", when],
-      ...(b.cancel_reason ? [["Note", b.cancel_reason]] : []),
+      ...(b.cancel_reason ? [["Note", b.cancel_reason] as [string, string]] : []),
       ["Reference", b.reference],
-    ] as [string, string][],
+    ],
     outro: [`You can book a new time whenever suits you: ${SITE}/book`, contact],
   };
+}
+
+function toText(c: Content, firstName: string): string {
+  return [
+    `Hi ${firstName},`,
+    "",
+    c.intro,
+    ...(c.lines.length
+      ? ["", ...c.lines.map(([label, value]) => `${label}: ${value}`)]
+      : []),
+    ...(c.button && !c.button.last ? ["", `${c.button.label}: ${c.button.url}`] : []),
+    ...(c.sections ?? []).flatMap((s) => [
+      "",
+      s.title,
+      ...s.items.map((i) => `- ${i}`),
+    ]),
+    ...(c.button?.last ? ["", `${c.button.label}: ${c.button.url}`] : []),
+    "",
+    ...c.outro,
+    "",
+    business.artist,
+    business.name,
+  ].join("\n");
+}
+
+function toHtml(c: Content, firstName: string): string {
+  const lines = c.lines.length
+    ? `<table style="border-collapse:collapse;margin:16px 0;width:100%">` +
+      c.lines
+        .map(
+          ([label, value]) =>
+            `<tr><td style="padding:6px 16px 6px 0;color:#8a7d70;font-size:13px;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td>` +
+            `<td style="padding:6px 0">${escapeHtml(value)}</td></tr>`,
+        )
+        .join("") +
+      `</table>`
+    : "";
+
+  const button = c.button
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(c.button.url)}" ` +
+      `style="display:inline-block;background:#16130f;color:#fffdfb;text-decoration:none;padding:14px 24px;border-radius:2px;font-size:14px;letter-spacing:0.08em;text-transform:uppercase">` +
+      `${escapeHtml(c.button.label)}</a></p>`
+    : "";
+
+  const sections = (c.sections ?? [])
+    .map(
+      (s) =>
+        `<p style="margin:24px 0 8px;font-weight:bold">${escapeHtml(s.title)}</p>` +
+        `<ul style="margin:0;padding-left:20px">` +
+        s.items.map((i) => `<li style="margin:4px 0">${linkify(escapeHtml(i))}</li>`).join("") +
+        `</ul>`,
+    )
+    .join("");
+
+  return (
+    `<div style="font-family:Helvetica,Arial,sans-serif;color:#2a2522;line-height:1.55;max-width:520px">` +
+    `<p>Hi ${escapeHtml(firstName)},</p>` +
+    `<p>${escapeHtml(c.intro)}</p>` +
+    lines +
+    (c.button?.last ? "" : button) +
+    sections +
+    (c.button?.last ? button : "") +
+    c.outro.map((p) => `<p>${linkify(escapeHtml(p))}</p>`).join("") +
+    `<p style="margin-top:24px">${escapeHtml(business.artist)}<br>` +
+    `<span style="color:#8a7d70">${escapeHtml(business.name)}</span></p></div>`
+  );
 }
 
 /**

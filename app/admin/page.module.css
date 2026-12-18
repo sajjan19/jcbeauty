@@ -981,3 +981,16 @@
   text-transform: uppercase;
   color: var(--success);
 }
+
+/* The client tapped "Yes, I'll be there" in their reminder. */
+.comingFlag {
+  font-family: var(--font-body);
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--success);
+  border: 1px solid var(--success);
+  background: var(--success-bg);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius);
+}

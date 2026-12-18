@@ -1,0 +1,37 @@
+.card {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.service {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--char);
+}
+
+.when {
+  margin: 0;
+  color: var(--ink);
+}
+
+.where {
+  margin: 0 0 var(--sp-4);
+  color: var(--stone);
+}
+
+.done {
+  margin: 0;
+  padding: var(--sp-4);
+  background: var(--success-bg);
+  color: var(--success);
+  border-radius: var(--radius);
+}
+
+.change {
+  margin: var(--sp-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--stone);
+}

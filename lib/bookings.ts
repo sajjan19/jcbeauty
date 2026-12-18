@@ -35,6 +35,8 @@ export type Booking = {
   cancel_reason: string | null;
   /** Dollars off the price (the loyalty reward), 0 for none. */
   discount: number;
+  /** When the client confirmed from their reminder email (ms), or null. */
+  client_confirmed_at: number | null;
   created_at: string;
 };
 

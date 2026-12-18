@@ -329,6 +329,11 @@ export type CareGuide = {
   category: ServiceCategory;
   before: string[];
   after: string[];
+  /**
+   * When to come back, for the aftercare email.
+   * TODO: my estimates from standard practice; Japman to check.
+   */
+  rebook: string;
 };
 
 export const careGuides: CareGuide[] = [
@@ -347,6 +352,7 @@ export const careGuides: CareGuide[] = [
       "Apply castor oil every night and brush your brows.",
       "Please be gentle with your brows!",
     ],
+    rebook: "Most brow clients come back every 4 to 6 weeks.",
   },
   {
     category: "lashes",
@@ -363,6 +369,7 @@ export const careGuides: CareGuide[] = [
       "Try not to sleep face down for the first night.",
       "Brush your lashes upward each morning.",
     ],
+    rebook: "A lash lift lasts 6 to 8 weeks, so most clients rebook around then.",
   },
   {
     category: "skin",
@@ -382,6 +389,8 @@ export const careGuides: CareGuide[] = [
       "Use a gentle cleanser and keep your skin hydrated.",
       "Let any flaking come away on its own, no picking.",
     ],
+    rebook:
+      "Skin treatments work best as a series, about 4 weeks apart.",
   },
 ];
 

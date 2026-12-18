@@ -391,6 +391,9 @@ function BookingCard({
             {booking.first_time === 1 && (
               <span className={styles.newFlag}>New client</span>
             )}
+            {booking.client_confirmed_at !== null && (
+              <span className={styles.comingFlag}>✓ Coming</span>
+            )}
           </h3>
           <span className={`badge badge-${booking.status}`}>
             {booking.status}
