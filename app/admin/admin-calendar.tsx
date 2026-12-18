@@ -393,7 +393,7 @@ export function AdminCalendar({
               })
             }
           >
-            + Add Appointment
+            + Add<span className={styles.addLong}> Appointment</span>
           </button>
         </div>
       </header>

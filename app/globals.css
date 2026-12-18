@@ -526,3 +526,9 @@ img {
   white-space: nowrap;
   font-size: min(1em, calc(100cqi / var(--fit)));
 }
+
+/* The admin app has its own navigation, so the website's header and footer
+   step aside wherever it's shown (on /admin or app.jcbeautylounge.ca). */
+body:has(.admin-app) .site-chrome {
+  display: none;
+}

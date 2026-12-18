@@ -16,7 +16,7 @@ export function SiteFooter() {
   const hasEmail = !business.email.startsWith("TODO");
 
   return (
-    <footer className={styles.footer}>
+    <footer className={`site-chrome ${styles.footer}`}>
       <div className="container">
         <div className={styles.brand}>
           <Link href="/" className={styles.brandLink}>

@@ -28,6 +28,7 @@ import { CancelBookingButton } from "./cancel-button";
 import { EditBookingButton } from "./edit-booking-form";
 import { ContactsList } from "./contacts-list";
 import { SampleDataPanel } from "./sample-data-panel";
+import { AdminNav, type AdminTab } from "./admin-nav";
 import { logout, removeBlockedTime, updateBookingStatus } from "./actions";
 import styles from "./page.module.css";
 
@@ -39,13 +40,7 @@ export const metadata: Metadata = {
 // Bookings change constantly — never serve this from a cache.
 export const dynamic = "force-dynamic";
 
-type Tab =
-  | "bookings"
-  | "upcoming"
-  | "pending"
-  | "cancelled"
-  | "contacts"
-  | "timeoff";
+type Tab = AdminTab;
 
 const TAB_TITLES: Record<Tab, string> = {
   bookings: "Calendar",
@@ -133,72 +128,51 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       : [];
 
   return (
-    <div className={styles.wrap}>
-      <div className="container">
-        <header className={styles.header}>
-          <div className={styles.headerTop}>
-            <p className="eyebrow">Studio admin</p>
-            <form action={logout}>
-              <button type="submit" className="btn btn-outline btn-sm">
-                Sign out
-              </button>
-            </form>
-          </div>
-          <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
-        </header>
+    <div className={styles.shell}>
+      <AdminNav
+        tab={tab}
+        counts={{
+          upcoming: upcoming.length,
+          pending: stats.pending,
+          cancelled: cancelled.length,
+          timeoff: blockedGroups.length,
+        }}
+        signOut={
+          <form action={logout}>
+            <button type="submit" className="btn btn-outline btn-sm">
+              Sign out
+            </button>
+          </form>
+        }
+      />
 
-        <nav className={styles.tabs}>
-          <Link
-            href="/admin"
-            className={`${styles.tab} ${tab === "bookings" ? styles.tabActive : ""}`}
-          >
-            Calendar
-          </Link>
-          <Link
-            href="/admin?tab=upcoming"
-            className={`${styles.tab} ${tab === "upcoming" ? styles.tabActive : ""}`}
-          >
-            Upcoming
-            <span className={styles.tabCount}>{upcoming.length}</span>
-          </Link>
-          <Link
-            href="/admin?tab=pending"
-            className={`${styles.tab} ${tab === "pending" ? styles.tabActive : ""}`}
-          >
-            Awaiting
-            <span className={styles.tabCount}>{stats.pending}</span>
-          </Link>
-          <Link
-            href="/admin?tab=cancelled"
-            className={`${styles.tab} ${tab === "cancelled" ? styles.tabActive : ""}`}
-          >
-            Cancelled
-            {cancelled.length > 0 && (
-              <span className={styles.tabCount}>{cancelled.length}</span>
-            )}
-          </Link>
-          <Link
-            href="/admin?tab=contacts"
-            className={`${styles.tab} ${tab === "contacts" ? styles.tabActive : ""}`}
-          >
-            Contacts
-          </Link>
-          <Link
-            href="/admin?tab=timeoff"
-            className={`${styles.tab} ${tab === "timeoff" ? styles.tabActive : ""}`}
-          >
-            Time off
-            {blockedGroups.length > 0 && (
-              <span className={styles.tabCount}>{blockedGroups.length}</span>
-            )}
-          </Link>
-        </nav>
+      <div className={`container ${styles.wrap}`}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
+          {/* On a phone the sidebar's sign-out isn't there, so it sits here. */}
+          <form action={logout} className={styles.phoneSignOut}>
+            <button type="submit" className="btn btn-ghost btn-sm">
+              Sign out
+            </button>
+          </form>
+        </header>
 
         {/* ── Upcoming ──────────────────────── */}
         {tab === "upcoming" && (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
               Everything booked from today onwards, confirmed and unconfirmed.
+              {cancelled.length > 0 && (
+                <>
+                  {" "}
+                  <Link
+                    href="/admin?tab=cancelled"
+                    className={styles.inlineLink}
+                  >
+                    See cancelled ({cancelled.length})
+                  </Link>
+                </>
+              )}
             </p>
             {upcoming.length === 0 ? (
               <p className="muted">No upcoming appointments yet.</p>
@@ -305,10 +279,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             ) : (
               <ul className={styles.blockedList}>
                 {blockedGroups.map((group) => (
-                  <li
-                    key={group.ids.join("-")}
-                    className={styles.blockedItem}
-                  >
+                  <li key={group.ids.join("-")} className={styles.blockedItem}>
                     <span>
                       <strong>
                         {group.from === group.to

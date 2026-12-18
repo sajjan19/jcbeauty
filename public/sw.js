@@ -13,8 +13,12 @@
  * - Never touched: /admin and /api (private or live data), non-GET requests
  *   and Next's in-app navigation requests.
  *
+ * - The admin app (app.jcbeautylounge.ca) is left alone entirely: there "/"
+ *   is the admin, and her bookings must never be saved on the device.
+ *
  * Bump VERSION to throw away every saved copy on the next visit.
  */
+const IS_ADMIN_APP = self.location.hostname.startsWith("app.");
 const VERSION = "v1";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
@@ -24,6 +28,10 @@ const NETWORK_TIMEOUT_MS = 3000;
 const PRECACHE = ["/", "/services", "/faq", "/info", "/about", "/contact"];
 
 self.addEventListener("install", (event) => {
+  if (IS_ADMIN_APP) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches
       .open(PAGES)
@@ -50,6 +58,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+  if (IS_ADMIN_APP) return;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);

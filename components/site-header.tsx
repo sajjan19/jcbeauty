@@ -53,7 +53,9 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
+    <header
+      className={`site-chrome ${styles.header} ${open ? styles.headerOpen : ""}`}
+    >
       <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.brand} onClick={close}>
           <Logo size={44} />

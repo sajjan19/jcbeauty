@@ -1,25 +1,61 @@
+/* The signed-in app: content beside the sidebar on a Mac, above the tab
+   bar on a phone (see admin-nav.module.css). */
+.shell {
+  --admin-sidebar: 232px;
+  min-height: 100dvh;
+  padding-left: var(--admin-sidebar);
+}
+
 .wrap {
-  padding: var(--sp-7) 0 var(--sp-9);
+  padding-top: var(--sp-7);
+  padding-bottom: var(--sp-9);
 }
 
 .header {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-6);
-}
-
-/* Sign out rides on the "Studio admin" line, clear of the big page title. */
-.headerTop {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
 }
 
 .title {
   font-size: 2.5rem;
   margin: 0;
+}
+
+/* Sign out lives in the sidebar on a Mac. */
+.phoneSignOut {
+  display: none;
+}
+
+.inlineLink {
+  color: var(--char);
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .shell {
+    padding-left: 0;
+    /* Clear the bottom tab bar and the iPhone's home indicator. */
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    padding-top: calc(var(--sp-5) + env(safe-area-inset-top));
+  }
+
+  .header {
+    margin-bottom: var(--sp-5);
+  }
+
+  .title {
+    font-size: 1.75rem;
+  }
+
+  .phoneSignOut {
+    display: block;
+  }
 }
 
 /* ── Sections ────────────────────────────── */
@@ -506,59 +542,6 @@
 
 .addGrid .field {
   margin-bottom: 0;
-}
-
-/* ── Tabs ────────────────────────────────── */
-
-.tabs {
-  display: flex;
-  /* Six tabs run wider than a phone. Without wrapping they're clipped by the
-     page's overflow-x, which puts the last ones out of reach entirely. */
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-  margin-bottom: var(--sp-6);
-  border-bottom: 1px solid var(--border);
-  width: 100%;
-}
-
-@media (max-width: 700px) {
-  .tabs {
-    gap: 0;
-    row-gap: var(--sp-1);
-  }
-
-  .tab {
-    flex: 1 0 auto;
-    text-align: center;
-    padding: var(--sp-3) var(--sp-3);
-    letter-spacing: 0.08em;
-  }
-}
-
-.tab {
-  padding: var(--sp-3) var(--sp-5);
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--stone);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.tab:hover {
-  color: var(--char);
-}
-
-.tabActive {
-  color: var(--char);
-  border-bottom-color: var(--char);
-}
-
-.tabCount {
-  margin-left: var(--sp-2);
-  color: var(--taupe);
 }
 
 /* ── Contacts ────────────────────────────── */

@@ -12,7 +12,8 @@ import { cookies } from "next/headers";
  */
 
 const COOKIE_NAME = "jc_admin";
-const SESSION_DAYS = 14;
+// Long, so the admin app on her phone and Mac stays signed in.
+const SESSION_DAYS = 180;
 
 function adminPassword(): string | null {
   return process.env.ADMIN_PASSWORD || null;

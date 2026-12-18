@@ -47,9 +47,27 @@
     gap: var(--sp-3);
   }
 
-  .toolbar > .title,
-  .toolbar > .toolbarRight {
+  .toolbar > .title {
     justify-self: center;
+  }
+
+  /* The day arrows on the left, Add on the right, inside the card's width. */
+  .toolbar > .toolbarRight {
+    justify-self: stretch;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+
+  .addBtn {
+    padding: 0 var(--sp-4);
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: just "+ Add". */
+@media (max-width: 374px) {
+  .addLong {
+    display: none;
   }
 }
 
