@@ -9,11 +9,14 @@
   scroll-margin-top: 150px;
 }
 
+/* One line even on the narrowest phones ("Booking & general" is the
+   longest), shrinking slightly there. */
 .groupTitle {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  font-size: 1.75rem;
+  font-size: min(1.75rem, calc((100vw - 96px) / 8.2));
+  white-space: nowrap;
   margin: 0 0 var(--sp-5);
 }
 

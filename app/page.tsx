@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BrowStroke, CategoryIcon, LineIcon } from "@/components/motifs";
+import { FitHeading } from "@/components/fit-heading";
 import {
   about,
   business,
@@ -92,7 +93,9 @@ export default function HomePage() {
                 <div className={styles.heroActions}>
                   <Link href="/book" className="btn">
                     {/* Shorter on phones, where the buttons sit side by side. */}
-                    <span className={styles.labelLong}>Book an Appointment</span>
+                    <span className={styles.labelLong}>
+                      Book an Appointment
+                    </span>
                     <span className={styles.labelShort}>Book Now</span>
                   </Link>
                   <Link href="/services" className="btn btn-outline">
@@ -108,8 +111,7 @@ export default function HomePage() {
                       .map((c) => c.short)
                       .join(", ")
                       .replace(/, ([^,]*)$/, " and $1")}
-                    .{" "}
-                    <Link href="/about#certifications">See certificates</Link>
+                    . <Link href="/about#certifications">See certificates</Link>
                   </p>
                 )}
               </div>
@@ -151,7 +153,7 @@ export default function HomePage() {
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
               <p className="eyebrow">Services</p>
-              <h2>Skin, brows &amp; lashes.</h2>
+              <FitHeading>Skin, brows & lashes.</FitHeading>
             </div>
           </div>
 
@@ -203,7 +205,7 @@ export default function HomePage() {
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
               <p className="eyebrow">What to expect</p>
-              <h2>Every appointment, start to finish.</h2>
+              <FitHeading>Every appointment, start to finish.</FitHeading>
             </div>
           </div>
 
@@ -220,8 +222,8 @@ export default function HomePage() {
               <span className={styles.stepNumber}>02</span>
               <h3 className={styles.stepTitle}>A plan for you</h3>
               <p className={styles.stepBody}>
-                Brows are mapped to your facial proportions and skin is
-                assessed before anything begins.
+                Brows are mapped to your facial proportions and skin is assessed
+                before anything begins.
               </p>
             </div>
             <div>
@@ -250,7 +252,7 @@ export default function HomePage() {
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
               <p className="eyebrow">Recent work</p>
-              <h2>Before &amp; after.</h2>
+              <FitHeading>Before & after.</FitHeading>
             </div>
           </div>
 
@@ -280,7 +282,9 @@ export default function HomePage() {
               large
               className={styles.ctaArt}
             />
-            <h2 className={styles.ctaTitle}>Ready when you are.</h2>
+            <FitHeading className={styles.ctaTitle}>
+              Ready when you are.
+            </FitHeading>
             <p className={styles.ctaBody}>
               Pick your service, choose a time that works and I&apos;ll confirm
               your appointment.

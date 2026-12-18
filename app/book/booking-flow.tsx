@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
 import {
   deposit,
@@ -181,7 +182,9 @@ export function BookingFlow({
         {/* ── Step 1 — new or returning ── */}
         {step === 0 && (
           <section>
-            <h2 className={styles.stepTitle}>Have you been before?</h2>
+            <FitHeading className={styles.stepTitle}>
+              Have you been before?
+            </FitHeading>
             <p className={styles.stepHint}>
               Returning clients don&apos;t have to retype anything.
             </p>
@@ -258,7 +261,7 @@ export function BookingFlow({
         {/* ── Step 2 — service ──────────── */}
         {step === 1 && (
           <section>
-            <h2 className={styles.stepTitle}>Which service?</h2>
+            <FitHeading className={styles.stepTitle}>Which service?</FitHeading>
             <p className={styles.stepHint}>
               Appointment length is set by the service, so this decides which
               times are available.
@@ -295,7 +298,7 @@ export function BookingFlow({
         {/* ── Step 2 — date ─────────────── */}
         {step === 2 && service && (
           <section>
-            <h2 className={styles.stepTitle}>Pick a date</h2>
+            <FitHeading className={styles.stepTitle}>Pick a date</FitHeading>
             <p className={styles.stepHint}>
               Showing days with room for {service.name}, taking{" "}
               {formatDuration(service.durationMinutes)}.
@@ -326,7 +329,7 @@ export function BookingFlow({
         {/* ── Step 3 — time ─────────────── */}
         {step === 3 && service && date && (
           <section>
-            <h2 className={styles.stepTitle}>Pick a time</h2>
+            <FitHeading className={styles.stepTitle}>Pick a time</FitHeading>
             <p className={styles.stepHint}>{formatDateLong(date)}</p>
 
             {loadingSlots ? (
@@ -367,7 +370,7 @@ export function BookingFlow({
         {/* ── Step 4 — details ──────────── */}
         {step === 4 && service && date && time && (
           <section>
-            <h2 className={styles.stepTitle}>Your details</h2>
+            <FitHeading className={styles.stepTitle}>Your details</FitHeading>
             <p className={styles.stepHint}>
               I&apos;ll confirm your appointment by email once I&apos;ve had a
               look at the request.
@@ -460,7 +463,9 @@ export function BookingFlow({
               </label>
 
               <label className="field">
-                <span className="label">Anything I should know? (optional)</span>
+                <span className="label">
+                  Anything I should know? (optional)
+                </span>
                 <textarea
                   className="textarea"
                   name="notes"
@@ -514,11 +519,11 @@ export function BookingFlow({
               <div className={styles.policyBox}>
                 <p className={styles.policyHead}>Before you confirm</p>
                 <ul className={styles.policyList}>
-                  {(service ? careGuideFor(service.slug)?.before ?? [] : [])
+                  {(service ? (careGuideFor(service.slug)?.before ?? []) : [])
                     .slice(0, 3)
                     .map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+                      <li key={item}>{item}</li>
+                    ))}
                   <li>
                     A non-refundable ${deposit.amount} deposit secures your
                     appointment.
@@ -589,7 +594,9 @@ function Confirmation({
     <div className={styles.confirmation}>
       <LineIcon name="booked" size={72} className={styles.confirmIcon} />
       <p className="eyebrow">Request received</p>
-      <h2 className={styles.confirmTitle}>Thank you. You&apos;re on my list.</h2>
+      <FitHeading className={styles.confirmTitle}>
+        Thank you. You’re on my list.
+      </FitHeading>
 
       {needsIntake && service && (
         <div className={styles.intakeCallout}>
@@ -608,8 +615,8 @@ function Confirmation({
       )}
       <p className={styles.confirmBody}>
         Your appointment is <strong>pending confirmation</strong>. I&apos;ll
-        email you shortly to confirm the time. It isn&apos;t locked in until
-        you hear back from me.
+        email you shortly to confirm the time. It isn&apos;t locked in until you
+        hear back from me.
       </p>
       <p className={styles.confirmBody}>
         The ${deposit.amount} deposit goes by e-transfer to{" "}

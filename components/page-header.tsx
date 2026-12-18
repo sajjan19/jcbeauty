@@ -1,3 +1,4 @@
+import { FitHeading } from "./fit-heading";
 import styles from "./page-header.module.css";
 
 export function PageHeader({
@@ -15,7 +16,9 @@ export function PageHeader({
     <header className={styles.header}>
       <div className="container">
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className={styles.title}>{title}</h1>
+        <FitHeading as="h1" className={styles.title}>
+          {title}
+        </FitHeading>
         {lede && <p className={`lede ${styles.lede}`}>{lede}</p>}
         {children && (
           <div className={`${styles.actions} btn-pair`}>{children}</div>

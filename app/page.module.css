@@ -172,8 +172,10 @@
   flex-wrap: wrap;
 }
 
+/* Full width, so its one-line heading can use all of it. */
 .sectionHeadText {
-  max-width: 54ch;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 /* The section's "see all" button, after its content. */

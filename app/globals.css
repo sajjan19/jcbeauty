@@ -511,3 +511,18 @@ img {
   white-space: nowrap;
   border: 0;
 }
+
+/*
+ * One-line headings (components/fit-heading.tsx): the heading is measured
+ * as a container, and its text takes the smaller of its normal size and
+ * the size at which it exactly fills that width.
+ */
+.fit-heading {
+  container-type: inline-size;
+}
+
+.fit-line {
+  display: block;
+  white-space: nowrap;
+  font-size: min(1em, calc(100cqi / var(--fit)));
+}
