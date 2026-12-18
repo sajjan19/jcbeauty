@@ -28,7 +28,6 @@ export default function ContactPage() {
       <PageHeader
         eyebrow="Contact"
         title="Get in touch."
-        lede="The fastest way to reach me is Instagram. I check messages daily. For appointments, the booking page is quicker than a DM."
       >
         <Link href="/book" className="btn">
           Book an Appointment

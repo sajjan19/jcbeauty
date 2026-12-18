@@ -14,11 +14,7 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Recent work"
-        title="Before & after."
-        lede="A look at recent appointments. Every result is tailored to the person it's on, so no two are identical."
-      >
+      <PageHeader eyebrow="Recent work" title="Before & after.">
         <Link href="/book" className="btn">
           <span className="label-long">Book an Appointment</span>
           <span className="label-short">Book Now</span>

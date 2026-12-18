@@ -36,11 +36,7 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <PageHeader
-        eyebrow="Questions"
-        title="Frequently asked."
-        lede="Everything people usually ask about each service, before they book. Can't see your question? Message me and I'll answer it."
-      />
+      <PageHeader eyebrow="Questions" title="Frequently asked." />
 
       <section className="section-sm">
         <div className="container">

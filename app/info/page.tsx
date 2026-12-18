@@ -51,7 +51,6 @@ export default function InfoPage() {
       <PageHeader
         eyebrow="Good to know"
         title="Before, after & the fine print."
-        lede="A few minutes of prep makes a real difference to your results. Please read the list for your service before booking, since some points decide whether it can go ahead at all."
       />
 
       <section className="section-sm">

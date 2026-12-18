@@ -15,11 +15,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="About"
-        title={about.title}
-        lede={about.lede}
-      />
+      <PageHeader eyebrow="About" title={about.title} />
 
       <section className="section-sm">
         <div className="container">
@@ -76,7 +72,10 @@ export default function AboutPage() {
               </h2>
               <ul className={styles.certList}>
                 {about.certifications.map((cert) => (
-                  <li key={`${cert.name}-${cert.issuer}`} className={styles.cert}>
+                  <li
+                    key={`${cert.name}-${cert.issuer}`}
+                    className={styles.cert}
+                  >
                     {cert.image && (
                       <a
                         href={cert.image}

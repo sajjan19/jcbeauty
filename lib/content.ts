@@ -607,7 +607,6 @@ export const home = {
 /** Japman's own wording, December 2026. */
 export const about = {
   title: "Meet Japman Chera",
-  lede: "The person behind JC Beauty.",
   paragraphs: [
     "Hi, I'm Japman, a certified esthetician based in South Vancouver. I specialize in brow lamination, brow sculpting, brow tinting, Korean lash lifts, microneedling and nano infusion.",
     "My goal is to help every client feel confident and comfortable while achieving results that complement their natural features.",

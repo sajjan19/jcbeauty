@@ -10,9 +10,7 @@ export const metadata: Metadata = {
     "Choose your brow, lash or skin service, pick a time that works and request your appointment.",
 };
 
-export default async function BookPage({
-  searchParams,
-}: PageProps<"/book">) {
+export default async function BookPage({ searchParams }: PageProps<"/book">) {
   // Deep links from the services page arrive as ?service=slug.
   const params = await searchParams;
   const raw = params.service;
@@ -21,11 +19,7 @@ export default async function BookPage({
 
   return (
     <>
-      <PageHeader
-        eyebrow="Booking"
-        title="Book an appointment."
-        lede="A few quick steps. Your request is confirmed by email and isn't final until you hear back from me."
-      />
+      <PageHeader eyebrow="Booking" title="Book an appointment." />
 
       <section className="section-sm">
         <div className="container">
