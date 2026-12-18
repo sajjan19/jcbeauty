@@ -101,11 +101,31 @@ export default function ServicesPage() {
                               )}
                             </div>
                             <p className={styles.summary}>{service.summary}</p>
-                            <ul className={styles.details}>
-                              {service.details.map((detail) => (
-                                <li key={detail}>{detail}</li>
-                              ))}
-                            </ul>
+                            {/* Native disclosure: no script, works with
+                                keyboard and screen readers. */}
+                            <details className={styles.more}>
+                              <summary className={styles.moreToggle}>
+                                More details
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="m6 9 6 6 6-6" />
+                                </svg>
+                              </summary>
+                              <ul className={styles.details}>
+                                {service.details.map((detail) => (
+                                  <li key={detail}>{detail}</li>
+                                ))}
+                              </ul>
+                            </details>
                           </div>
 
                           <div className={styles.aside}>

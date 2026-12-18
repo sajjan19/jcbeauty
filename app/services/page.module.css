@@ -103,12 +103,59 @@
 .summary {
   color: var(--slate);
   max-width: 62ch;
-  margin: 0 0 var(--sp-5);
+  margin: 0 0 var(--sp-3);
+}
+
+/* ── "More details" accordion ── */
+
+/* Above the card-wide Book link (.bookLink::after), so tapping the toggle
+   or the list opens details rather than booking. */
+.more {
+  position: relative;
+  z-index: 1;
+}
+
+.moreToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.moreToggle::-webkit-details-marker {
+  display: none;
+}
+
+.moreToggle svg {
+  transition: transform 0.2s ease;
+}
+
+.more[open] .moreToggle svg {
+  transform: rotate(180deg);
+}
+
+.moreToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreToggle svg {
+    transition: none;
+  }
 }
 
 .details {
   list-style: none;
-  padding: 0;
+  padding: 0 0 var(--sp-2);
   margin: 0;
   display: flex;
   flex-direction: column;
