@@ -14,7 +14,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--sp-6);
-  scroll-margin-top: 100px;
+  scroll-margin-top: 150px;
   transition: border-color 0.2s ease, transform 0.2s ease,
     box-shadow 0.2s ease;
 }
@@ -185,7 +185,7 @@
   display: flex;
   flex-direction: column;
   gap: inherit;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 150px;
 }
 
 .group + .group {
@@ -210,4 +210,21 @@
   color: var(--char);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ── Computers: the category list sits on the left ─────────────────── */
+
+@media (min-width: 901px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--sp-8);
+    align-items: start;
+  }
+
+  /* No bar across the top any more, so jumps only clear the header. */
+  .row,
+  .group {
+    scroll-margin-top: 110px;
+  }
 }
