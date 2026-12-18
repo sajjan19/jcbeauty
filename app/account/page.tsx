@@ -31,8 +31,9 @@ export default async function AccountPage() {
       <>
         <PageHeader eyebrow="Your account" title="Your visits & rewards." />
         <section className="section-sm">
-          <div className="container">
+          <div className={`container ${styles.signedOut}`}>
             <SignInForm />
+            <MoreLinks />
           </div>
         </section>
       </>
@@ -169,6 +170,9 @@ export default async function AccountPage() {
               </>
             )}
 
+            <h2 className={styles.visitsTitle}>More</h2>
+            <MoreLinks />
+
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className="btn btn-ghost btn-sm">
                 Sign out
@@ -187,5 +191,41 @@ function Price({ price, discount }: { price: number; discount: number }) {
     <span className={styles.visitPrice}>
       <s className={styles.wasPrice}>${price}</s> ${price - discount}
     </span>
+  );
+}
+
+const MORE = [
+  { href: "/info", label: "Before & aftercare, policies" },
+  { href: "/faq", label: "Questions" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/about", label: "About Japman" },
+  { href: "/contact", label: "Contact" },
+];
+
+/** Everything the footer links to, for the app, which has no footer. */
+function MoreLinks() {
+  return (
+    <ul className={styles.moreList}>
+      {MORE.map((item) => (
+        <li key={item.href}>
+          <Link href={item.href} className={styles.moreLink}>
+            {item.label}
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

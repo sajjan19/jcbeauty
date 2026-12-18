@@ -25,3 +25,24 @@
     padding: var(--sp-6) 0 var(--sp-7);
   }
 }
+
+/* The client app: a large title, no banner. */
+@media (display-mode: standalone) and (max-width: 899px) {
+  .header {
+    padding: var(--sp-5) 0 var(--sp-2);
+    background: none;
+    border-bottom: 0;
+  }
+
+  .header :global(.eyebrow) {
+    display: none;
+  }
+
+  .title {
+    margin-bottom: 0;
+  }
+
+  .actions {
+    margin-top: var(--sp-5);
+  }
+}

@@ -212,3 +212,35 @@
     font-size: 0.75rem;
   }
 }
+
+/* ── The client app (home screen, phone) ─────────────────────────── */
+@media (display-mode: standalone) and (max-width: 899px) {
+  .header {
+    border-bottom-width: 0.5px;
+    border-bottom-color: var(--taupe);
+  }
+
+  .inner {
+    height: 52px;
+    justify-content: center;
+  }
+
+  .toggle,
+  .nav,
+  .brandTag {
+    display: none;
+  }
+
+  .brand {
+    gap: var(--sp-2);
+  }
+
+  .brand > span:first-child {
+    transform: scale(0.75);
+    margin: 0 -5px;
+  }
+
+  .brandName {
+    font-size: 1.125rem;
+  }
+}

@@ -533,15 +533,37 @@ body:has(.admin-app) .site-chrome {
   display: none;
 }
 
-/* The client app (opened from the home screen): room for its tab bar. */
+/* ── The client app ──────────────────────────────────────────────────
+ * When the site is opened from the home screen (display-mode: standalone) on
+ * a phone, it behaves like an app: a tab bar instead of
+ * the menu and footer, and none of the browser's tap habits.
+ */
 @media (display-mode: standalone) and (max-width: 899px) {
   body:not(:has(.admin-app)) {
-    padding-bottom: 64px;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
-}
 
-@media (max-width: 899px) {
-  html.standalone body:not(:has(.admin-app)) {
-    padding-bottom: 64px;
+  footer.site-chrome {
+    display: none;
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* Holding a link or button shouldn't select its text or pop a preview. */
+  a,
+  button,
+  .btn {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Pressed state, since there's no hover on a phone. */
+  .btn:active {
+    transform: scale(0.98);
+    opacity: 0.85;
   }
 }

@@ -10,27 +10,11 @@
     z-index: 90;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    padding: 6px var(--sp-2) calc(6px + env(safe-area-inset-bottom));
-    background: rgba(247, 244, 240, 0.88);
+    padding: 7px var(--sp-2) calc(4px + env(safe-area-inset-bottom));
+    background: rgba(247, 244, 240, 0.86);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-top: 1px solid var(--border);
-  }
-}
-
-/* The same, for iPhones that only report it through navigator.standalone. */
-@media (max-width: 899px) {
-  :global(html.standalone) .bar {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 90;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 6px var(--sp-2) calc(6px + env(safe-area-inset-bottom));
-    background: rgba(247, 244, 240, 0.88);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--taupe);
   }
 }
 
@@ -41,11 +25,11 @@
   gap: 3px;
   min-height: 44px;
   padding-top: 2px;
-  font-size: 0.625rem;
-  letter-spacing: 0.02em;
+  font-size: 0.65625rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--stone);
   text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .active {

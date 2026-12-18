@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import styles from "./client-tab-bar.module.css";
 
 const svg = (children: React.ReactNode) => (
@@ -56,18 +55,11 @@ const TABS = [
 
 /**
  * The client app's tab bar. Only shows when the site has been added to the
- * home screen and opened from there (see the CSS), so the website itself is
- * unchanged.
+ * home screen and opened from there on a phone (see the CSS), so the
+ * website itself is unchanged.
  */
 export function ClientTabBar() {
   const pathname = usePathname();
-
-  // Older iPhones report a home-screen app through navigator.standalone
-  // rather than the display-mode media query.
-  useEffect(() => {
-    const nav = navigator as Navigator & { standalone?: boolean };
-    if (nav.standalone) document.documentElement.classList.add("standalone");
-  }, []);
 
   return (
     <nav className={`site-chrome ${styles.bar}`} aria-label="App">

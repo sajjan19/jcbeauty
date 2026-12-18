@@ -119,3 +119,9 @@
     background: var(--accent);
   }
 }
+
+@media (display-mode: standalone) and (max-width: 899px) {
+  .bar {
+    top: 52px;
+  }
+}

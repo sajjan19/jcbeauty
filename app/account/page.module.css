@@ -221,3 +221,60 @@
     max-width: 420px;
   }
 }
+
+/* ── More (the footer's links, for the app) ───────────────────────── */
+
+.signedOut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.moreList {
+  list-style: none;
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.moreList li + li {
+  border-top: 1px solid var(--border);
+}
+
+.moreLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 var(--sp-4);
+  color: var(--char);
+  text-decoration: none;
+}
+
+.moreLink svg {
+  color: var(--taupe);
+}
+
+/* The website has the footer for these; only the app shows them. (Kept as
+   two rules: merged, the list would take the heading's higher specificity
+   and the app's rule below couldn't show it.) */
+.moreList {
+  display: none;
+}
+
+.visitsTitle:has(+ .moreList) {
+  display: none;
+}
+
+@media (display-mode: standalone) and (max-width: 899px) {
+  .moreList {
+    display: block;
+  }
+
+  .visitsTitle:has(+ .moreList) {
+    display: block;
+  }
+}
