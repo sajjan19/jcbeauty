@@ -532,3 +532,16 @@ img {
 body:has(.admin-app) .site-chrome {
   display: none;
 }
+
+/* The client app (opened from the home screen): room for its tab bar. */
+@media (display-mode: standalone) and (max-width: 899px) {
+  body:not(:has(.admin-app)) {
+    padding-bottom: 64px;
+  }
+}
+
+@media (max-width: 899px) {
+  html.standalone body:not(:has(.admin-app)) {
+    padding-bottom: 64px;
+  }
+}

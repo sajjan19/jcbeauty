@@ -32,18 +32,25 @@ const STEPS = ["You", "Service", "Date", "Time", "Details"] as const;
 
 type SavedClient = { name: string; email: string; phone: string };
 
+/** A signed-in client: details to fill in, and their loyalty reward. */
+type Account = SavedClient & { reward: number };
+
 export function BookingFlow({
   initialService,
+  account,
   minDate,
   maxDate,
 }: {
   initialService: string | null;
+  account: Account | null;
   minDate: string;
   maxDate: string;
 }) {
-  // Always opens on the new-or-returning question, even when a service link
-  // picked the service already.
-  const [step, setStep] = useState(0);
+  // Opens on the new-or-returning question, even when a service link picked
+  // the service already. Signed-in clients have answered it already.
+  const [step, setStep] = useState(
+    account ? (initialService ? 2 : 1) : 0,
+  );
   const [service, setService] = useState<Service | null>(
     services.find((s) => s.slug === initialService) ?? null,
   );
@@ -51,8 +58,10 @@ export function BookingFlow({
   const [time, setTime] = useState<string | null>(null);
 
   // null until they answer; false = new here, true = has booked before.
-  const [returning, setReturning] = useState<boolean | null>(null);
-  const [prefill, setPrefill] = useState<SavedClient | null>(null);
+  const [returning, setReturning] = useState<boolean | null>(
+    account ? true : null,
+  );
+  const [prefill, setPrefill] = useState<SavedClient | null>(account);
   const [lookupValue, setLookupValue] = useState("");
   const [looking, startLookup] = useTransition();
 
@@ -395,7 +404,19 @@ export function BookingFlow({
               </div>
               <div>
                 <span className={styles.summaryLabel}>Price</span>
-                <span className={styles.summaryValue}>${service.price}</span>
+                <span className={styles.summaryValue}>
+                  {account?.reward ? (
+                    <>
+                      <s className={styles.wasPrice}>${service.price}</s> $
+                      {service.price - account.reward}
+                      <span className={styles.rewardNote}>
+                        Loyalty reward: ${account.reward} off your 6th visit
+                      </span>
+                    </>
+                  ) : (
+                    "$" + service.price
+                  )}
+                </span>
               </div>
             </div>
 

@@ -973,3 +973,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* A loyalty reward booking: charge the lower price. */
+.rewardFlag {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--success);
+}

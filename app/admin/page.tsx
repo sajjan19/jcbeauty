@@ -398,7 +398,16 @@ function BookingCard({
         </div>
 
         <p className={styles.bookingService}>
-          {booking.service_name} · ${booking.price} · Ref{" "}
+          {booking.service_name} ·{" "}
+          {booking.discount > 0 ? (
+            <>
+              <s>${booking.price}</s> ${booking.price - booking.discount}{" "}
+              <span className={styles.rewardFlag}>6th visit reward</span>
+            </>
+          ) : (
+            <>${booking.price}</>
+          )}{" "}
+          · Ref{" "}
           <strong>{booking.reference}</strong>
         </p>
 

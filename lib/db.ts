@@ -104,6 +104,32 @@ function connect(): Database.Database {
 
     CREATE INDEX IF NOT EXISTS idx_intake_email
       ON intake_forms (LOWER(email));
+
+    -- One-time sign-in codes emailed to clients. Only a hash is kept, and
+    -- each code expires after a few minutes and a few wrong guesses.
+    CREATE TABLE IF NOT EXISTS login_codes (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      email      TEXT    NOT NULL,
+      code_hash  TEXT    NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts   INTEGER NOT NULL DEFAULT 0,
+      used       INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_login_codes_email
+      ON login_codes (email, created_at);
+
+    -- Signed-in clients. The cookie holds a random token and only its hash
+    -- is stored, so a copy of the database can't be used to sign in.
+    -- Sessions don't expire here: clients stay signed in until they sign
+    -- out (the cookie itself is renewed on every visit).
+    CREATE TABLE IF NOT EXISTS client_sessions (
+      token_hash TEXT    PRIMARY KEY,
+      email      TEXT    NOT NULL,
+      created_at INTEGER NOT NULL,
+      last_seen  INTEGER NOT NULL
+    );
   `);
 
   // Added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS",
@@ -114,6 +140,13 @@ function connect(): Database.Database {
 
   if (!bookingColumns.some((c) => c.name === "cancel_reason")) {
     db.exec(`ALTER TABLE bookings ADD COLUMN cancel_reason TEXT`);
+  }
+
+  // Dollars off the price, e.g. the loyalty reward on every 6th visit.
+  if (!bookingColumns.some((c) => c.name === "discount")) {
+    db.exec(
+      `ALTER TABLE bookings ADD COLUMN discount INTEGER NOT NULL DEFAULT 0`,
+    );
   }
 
   // First run after this table appeared: seed it from whoever has booked.

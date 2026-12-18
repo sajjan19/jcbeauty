@@ -1,0 +1,223 @@
+/* ── Sign in ──────────────────────────────────────────────────────── */
+
+.signInCard {
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.signInTitle {
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.signInHint {
+  color: var(--slate);
+  margin: 0;
+}
+
+.signInForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* Big, spaced digits, easy to check against the email. */
+.codeInput {
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.codeLinks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.textButton {
+  background: none;
+  border: 0;
+  padding: var(--sp-1) 0;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--slate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── Signed in ────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.cardColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* Shaped like a wallet card. */
+.loyaltyCard {
+  aspect-ratio: 1.586;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-5);
+  background: var(--char);
+  color: var(--shell);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.cardTitle {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.stamps {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--sp-2);
+}
+
+.stamp {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(217, 199, 174, 0.45);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  color: var(--accent-soft);
+}
+
+.stampDone {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--char);
+}
+
+.stampReward {
+  border-style: dashed;
+  font-family: var(--font-display);
+}
+
+.stampReward.stampDone {
+  border-style: solid;
+}
+
+.cardStatus {
+  margin: var(--sp-4) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--white);
+}
+
+.cardEmail {
+  margin: var(--sp-1) 0 0;
+  font-size: 0.75rem;
+  color: var(--taupe);
+}
+
+.cardHint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--stone);
+}
+
+.visits {
+  display: flex;
+  flex-direction: column;
+}
+
+.visitsTitle {
+  font-size: 1.5rem;
+  margin: 0 0 var(--sp-4);
+}
+
+.visitList {
+  list-style: none;
+  margin: 0 0 var(--sp-7);
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.visit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.visitMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.visitService {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--char);
+}
+
+.visitWhen {
+  font-size: 0.875rem;
+  color: var(--stone);
+}
+
+.visitSide {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: none;
+}
+
+.visitPrice {
+  font-family: var(--font-display);
+  color: var(--char);
+}
+
+.wasPrice {
+  color: var(--taupe);
+}
+
+.signOut {
+  align-self: flex-start;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-7);
+  }
+
+  .cardColumn {
+    max-width: 420px;
+  }
+}

@@ -10,7 +10,8 @@
  *   fall back to the saved copy after a few seconds or when offline.
  * - Next's build files and images: saved once, then served from the phone.
  *   Build files have the content hash in their name, so they never go stale.
- * - Never touched: /admin and /api (private or live data), non-GET requests
+ * - Never touched: /admin, /api, /account and /book (private, personal or
+ *   live data, filled in for whoever is signed in), non-GET requests
  *   and Next's in-app navigation requests.
  *
  * - The admin app (app.jcbeautylounge.ca) is left alone entirely: there "/"
@@ -19,7 +20,7 @@
  * Bump VERSION to throw away every saved copy on the next visit.
  */
 const IS_ADMIN_APP = self.location.hostname.startsWith("app.");
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
@@ -63,7 +64,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api")) {
+  if (
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/api") ||
+    url.pathname.startsWith("/account") ||
+    url.pathname.startsWith("/book")
+  ) {
     return;
   }
 

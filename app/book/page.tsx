@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { getService } from "@/lib/content";
-import { firstBookableDate, lastBookableDate } from "@/lib/bookings";
+import {
+  findClientByContact,
+  firstBookableDate,
+  lastBookableDate,
+} from "@/lib/bookings";
+import { getClientEmail } from "@/lib/client-auth";
+import { loyalty, loyaltyFor } from "@/lib/loyalty";
 import { PageHeader } from "@/components/page-header";
 import { BookingFlow } from "./booking-flow";
 
@@ -17,6 +23,18 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   const requested = Array.isArray(raw) ? raw[0] : raw;
   const initialService = requested && getService(requested) ? requested : null;
 
+  // Signed-in clients skip the "been before?" step and arrive filled in.
+  const email = await getClientEmail();
+  const client = email ? findClientByContact(email) : null;
+  const account = email
+    ? {
+        name: client?.name ?? "",
+        email,
+        phone: client?.phone ?? "",
+        reward: loyaltyFor(email).rewardReady ? loyalty.reward : 0,
+      }
+    : null;
+
   return (
     <>
       <PageHeader eyebrow="Booking" title="Book an appointment." />
@@ -25,6 +43,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
         <div className="container">
           <BookingFlow
             initialService={initialService}
+            account={account}
             minDate={firstBookableDate()}
             maxDate={lastBookableDate()}
           />

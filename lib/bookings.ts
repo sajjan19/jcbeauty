@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "./db";
 import { getService, hours, scheduling } from "./content";
+import { discountForNextBooking } from "./loyalty";
 import {
   addDays,
   dateToIndex,
@@ -32,6 +33,8 @@ export type Booking = {
   status: BookingStatus;
   /** Why it was called off, when she bothered to say. */
   cancel_reason: string | null;
+  /** Dollars off the price (the loyalty reward), 0 for none. */
+  discount: number;
   created_at: string;
 };
 
@@ -333,8 +336,9 @@ export function createBooking(
         `INSERT INTO bookings (
            reference, service_slug, service_name, price, duration_minutes,
            date, start_minutes, end_minutes,
-           client_name, email, phone, notes, first_time, status, created_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+           client_name, email, phone, notes, first_time, status, created_at,
+           discount
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
       )
       .run(
         reference,
@@ -351,6 +355,9 @@ export function createBooking(
         input.notes?.trim() || null,
         input.firstTime ? 1 : 0,
         new Date().toISOString(),
+        // Every 6th visit: worked out inside the transaction, so two quick
+        // bookings can't both claim the same reward.
+        discountForNextBooking(input.email),
       );
 
     const booking = db
@@ -413,8 +420,9 @@ export function createBookingAsAdmin(input: {
         `INSERT INTO bookings (
            reference, service_slug, service_name, price, duration_minutes,
            date, start_minutes, end_minutes,
-           client_name, email, phone, notes, first_time, status, created_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+           client_name, email, phone, notes, first_time, status, created_at,
+           discount
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
       )
       .run(
         reference,
@@ -431,6 +439,9 @@ export function createBookingAsAdmin(input: {
         input.notes?.trim() || null,
         input.status ?? "confirmed",
         new Date().toISOString(),
+        // Her own bookings earn and use the reward too, so a client who
+        // books in person isn't left out.
+        input.email.trim() ? discountForNextBooking(input.email) : 0,
       );
 
     rememberClient(input.name, input.email, input.phone);

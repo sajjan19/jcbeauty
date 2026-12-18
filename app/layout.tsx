@@ -5,6 +5,7 @@ import { business } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ServiceWorker } from "@/components/service-worker";
+import { ClientTabBar } from "@/components/client-tab-bar";
 
 // High-contrast Didone, chosen to sit alongside the "JC" in her logo.
 const serif = Playfair_Display({
@@ -68,6 +69,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <ClientTabBar />
         <ServiceWorker />
       </body>
     </html>
