@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./page.module.css";
+import styles from "./section-nav.module.css";
 
 /**
- * The FAQ sections: a bar across the top on phones, a list on the left on
- * computers. Either stays pinned while scrolling and highlights whichever
+ * Links to the sections of a long page: a bar across the top on phones, a
+ * list on the left on computers. Either stays pinned while scrolling and highlights whichever
  * section is on screen, so it's always clear where you are on a long page.
  */
-export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) {
+export function SectionNav({
+  groups,
+  label,
+}: {
+  groups: { id: string; label: string }[];
+  label: string;
+}) {
   const [active, setActive] = useState(groups[0]?.id);
   const barRef = useRef<HTMLElement>(null);
 
@@ -18,9 +24,16 @@ export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) 
       frame = 0;
       // A section counts as current once its top passes just under the
       // bar on phones, or just under the top of the sidebar on computers.
-      const bar = barRef.current?.getBoundingClientRect();
+      // (The sidebar's pinned position, since it slides up near the end.)
+      const el = barRef.current;
+      const bar = el?.getBoundingClientRect();
       const sidebar = bar ? bar.height > bar.width : false;
-      const line = (bar ? (sidebar ? bar.top : bar.bottom) : 0) + 40;
+      const edge = !el
+        ? 0
+        : sidebar
+          ? parseFloat(getComputedStyle(el).top) || 0
+          : bar!.bottom;
+      const line = edge + 40;
       let current = groups[0]?.id;
       for (const { id } of groups) {
         const el = document.getElementById(id);
@@ -56,7 +69,7 @@ export function FaqNav({ groups }: { groups: { id: string; label: string }[] }) 
   }, [active]);
 
   return (
-    <nav ref={barRef} className={styles.jump} aria-label="FAQ sections">
+    <nav ref={barRef} className={styles.jump} aria-label={label}>
       {groups.map((group) => (
         <a
           key={group.id}

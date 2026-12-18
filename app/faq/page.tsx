@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CategoryIcon, LineIcon } from "@/components/motifs";
 import { faqGroups } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
-import { FaqNav } from "./faq-nav";
+import { SectionNav } from "@/components/section-nav";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -45,7 +45,8 @@ export default function FaqPage() {
       <section className="section-sm">
         <div className="container">
           <div className={styles.layout}>
-            <FaqNav
+            <SectionNav
+              label="FAQ sections"
               groups={faqGroups.map(({ id, label }) => ({ id, label }))}
             />
 
