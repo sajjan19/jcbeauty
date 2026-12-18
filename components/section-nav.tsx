@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./section-nav.module.css";
 
 /**
@@ -12,7 +12,8 @@ export function SectionNav({
   groups,
   label,
 }: {
-  groups: { id: string; label: string }[];
+  /** icon: shown beside the section you're on, in the sidebar. */
+  groups: { id: string; label: string; icon?: ReactNode }[];
   label: string;
 }) {
   const [active, setActive] = useState(groups[0]?.id);
@@ -81,6 +82,7 @@ export function SectionNav({
           aria-current={active === group.id ? "true" : undefined}
           onClick={() => setActive(group.id)}
         >
+          {group.icon && <span className={styles.icon}>{group.icon}</span>}
           {group.label}
         </a>
       ))}

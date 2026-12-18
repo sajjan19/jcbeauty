@@ -37,7 +37,11 @@ export default function ServicesPage() {
           <div className={styles.layout}>
             <SectionNav
               label="Service categories"
-              groups={serviceCategories.map(({ id, label }) => ({ id, label }))}
+              groups={serviceCategories.map(({ id, label }) => ({
+                id,
+                label,
+                icon: <CategoryIcon category={id} size={20} />,
+              }))}
             />
 
             <div className={styles.list}>

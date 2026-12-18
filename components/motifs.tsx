@@ -77,7 +77,9 @@ export function CategoryIcon({
   size?: number;
   className?: string;
 }) {
-  return <DrawnIcon shape={iconPaths[category]} size={size} className={className} />;
+  return (
+    <DrawnIcon shape={iconPaths[category]} size={size} className={className} />
+  );
 }
 
 /** Circles as paths, so they draw in like the lines do. */
@@ -137,10 +139,23 @@ export function PolicyIcon({
   size?: number;
   className?: string;
 }) {
-  return <DrawnIcon shape={policyPaths[kind]} size={size} className={className} />;
+  return (
+    <DrawnIcon shape={policyPaths[kind]} size={size} className={className} />
+  );
 }
 
 const extraPaths = {
+  // A speech bubble, for questions.
+  consult: {
+    lines: [
+      "M4.5 4.5 H19.5 Q21 4.5 21 6 V14.5 Q21 16 19.5 16 H10 L6 19.5 V16 H4.5 Q3 16 3 14.5 V6 Q3 4.5 4.5 4.5 Z",
+    ],
+    dots: [
+      [8, 10.3],
+      [12, 10.3],
+      [16, 10.3],
+    ],
+  },
   // A calendar, for booking.
   calendar: {
     lines: ["M4 6 H20 V20 H4 Z", "M4 10 H20", "M8 3.5 V7.5", "M16 3.5 V7.5"],
@@ -181,7 +196,7 @@ const extraPaths = {
 
 export type LineIconName = keyof typeof extraPaths;
 
-/** One of the other drawn line icons (calendar, pin, booked, brow and eye). */
+/** One of the other drawn line icons (speech bubble, calendar, pin, booked, brow and eye). */
 export function LineIcon({
   name,
   size = 28,

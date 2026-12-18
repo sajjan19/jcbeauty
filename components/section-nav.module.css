@@ -46,6 +46,11 @@
   border-color: var(--taupe);
 }
 
+/* The section's icon only shows in the sidebar, beside the current one. */
+.icon {
+  display: none;
+}
+
 /* The section currently on screen. */
 .chipActive,
 .chipActive:hover {
@@ -92,6 +97,16 @@
   .chipActive:hover {
     background: none;
     color: var(--char);
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  .chipActive .icon {
+    display: flex;
   }
 
   .chipActive::before {

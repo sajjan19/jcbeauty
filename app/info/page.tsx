@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { careGuides, policies, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
-import { CategoryIcon, PolicyIcon, policyKind } from "@/components/motifs";
+import {
+  CategoryIcon,
+  LineIcon,
+  PolicyIcon,
+  policyKind,
+} from "@/components/motifs";
 import { SectionNav } from "@/components/section-nav";
 import styles from "./page.module.css";
 
@@ -23,9 +28,21 @@ const categoryLabel = (id: string) =>
   serviceCategories.find((c) => c.id === id)?.label ?? id;
 
 const sections = [
-  ...guides.map((g) => ({ id: g.category, label: categoryLabel(g.category) })),
-  { id: "policies", label: "Booking policies" },
-  { id: "faq", label: "Questions" },
+  ...guides.map((g) => ({
+    id: g.category,
+    label: categoryLabel(g.category),
+    icon: <CategoryIcon category={g.category} size={20} />,
+  })),
+  {
+    id: "policies",
+    label: "Booking policies",
+    icon: <LineIcon name="calendar" size={20} />,
+  },
+  {
+    id: "faq",
+    label: "Questions",
+    icon: <LineIcon name="consult" size={20} />,
+  },
 ];
 
 export default function InfoPage() {

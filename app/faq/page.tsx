@@ -47,7 +47,15 @@ export default function FaqPage() {
           <div className={styles.layout}>
             <SectionNav
               label="FAQ sections"
-              groups={faqGroups.map(({ id, label }) => ({ id, label }))}
+              groups={faqGroups.map(({ id, label, category }) => ({
+                id,
+                label,
+                icon: category ? (
+                  <CategoryIcon category={category} size={20} />
+                ) : (
+                  <LineIcon name="calendar" size={20} />
+                ),
+              }))}
             />
 
             <div className={styles.groups}>
