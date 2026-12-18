@@ -3,6 +3,50 @@
 Things that are known and deliberately not done yet. Each one says what it
 needs, so none of it has to be worked out again from scratch.
 
+## Switch on: app.jcbeautylounge.ca (Japman's admin app)
+
+The code is live; only the address is missing. Needs someone signed in to
+Railway (Japman's Google account):
+
+1. Railway → the web service → Settings → Networking → Custom Domain → add
+   `app.jcbeautylounge.ca`.
+2. Namecheap → jcbeautylounge.ca → Advanced DNS → add the records Railway
+   shows: a CNAME with host `app`, and the TXT record it asks for.
+3. Wait for Railway to show the domain as active (minutes to an hour), then
+   open https://app.jcbeautylounge.ca, sign in, and Add to Home Screen.
+
+## Switch on: email (Resend)
+
+Nothing emails anyone until this is done. Waiting on it:
+
+- **Client sign-in codes.** Without email, client sign-in is switched off on
+  the live site (Account page says the code couldn't be sent).
+- **Booking emails:** request received, confirmed (with the address and a
+  calendar invite) and cancelled. The booking page already tells clients
+  they'll be confirmed by email.
+
+Steps:
+
+1. Make a free account at resend.com (3,000 emails a month free).
+2. Domains → add `jcbeautylounge.ca`. Add the DNS records it shows (DKIM,
+   SPF, MX on a `send` subdomain) in Namecheap → Advanced DNS, then press
+   Verify in Resend.
+3. API Keys → create one with "Sending access".
+4. Railway → the web service → Variables → add
+   `RESEND_API_KEY` (the key) and
+   `EMAIL_FROM` = `JC Beauty <hello@jcbeautylounge.ca>`.
+   Railway redeploys by itself.
+5. Test: sign in at https://jcbeautylounge.ca/account with your own email.
+
+Replies to booking emails go to Japman's hotmail (Reply-To), so
+hello@jcbeautylounge.ca doesn't need a mailbox for that.
+
+## Apple Wallet loyalty card
+
+The loyalty card (every 6th visit $10 off) works on the Account page. A
+Wallet pass needs an Apple Developer account (US$99/year, ideally in
+Japman's name) and a Pass Type ID certificate from it. Not started.
+
 ## Appointment reminders, by email and text
 
 Decided: fully automatic, sent 24 hours before the appointment, by both
@@ -29,27 +73,6 @@ In the meantime she can text or email clients herself from her phone. If that
 gets tedious before the above is sorted, a one-tap version — tomorrow's
 appointments with the message pre-written, opening her own Messages or Mail
 app — needs no accounts and no monthly cost.
-
-## A loyalty program
-
-Wanted, shape not decided yet.
-
-Most of this already exists: every contact tracks `visits` (past
-appointments, not counting cancellations) and `spent`, both calculated in
-`listClients`. A scheme is mostly a rule and somewhere to show it.
-
-Three shapes worth choosing between:
-
-- **A punch card** — every sixth visit free or half price. Easiest to
-  explain to a client and easiest to honour on the spot. Suits a one-artist
-  studio best.
-- **Tiers by spend** — Regular, Gold, VIP with a standing perk each. Rewards
-  the lamination clients more than the $15 sculpt regulars.
-- **Points per dollar** — the most flexible and the most to explain, and the
-  most to untangle by hand if a count goes wrong.
-
-Also to decide: whether clients see their own progress when booking, or
-whether it stays in the admin so she can offer it in person.
 
 
 ## Have the intake form read properly
