@@ -278,3 +278,14 @@
     display: block;
   }
 }
+
+.calendarLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: var(--sp-1);
+  font-size: 0.8125rem;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}

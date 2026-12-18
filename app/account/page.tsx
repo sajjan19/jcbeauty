@@ -135,6 +135,24 @@ export default async function AccountPage() {
                         {formatDateLong(b.date)} at{" "}
                         {formatTime12(b.start_minutes)}
                       </span>
+                      <a
+                        href={`/account/calendar/${b.reference}`}
+                        className={styles.calendarLink}
+                      >
+                        <svg
+                          viewBox="0 0 16 16"
+                          width="14"
+                          height="14"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          aria-hidden="true"
+                        >
+                          <rect x="1.75" y="3" width="12.5" height="11.25" rx="1.5" />
+                          <path d="M1.75 6.5h12.5M5.25 1.75v2.5M10.75 1.75v2.5M8 8.5v3.5M6.25 10.25h3.5" />
+                        </svg>
+                        Add to calendar
+                      </a>
                     </span>
                     <span className={styles.visitSide}>
                       <span className={`badge badge-${b.status}`}>

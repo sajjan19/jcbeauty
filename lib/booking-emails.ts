@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Booking } from "./bookings";
+import { appointmentNotes } from "./appointment-notes";
 import { buildIcs } from "./calendar";
 import { business, scheduling } from "./content";
 import { escapeHtml, sendEmail } from "./email";
@@ -72,7 +73,7 @@ export async function sendBookingEmail(
       replyTo: business.email,
       attachments:
         kind === "confirmed"
-          ? [{ filename: "appointment.ics", content: invite(booking) }]
+          ? [{ filename: "appointment.ics", content: bookingIcs(booking) }]
           : undefined,
     });
     if (!result.ok) {
@@ -142,23 +143,31 @@ function content(kind: Kind, b: Booking) {
   };
 }
 
-function invite(b: Booking): string {
-  return buildIcs({
+/**
+ * A calendar invite for a booking. Confirmed ones carry the street address;
+ * requests only the area, like the site.
+ */
+export function bookingIcs(b: Booking): string {
+  const confirmed = b.status === "confirmed";
+  const ics = buildIcs({
     title: `${b.service_name} at ${business.name}`,
-    description: [
-      `${b.service_name} with ${business.artist}.`,
-      `Booking reference: ${b.reference}.`,
-      "",
-      `Questions: instagram.com/${business.instagram}`,
-    ].join("\n"),
-    location: business.address,
+    description: appointmentNotes({
+      serviceName: b.service_name,
+      durationMinutes: b.end_minutes - b.start_minutes,
+      price: b.price,
+      discount: b.discount,
+      reference: b.reference,
+      confirmed,
+    }),
+    location: confirmed ? business.address : business.area,
     date: b.date,
     startMinutes: b.start_minutes,
     durationMinutes: b.end_minutes - b.start_minutes,
     timeZone: scheduling.timezone,
     // The same UID as the booking page's invite, so it updates that one.
     uid: `${b.reference}@jcbeauty`,
-  }).replace("STATUS:TENTATIVE", "STATUS:CONFIRMED");
+  });
+  return confirmed ? ics.replace("STATUS:TENTATIVE", "STATUS:CONFIRMED") : ics;
 }
 
 function linkify(html: string): string {

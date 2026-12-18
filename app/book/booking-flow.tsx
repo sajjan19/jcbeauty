@@ -111,6 +111,7 @@ export function BookingFlow({
         time={time}
         needsIntake={Boolean(state.needsIntake)}
         intakeReason={state.intakeReason}
+        account={account}
       />
     );
   }
@@ -602,6 +603,7 @@ function Confirmation({
   time,
   needsIntake,
   intakeReason,
+  account,
 }: {
   reference: string;
   service: Service | null;
@@ -610,6 +612,7 @@ function Confirmation({
   /** Nothing usable on file for this client and this service. */
   needsIntake: boolean;
   intakeReason?: "never" | "expired" | "changed";
+  account: Account | null;
 }) {
   return (
     <div className={styles.confirmation}>
@@ -669,7 +672,16 @@ function Confirmation({
             </div>
             <div>
               <span className={styles.summaryLabel}>Price</span>
-              <span className={styles.summaryValue}>${service.price}</span>
+              <span className={styles.summaryValue}>
+                {account?.reward ? (
+                  <>
+                    <s className={styles.wasPrice}>${service.price}</s> $
+                    {service.price - account.reward}
+                  </>
+                ) : (
+                  "$" + service.price
+                )}
+              </span>
             </div>
           </div>
         )}
@@ -682,6 +694,7 @@ function Confirmation({
             date={date}
             time={time}
             reference={reference}
+            discount={account?.reward ?? 0}
           />
           <p className={styles.calendarNote}>
             Saved as tentative with a reminder the day before. I&apos;ll email
