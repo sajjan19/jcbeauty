@@ -206,7 +206,63 @@ function connect(): Database.Database {
     `);
   }
 
+  backfillContacts(db);
+
   return db;
+}
+
+/**
+ * Once: puts everyone who has ever booked into the contact book, by email,
+ * or by phone number when they gave no email. New bookings add themselves
+ * from then on. Only once, so a contact she deletes stays deleted.
+ */
+function backfillContacts(db: Database.Database): void {
+  const done = db
+    .prepare(`SELECT 1 FROM settings WHERE key = 'contacts_backfilled'`)
+    .get();
+  if (done) return;
+
+  const digits = (p: string) =>
+    (p ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").slice(-10);
+
+  const contacts = db
+    .prepare(`SELECT email, phone FROM clients`)
+    .all() as { email: string; phone: string }[];
+  const emails = new Set(contacts.map((c) => c.email.trim().toLowerCase()));
+  const phones = new Set(contacts.map((c) => digits(c.phone)));
+
+  // Newest first, so each person goes in with their latest name and number.
+  const bookings = db
+    .prepare(
+      `SELECT client_name, email, phone, created_at FROM bookings
+       ORDER BY created_at DESC`,
+    )
+    .all() as {
+    client_name: string;
+    email: string;
+    phone: string;
+    created_at: string;
+  }[];
+
+  const insert = db.prepare(
+    `INSERT INTO clients (name, email, phone, created_at) VALUES (?, ?, ?, ?)`,
+  );
+
+  db.transaction(() => {
+    for (const b of bookings) {
+      const email = b.email.trim();
+      const phone = digits(b.phone);
+      if (email && emails.has(email.toLowerCase())) continue;
+      if (phone.length === 10 && phones.has(phone)) continue;
+      if (!email && phone.length < 10) continue;
+      insert.run(b.client_name.trim(), email, b.phone.trim(), b.created_at);
+      if (email) emails.add(email.toLowerCase());
+      if (phone) phones.add(phone);
+    }
+    db.prepare(
+      `INSERT INTO settings (key, value) VALUES ('contacts_backfilled', ?)`,
+    ).run(new Date().toISOString());
+  })();
 }
 
 export const db = globalThis.__jcBeautyDb ?? connect();
