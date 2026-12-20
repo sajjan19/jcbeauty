@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import styles from "./section-nav.module.css";
 
 /**
@@ -60,6 +67,43 @@ export function SectionNav({
     };
   }, [groups]);
 
+  // One highlight that slides to the current section's link: the black pill
+  // on phones, the gold bar on computers. The links differ in size, so it's
+  // measured, and measured again whenever they change size (fonts loading,
+  // the switch between bar and sidebar).
+  const [box, setBox] = useState<{
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  } | null>(null);
+  // Off until it has been placed once, so it doesn't fly in from the corner.
+  const [ready, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const chip = bar?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!bar || !chip) return;
+    const measure = () =>
+      setBox({
+        x: chip.offsetLeft,
+        y: chip.offsetTop,
+        w: chip.offsetWidth,
+        h: chip.offsetHeight,
+      });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    observer.observe(chip);
+    return () => observer.disconnect();
+  }, [active]);
+
+  useEffect(() => {
+    if (!box || ready) return;
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, [box, ready]);
+
   // On phones the buttons scroll sideways: keep the current one in view.
   useEffect(() => {
     const bar = barRef.current;
@@ -70,7 +114,23 @@ export function SectionNav({
   }, [active]);
 
   return (
-    <nav ref={barRef} className={styles.jump} aria-label={label}>
+    <nav
+      ref={barRef}
+      className={styles.jump}
+      aria-label={label}
+      data-ready={ready || undefined}
+      style={
+        box
+          ? ({
+              "--x": `${box.x}px`,
+              "--y": `${box.y}px`,
+              "--w": `${box.w}px`,
+              "--h": `${box.h}px`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {box && <span className={styles.indicator} aria-hidden="true" />}
       {groups.map((group) => (
         <a
           key={group.id}
