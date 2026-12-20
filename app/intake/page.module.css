@@ -162,3 +162,17 @@
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+
+/* Pressed: a slight squeeze, the same feel as the buttons but gentler,
+   since a card is bigger. In fast, back out at the normal pace. */
+.pick:active {
+  transform: scale(0.98);
+  transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease,
+    background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick:active {
+    transform: none;
+  }
+}
