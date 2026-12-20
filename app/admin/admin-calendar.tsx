@@ -14,6 +14,7 @@ import {
   addDays,
   dateToIndex,
   formatDateLong,
+  formatDateShort,
   formatDuration,
   formatTime12,
   formatTime24,
@@ -82,7 +83,15 @@ function periodLabel(
   view: View,
   cursor: string,
   today: string,
-): { title: string; relative: string; isCurrent: boolean } {
+): {
+  title: string;
+  relative: string;
+  isCurrent: boolean;
+  /** The big heading, Apple style: the month in bold, the year not. */
+  heading: { bold: string; rest: string };
+  /** The line under it: which week or day this is. */
+  detail: string;
+} {
   const [y, m, d] = cursor.split("-").map(Number);
   const short = (date: string) => {
     const [, mm, dd] = date.split("-").map(Number);
@@ -107,6 +116,8 @@ function periodLabel(
       }`,
       relative,
       isCurrent: diff === 0,
+      heading: { bold: `${MONTH_NAMES[m - 1]} ${d}`, rest: `, ${y}` },
+      detail: `${DAY_NAMES[weekday(cursor)]} · ${relative}`,
     };
   }
 
@@ -134,7 +145,16 @@ function periodLabel(
             : weeks > 0
               ? `In ${weeks} weeks`
               : `${-weeks} weeks ago`;
-    return { title, relative, isCurrent: weeks === 0 };
+    // The month most of the week falls in, the way Apple names a week.
+    const middle = addDays(start, 3);
+    const [my, mm] = middle.split("-").map(Number);
+    return {
+      title,
+      relative,
+      isCurrent: weeks === 0,
+      heading: { bold: MONTH_NAMES[mm - 1], rest: ` ${my}` },
+      detail: `${title.replace(/, \d{4}$/, "")} · ${relative}`,
+    };
   }
 
   const [ty, tm] = today.split("-").map(Number);
@@ -153,7 +173,37 @@ function periodLabel(
     title: `${MONTH_NAMES[m - 1]} ${y}`,
     relative,
     isCurrent: months === 0,
+    heading: { bold: MONTH_NAMES[m - 1], rest: ` ${y}` },
+    detail: relative,
   };
+}
+
+/**
+ * Appointments matching a search, best first: coming up soonest, then the
+ * most recent past ones. Phone numbers match on their digits alone.
+ */
+function searchBookings(
+  bookings: Booking[],
+  query: string,
+  today: string,
+): Booking[] {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const digits = q.replace(/\D/g, "");
+  const matches = bookings.filter((b) => {
+    const text = `${b.client_name} ${b.service_name} ${b.email} ${b.reference}`;
+    if (text.toLowerCase().includes(q)) return true;
+    return digits.length >= 3 && b.phone.replace(/\D/g, "").includes(digits);
+  });
+  const upcoming = matches
+    .filter((b) => b.date >= today)
+    .sort((a, b) =>
+      a.date === b.date ? a.start_minutes - b.start_minutes : a.date < b.date ? -1 : 1,
+    );
+  const past = matches
+    .filter((b) => b.date < today)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  return [...upcoming, ...past].slice(0, 12);
 }
 
 /** Saturday or Sunday, shaded so the weekend is easy to pick out. */
@@ -325,6 +375,21 @@ export function AdminCalendar({
   const [cursor, setCursor] = useState(today);
   const pickerRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<Booking | null>(null);
+
+  // Search, top right: any appointment by client, service, email, phone or
+  // reference. Picking one jumps to its day and opens it.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const results = searchBookings(bookings, query, today);
+
+  function openResult(booking: Booking) {
+    setCursor(booking.date);
+    setView("day");
+    setSelected(booking);
+    setSearchOpen(false);
+    setQuery("");
+  }
   const [moveError, setMoveError] = useState<string | null>(null);
   const [moving, startMove] = useTransition();
   const [creating, setCreating] = useState<{
@@ -457,68 +522,181 @@ export function AdminCalendar({
   return (
     <section className={styles.wrap} aria-label="Appointment calendar">
       <header className={styles.toolbar}>
-        <div className={styles.period}>
+        {/* Top row: add on the left, the view switcher centred. */}
+        <div className={styles.toolbarTop}>
           <button
             type="button"
-            className={styles.periodButton}
-            onClick={openPicker}
-            aria-label={`${period.title}, ${period.relative}. Choose a date`}
+            className={styles.addBtn}
+            onClick={() =>
+              setCreating({
+                date: view === "month" ? today : cursor,
+                time: formatTime24(defaultStart),
+              })
+            }
+            aria-label="Add appointment"
+            title="Add appointment"
           >
-            <span className={styles.title} aria-live="polite">
-              {period.title}
-            </span>
             <svg
-              className={styles.periodChevron}
               viewBox="0 0 24 24"
-              width="16"
-              height="16"
+              width="18"
+              height="18"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.75"
               strokeLinecap="round"
-              strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="m6 9 6 6 6-6" />
+              <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
-          <span
-            className={`${styles.relative} ${
-              period.isCurrent ? styles.relativeCurrent : ""
-            }`}
-          >
-            {period.relative}
-          </span>
-          <input
-            ref={pickerRef}
-            type="date"
-            className={styles.pickerInput}
-            value={cursor}
-            onChange={(e) => {
-              if (e.target.value) setCursor(e.target.value);
-            }}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
+
+          <div className={styles.segmented} role="group" aria-label="View">
+            {(["day", "week", "month"] as View[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={`${styles.segBtn} ${
+                  view === v ? styles.segBtnActive : ""
+                }`}
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+              >
+                {v[0].toUpperCase() + v.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.search}>
+            {searchOpen ? (
+              <div className={styles.searchField}>
+                <svg className={styles.searchIcon} viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  type="search"
+                  className={styles.searchInput}
+                  placeholder="Search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setSearchOpen(false);
+                      setQuery("");
+                    }
+                    if (e.key === "Enter" && results[0]) openResult(results[0]);
+                  }}
+                  onBlur={() => {
+                    // Long enough for a click on a result to land first.
+                    setTimeout(() => {
+                      if (!searchRef.current?.value) setSearchOpen(false);
+                    }, 150);
+                  }}
+                  aria-label="Search appointments"
+                  autoFocus
+                />
+                {query.trim().length >= 2 && (
+                  <ul className={styles.searchResults} role="listbox">
+                    {results.length === 0 ? (
+                      <li className={styles.searchEmpty}>No appointments match.</li>
+                    ) : (
+                      results.map((b) => (
+                        <li key={b.id}>
+                          <button
+                            type="button"
+                            className={styles.searchResult}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => openResult(b)}
+                          >
+                            <span
+                              className={`${styles.searchDot} ${styles[`event_${b.status}`]}`}
+                              aria-hidden="true"
+                            />
+                            <span className={styles.searchMain}>
+                              <span className={styles.searchName}>{b.client_name}</span>
+                              <span className={styles.searchMeta}>
+                                {b.service_name}
+                              </span>
+                            </span>
+                            <span className={styles.searchWhen}>
+                              {formatDateShort(b.date)}
+                              <br />
+                              {formatTime12(b.start_minutes)}
+                            </span>
+                          </button>
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={styles.addBtn}
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search appointments"
+                title="Search"
+              >
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className={styles.segmented} role="group" aria-label="View">
-          {(["day", "week", "month"] as View[]).map((v) => (
+        {/* Second row: the big title (tap it to jump to a date), and
+            back / Today / forward. */}
+        <div className={styles.toolbarMain}>
+          <div className={styles.period}>
             <button
-              key={v}
               type="button"
-              className={`${styles.segBtn} ${
-                view === v ? styles.segBtnActive : ""
-              }`}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
+              className={styles.periodButton}
+              onClick={openPicker}
+              aria-label={`${period.title}, ${period.relative}. Choose a date`}
             >
-              {v[0].toUpperCase() + v.slice(1)}
+              <span className={styles.title} aria-live="polite">
+                <strong>{period.heading.bold}</strong>
+                {period.heading.rest}
+              </span>
+              <span
+                className={`${styles.relative} ${
+                  period.isCurrent ? styles.relativeCurrent : ""
+                }`}
+              >
+                {period.detail}
+                <svg
+                  className={styles.periodChevron}
+                  viewBox="0 0 24 24"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
             </button>
-          ))}
-        </div>
+            <input
+              ref={pickerRef}
+              type="date"
+              className={styles.pickerInput}
+              value={cursor}
+              onChange={(e) => {
+                if (e.target.value) setCursor(e.target.value);
+              }}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          </div>
 
-        <div className={styles.toolbarRight}>
           <div className={styles.nav}>
             <button
               type="button"
@@ -526,7 +704,9 @@ export function AdminCalendar({
               onClick={() => step(-1)}
               aria-label={`Previous ${view}`}
             >
-              ‹
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </button>
             <button
               type="button"
@@ -543,22 +723,11 @@ export function AdminCalendar({
               onClick={() => step(1)}
               aria-label={`Next ${view}`}
             >
-              ›
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </button>
           </div>
-
-          <button
-            type="button"
-            className={styles.addBtn}
-            onClick={() =>
-              setCreating({
-                date: view === "month" ? today : cursor,
-                time: formatTime24(defaultStart),
-              })
-            }
-          >
-            + Add<span className={styles.addLong}> Appointment</span>
-          </button>
         </div>
       </header>
 
@@ -1073,7 +1242,7 @@ function TimeGrid({
             >
               <span className={styles.dayName}>
                 {WEEKDAY_SHORT[weekday(date)]}
-              </span>
+              </span>{" "}
               <span
                 className={`${styles.dayNum} ${
                   date === today ? styles.dayNumToday : ""
@@ -1092,11 +1261,39 @@ function TimeGrid({
             <span
               key={minutes}
               className={styles.gutterLabel}
-              style={{ height: HOUR_HEIGHT }}
+              style={{
+                height: HOUR_HEIGHT,
+                // Hidden under the red time bubble when now is close by.
+                visibility:
+                  days.includes(today) && Math.abs(nowMinutes - minutes) < 15
+                    ? "hidden"
+                    : undefined,
+              }}
             >
-              {formatTime12(minutes).replace(":00", "")}
+              {minutes === 720 ? (
+                "Noon"
+              ) : (
+                <>
+                  {formatTime12(minutes).replace(/:00 (AM|PM)$/, "")}
+                  <small className={styles.ampm}>
+                    {minutes < 720 ? "AM" : "PM"}
+                  </small>
+                </>
+              )}
             </span>
           ))}
+          {/* The time now, in a red bubble on the line, as Apple does. */}
+          {days.includes(today) &&
+            nowMinutes >= gridStart &&
+            nowMinutes <= gridEnd && (
+              <span
+                className={styles.nowBubble}
+                style={{ top: ((nowMinutes - gridStart) / 60) * HOUR_HEIGHT }}
+                aria-hidden
+              >
+                {formatTime12(nowMinutes).replace(/ (AM|PM)$/, "")}
+              </span>
+            )}
         </div>
 
         <div
@@ -1250,10 +1447,26 @@ function DayColumn({
               if (!didDrag()) onSelect(booking);
             }}
           >
-            <span className={styles.eventTime}>
-              {formatTime12(booking.start_minutes)}
-            </span>
             <span className={styles.eventName}>{booking.client_name}</span>
+            <span className={styles.eventTime}>
+              <svg
+                className={styles.eventClock}
+                viewBox="0 0 24 24"
+                width="10"
+                height="10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              {formatTime12(booking.start_minutes)}
+              {height >= 40 &&
+                `–${formatTime12(booking.start_minutes + booking.duration_minutes)}`}
+            </span>
             {(singleDay || height > 56) && (
               <span className={styles.eventMeta}>
                 {booking.service_name}
