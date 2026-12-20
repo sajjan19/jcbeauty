@@ -4,7 +4,8 @@ import { loyalty, loyaltyFor } from "@/lib/loyalty";
 import { formatDateLong, formatDateShort, formatTime12, studioNow } from "@/lib/time";
 import { offerValue } from "@/lib/offer-math";
 import { clientOffers } from "@/lib/promotions";
-import { touchUpsToShow } from "@/lib/touch-ups";
+import { touchUpsToShow, type TouchUp } from "@/lib/touch-ups";
+import { CategoryIcon } from "@/components/motifs";
 import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { signOut } from "./actions";
@@ -197,25 +198,7 @@ export function SignedIn({
                 <h2 className={styles.sectionTitle}>Due for a touch-up</h2>
                 <div className={styles.touchList}>
                   {touchUps.map((t) => (
-                    <div key={t.category} className={styles.touchCard}>
-                      <p className={styles.touchTitle}>
-                        {t.due <= today ? "Time for your " : "Coming up: your "}
-                        {t.name}
-                      </p>
-                      <p className={styles.touchText}>
-                        Your last {t.last.service_name} was on{" "}
-                        {formatDateShort(t.last.date)}.{" "}
-                        {t.due <= today
-                          ? `Most clients come back after about ${t.weeks} weeks.`
-                          : `It'll be due around ${formatDateShort(t.due)}.`}
-                      </p>
-                      <Link
-                        href={`/book?service=${t.last.service_slug}`}
-                        className="btn btn-sm"
-                      >
-                        Book {t.last.service_name}
-                      </Link>
-                    </div>
+                    <TouchUpCard key={t.category} touchUp={t} today={today} />
                   ))}
                 </div>
               </div>
@@ -277,6 +260,76 @@ export function SignedIn({
         </div>
       </div>
     </section>
+  );
+}
+
+/* ── Touch-ups ─────────────────────────────────────────────────────── */
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((asDate(to).getTime() - asDate(from).getTime()) / 86_400_000);
+
+/** "3 days", "2 weeks": rounded the way people say it. */
+function span(days: number): string {
+  if (days < 14) return `${days} ${days === 1 ? "day" : "days"}`;
+  const weeks = Math.round(days / 7);
+  return `${weeks} weeks`;
+}
+
+/** One kind of service that's due: when it was done, when it's next due. */
+function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string }) {
+  const sinceLast = daysBetween(t.last.date, today);
+  const untilDue = daysBetween(today, t.due);
+  const total = t.weeks * 7;
+  // How far along from the last visit to the recommended date.
+  const progress = Math.max(4, Math.min(100, Math.round((sinceLast / total) * 100)));
+  const overdue = untilDue < 0;
+  const status =
+    untilDue === 0
+      ? "Due today"
+      : overdue
+        ? `Overdue by ${span(-untilDue)}`
+        : `Due in ${span(untilDue)}`;
+
+  return (
+    <article className={`${styles.touchCard} ${overdue ? styles.touchOverdue : ""}`}>
+      <div className={styles.touchHead}>
+        <span className={styles.touchIcon}>
+          <CategoryIcon category={t.category} size={26} />
+        </span>
+        <span className={styles.touchHeading}>
+          <span className={styles.touchTitle}>
+            {t.name.charAt(0).toUpperCase() + t.name.slice(1)}
+          </span>
+          <span className={styles.touchService}>{t.last.service_name}</span>
+        </span>
+        <span className={styles.touchStatus}>{status}</span>
+      </div>
+
+      <dl className={styles.touchDates}>
+        <div>
+          <dt>Last done</dt>
+          <dd>{formatDateShort(t.last.date)}</dd>
+          <span className={styles.touchAgo}>{span(sinceLast)} ago</span>
+        </div>
+        <div>
+          <dt>Recommended next</dt>
+          <dd>{formatDateShort(t.due)}</dd>
+          <span className={styles.touchAgo}>about every {t.weeks} weeks</span>
+        </div>
+      </dl>
+
+      <div
+        className={styles.touchTrack}
+        role="img"
+        aria-label={`${span(sinceLast)} since your last visit, of about ${t.weeks} weeks`}
+      >
+        <span className={styles.touchFill} style={{ width: `${progress}%` }} />
+      </div>
+
+      <Link href={`/book?service=${t.last.service_slug}`} className="btn btn-sm btn-block">
+        Book {t.last.service_name}
+      </Link>
+    </article>
   );
 }
 

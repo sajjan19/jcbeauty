@@ -410,25 +410,123 @@
 
 .touchList {
   display: grid;
-  gap: var(--sp-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
 }
 
 .touchCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
   padding: var(--sp-5);
-  background: var(--shell);
+  background: var(--white);
+  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
+.touchHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.touchIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--shell);
+  color: var(--accent);
+}
+
+.touchHeading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .touchTitle {
-  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.25;
   color: var(--char);
 }
 
-.touchText {
-  margin: var(--sp-1) 0 var(--sp-4);
+.touchService {
+  font-size: 0.875rem;
+  color: var(--stone);
+}
+
+.touchStatus {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--shell);
   color: var(--slate);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.touchOverdue .touchStatus {
+  background: #fbe9e7;
+  color: #c2413a;
+}
+
+.touchDates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.touchDates div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.touchDates dt {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+.touchDates dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--char);
+}
+
+.touchAgo {
+  font-size: 0.8125rem;
+  color: var(--taupe);
+}
+
+/* From the last visit (left) to the recommended date (right). */
+.touchTrack {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--shell);
+}
+
+.touchFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.touchOverdue .touchFill {
+  background: #c2413a;
 }
 
 /* ── Offers ── */
@@ -582,4 +680,20 @@
   font-size: 0.8125rem;
   color: var(--accent);
   text-underline-offset: 3px;
+}
+
+/* Phones: the status drops under the title instead of squeezing it. */
+@media (max-width: 600px) {
+  .touchHead {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+
+  .touchHeading {
+    flex-basis: calc(100% - 44px - var(--sp-3));
+  }
+
+  .touchStatus {
+    margin-left: calc(44px + var(--sp-3));
+  }
 }
