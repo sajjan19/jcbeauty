@@ -10,8 +10,9 @@ export async function confirmVisit(reference: string, signature: string) {
   if (!isValidVisitSignature(reference, signature)) return;
   db.prepare(
     `UPDATE bookings SET client_confirmed_at = ?
-     WHERE reference = ? AND status = 'confirmed' AND client_confirmed_at IS NULL`,
-  ).run(Date.now(), reference);
+     WHERE (reference = ? OR visit_id = ?)
+       AND status = 'confirmed' AND client_confirmed_at IS NULL`,
+  ).run(Date.now(), reference, reference);
   revalidatePath("/admin");
   redirect(
     `/visit/${encodeURIComponent(reference)}?s=${encodeURIComponent(signature)}&done=1`,

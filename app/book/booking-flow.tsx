@@ -31,7 +31,21 @@ import {
 } from "./actions";
 import styles from "./booking-flow.module.css";
 
-const STEPS = ["You", "Service", "Date", "Time", "Details"] as const;
+const STEPS = ["You", "Services", "Date", "Time", "Details"] as const;
+
+/** The most services one visit can hold (matches the server). */
+const MAX_SERVICES = 4;
+
+/** Several services as one, for the summary and the calendar invite. */
+function combine(chosen: Service[]): Service {
+  if (chosen.length === 1) return chosen[0];
+  return {
+    ...chosen[0],
+    name: chosen.map((s) => s.name).join(" + "),
+    price: chosen.reduce((sum, s) => sum + s.price, 0),
+    durationMinutes: chosen.reduce((sum, s) => sum + s.durationMinutes, 0),
+  };
+}
 
 /** A signed-in client: their details, and their loyalty reward. */
 type Account = VerifiedClient;
@@ -52,9 +66,14 @@ export function BookingFlow({
   const [step, setStep] = useState(
     account ? (initialService ? 2 : 1) : 0,
   );
-  const [service, setService] = useState<Service | null>(
-    services.find((s) => s.slug === initialService) ?? null,
-  );
+  // The services picked, in the order they'll be done.
+  const [chosen, setChosen] = useState<Service[]>(() => {
+    const first = services.find((s) => s.slug === initialService);
+    return first ? [first] : [];
+  });
+  // All of them as one appointment: names, length and price added up.
+  const service: Service | null = chosen.length ? combine(chosen) : null;
+  const slugKey = chosen.map((s) => s.slug).join(",");
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
 
@@ -89,38 +108,37 @@ export function BookingFlow({
     FormData
   >(submitBooking, { status: "idle" });
 
-  // Refresh the month grid whenever the service or visible month changes.
+  // Refresh the month grid whenever the services or visible month change.
   useEffect(() => {
-    if (!service) return;
+    if (!slugKey) return;
     startMonthLoad(async () => {
       const result = await fetchMonthAvailability(
-        service.slug,
+        slugKey.split(","),
         cursor.year,
         cursor.month,
       );
       setAvailability(result);
     });
-  }, [service, cursor.year, cursor.month]);
+  }, [slugKey, cursor.year, cursor.month]);
 
   // Reload the times whenever the chosen day changes. Clearing stale slots is
   // handled by whoever changes the date, so this effect only ever fetches.
   useEffect(() => {
-    if (!service || !date) return;
+    if (!slugKey || !date) return;
     startSlotLoad(async () => {
-      setSlots(await fetchSlots(service.slug, date));
+      setSlots(await fetchSlots(slugKey.split(","), date));
     });
-  }, [service, date]);
+  }, [slugKey, date]);
 
   /* ── Confirmation ─────────────────────── */
   if (state.status === "success") {
     return (
       <Confirmation
         reference={state.reference!}
-        service={service}
+        chosen={chosen}
         date={date}
         time={time}
-        needsIntake={Boolean(state.needsIntake)}
-        intakeReason={state.intakeReason}
+        intakes={state.intakes ?? []}
         account={verified}
       />
     );
@@ -184,13 +202,19 @@ export function BookingFlow({
       !state.needsDetails,
   );
 
-  function chooseService(next: Service) {
-    setService(next);
-    // A different duration changes which slots fit, so start the time over.
+  /** Adds a service to the visit, or takes it out again. */
+  function toggleService(next: Service) {
+    setChosen((current) =>
+      current.some((s) => s.slug === next.slug)
+        ? current.filter((s) => s.slug !== next.slug)
+        : current.length >= MAX_SERVICES
+          ? current
+          : [...current, next],
+    );
+    // A different length changes which slots fit, so start the time over.
     setDate(null);
     setTime(null);
     setSlots([]);
-    setStep(2);
   }
 
   function chooseDate(next: string) {
@@ -396,21 +420,39 @@ export function BookingFlow({
         {/* ── Step 2 — service ──────────── */}
         {step === 1 && (
           <section>
-            <FitHeading className={styles.stepTitle}>Which service?</FitHeading>
+            <FitHeading className={styles.stepTitle}>
+              Which services?
+            </FitHeading>
             <p className={styles.stepHint}>
-              Appointment length is set by the service, so this decides which
-              times are available.
+              Pick one, or a few to have done back to back in one visit (up to{" "}
+              {MAX_SERVICES}).
             </p>
             <div className={styles.serviceList}>
-              {services.map((s) => (
+              {services.map((s) => {
+                const picked = chosen.findIndex((c) => c.slug === s.slug);
+                const full = picked < 0 && chosen.length >= MAX_SERVICES;
+                return (
                 <button
                   key={s.slug}
                   type="button"
                   className={`${styles.serviceOption} ${
-                    service?.slug === s.slug ? styles.serviceSelected : ""
+                    picked >= 0 ? styles.serviceSelected : ""
                   }`}
-                  onClick={() => chooseService(s)}
+                  onClick={() => toggleService(s)}
+                  aria-pressed={picked >= 0}
+                  disabled={full}
                 >
+                  <span className={styles.serviceTick} aria-hidden="true">
+                    {picked >= 0 ? (
+                      chosen.length > 1 ? (
+                        picked + 1
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m5 12 5 5 9-10" />
+                        </svg>
+                      )
+                    ) : null}
+                  </span>
                   <span className={styles.serviceMain}>
                     <span className={styles.serviceNameRow}>
                       <CategoryIcon category={s.category} size={24} />
@@ -425,8 +467,31 @@ export function BookingFlow({
                     </span>
                   </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
+
+            {service && (
+              <div className={styles.pickedBar}>
+                <span className={styles.pickedText}>
+                  <strong>
+                    {chosen.length === 1
+                      ? chosen[0].name
+                      : `${chosen.length} services`}
+                  </strong>
+                  <span>
+                    {formatDuration(service.durationMinutes)} · ${service.price}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setStep(2)}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
           </section>
         )}
 
@@ -436,7 +501,16 @@ export function BookingFlow({
             <FitHeading className={styles.stepTitle}>Pick a date</FitHeading>
             <p className={styles.stepHint}>
               Showing days with room for {service.name}, taking{" "}
-              {formatDuration(service.durationMinutes)}.
+              {formatDuration(service.durationMinutes)}.{" "}
+              {chosen.length < MAX_SERVICES && (
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  onClick={() => setStep(1)}
+                >
+                  Add another service
+                </button>
+              )}
             </p>
             <Calendar
               year={cursor.year}
@@ -455,7 +529,7 @@ export function BookingFlow({
                 className="btn btn-ghost btn-sm"
                 onClick={() => setStep(1)}
               >
-                ← Change service
+                ← Change services
               </button>
             </div>
           </section>
@@ -513,8 +587,10 @@ export function BookingFlow({
 
             <div className={styles.summary}>
               <div>
-                <span className={styles.summaryLabel}>Service</span>
-                <span className={styles.summaryValue}>{service.name}</span>
+                <span className={styles.summaryLabel}>
+                  {chosen.length > 1 ? "Services" : "Service"}
+                </span>
+                <VisitServices chosen={chosen} time={time} />
               </div>
               <div>
                 <span className={styles.summaryLabel}>When</span>
@@ -556,7 +632,9 @@ export function BookingFlow({
             )}
 
             <form action={formAction} className={styles.form}>
-              <input type="hidden" name="service" value={service.slug} />
+              {chosen.map((s) => (
+                <input key={s.slug} type="hidden" name="service" value={s.slug} />
+              ))}
               <input type="hidden" name="date" value={date} />
               <input type="hidden" name="time" value={time} />
 
@@ -697,14 +775,21 @@ export function BookingFlow({
               <div className={styles.policyBox}>
                 <p className={styles.policyHead}>Before you confirm</p>
                 <ul className={styles.policyList}>
-                  {(service ? (careGuideFor(service.slug)?.before ?? []) : [])
-                    .slice(0, 3)
+                  {[
+                    ...new Set(
+                      chosen.flatMap(
+                        (s) => careGuideFor(s.slug)?.before.slice(0, 2) ?? [],
+                      ),
+                    ),
+                  ]
+                    .slice(0, 4)
                     .map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   <li>
-                    A non-refundable ${deposit.amount} deposit secures your
-                    appointment.
+                    {chosen.length > 1
+                      ? `A non-refundable $${deposit.amount * chosen.length} deposit ($${deposit.amount} per service) secures your appointment.`
+                      : `A non-refundable $${deposit.amount} deposit secures your appointment.`}
                   </li>
                   <li>{policies[2].body}</li>
                 </ul>
@@ -754,22 +839,25 @@ export function BookingFlow({
 
 function Confirmation({
   reference,
-  service,
+  chosen,
   date,
   time,
-  needsIntake,
-  intakeReason,
+  intakes,
   account,
 }: {
   reference: string;
-  service: Service | null;
+  chosen: Service[];
   date: string | null;
   time: string | null;
-  /** Nothing usable on file for this client and this service. */
-  needsIntake: boolean;
-  intakeReason?: "never" | "expired" | "changed";
+  /** Services in this visit with no usable form on file, and why. */
+  intakes: { slug: string; reason: "never" | "expired" | "changed" }[];
   account: Account | null;
 }) {
+  const service = chosen.length ? combine(chosen) : null;
+  const needing = intakes
+    .map((i) => ({ ...i, service: chosen.find((s) => s.slug === i.slug) }))
+    .filter((i) => i.service);
+  const changed = needing.some((i) => i.reason === "changed");
   return (
     <div className={styles.confirmation}>
       <LineIcon name="booked" size={72} className={styles.confirmIcon} />
@@ -778,19 +866,35 @@ function Confirmation({
         Thank you. You’re on my list.
       </FitHeading>
 
-      {needsIntake && service && (
+      {needing.length > 0 && (
         <div className={styles.intakeCallout}>
-          <p className={styles.intakeTitle}>One thing left to do</p>
-          <p className={styles.intakeBody}>
-            {intakeReason === "changed"
-              ? `Since something has changed, there's a fresh form to fill in for ${service.name} before your appointment. It only takes a couple of minutes.`
-              : intakeReason === "expired"
-                ? `It's been over a year since you last filled in the form for ${service.name}, so there's a new one to sign before your appointment.`
-                : `${service.name} needs its own health and consent form signed before your appointment. Each service has a different one, so having signed for something else doesn't cover this.`}
+          <p className={styles.intakeTitle}>
+            {needing.length === 1 ? "One thing left to do" : "Forms left to do"}
           </p>
-          <Link href={`/intake?service=${service.slug}`} className="btn btn-sm">
-            Fill in the form
-          </Link>
+          <p className={styles.intakeBody}>
+            {needing.length > 1
+              ? changed
+                ? "Since something has changed, there's a fresh form to fill in for each service before your appointment. Each takes a couple of minutes."
+                : "Each service has its own health and consent form, to sign before your appointment. Each takes a couple of minutes."
+              : needing[0].reason === "changed"
+                ? `Since something has changed, there's a fresh form to fill in for ${needing[0].service!.name} before your appointment. It only takes a couple of minutes.`
+                : needing[0].reason === "expired"
+                  ? `It's been over a year since you last filled in the form for ${needing[0].service!.name}, so there's a new one to sign before your appointment.`
+                  : `${needing[0].service!.name} needs its own health and consent form signed before your appointment. Each service has a different one, so having signed for something else doesn't cover this.`}
+          </p>
+          <div className={styles.intakeButtons}>
+            {needing.map((i) => (
+              <Link
+                key={i.slug}
+                href={`/intake?service=${i.slug}`}
+                className="btn btn-sm"
+              >
+                {needing.length > 1
+                  ? `${i.service!.name} form`
+                  : "Fill in the form"}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
       <p className={styles.confirmBody}>
@@ -799,7 +903,9 @@ function Confirmation({
         hear back from me.
       </p>
       <p className={styles.confirmBody}>
-        The ${deposit.amount} deposit goes by e-transfer to{" "}
+        The ${deposit.amount * Math.max(1, chosen.length)} deposit
+        {chosen.length > 1 ? ` ($${deposit.amount} per service)` : ""} goes by
+        e-transfer to{" "}
         <strong>{deposit.etransferEmail}</strong>.
       </p>
 
@@ -811,8 +917,10 @@ function Confirmation({
         {service && date && time && (
           <div className={styles.summary}>
             <div>
-              <span className={styles.summaryLabel}>Service</span>
-              <span className={styles.summaryValue}>{service.name}</span>
+              <span className={styles.summaryLabel}>
+                {chosen.length > 1 ? "Services" : "Service"}
+              </span>
+              <VisitServices chosen={chosen} time={time} />
             </div>
             <div>
               <span className={styles.summaryLabel}>When</span>
@@ -868,5 +976,33 @@ function Confirmation({
         </Link>
       </div>
     </div>
+  );
+}
+
+/**
+ * The services in the visit. Several are listed one per line with the time
+ * each starts, since they run back to back.
+ */
+function VisitServices({ chosen, time }: { chosen: Service[]; time: string }) {
+  if (chosen.length === 1) {
+    return <span className={styles.summaryValue}>{chosen[0].name}</span>;
+  }
+  const first = parseTime(time);
+  const startsAt = chosen.map(
+    (_, i) =>
+      first + chosen.slice(0, i).reduce((sum, s) => sum + s.durationMinutes, 0),
+  );
+  return (
+    <span className={`${styles.summaryValue} ${styles.visitList}`}>
+      {chosen.map((s, i) => {
+        const starts = startsAt[i];
+        return (
+          <span key={s.slug} className={styles.visitItem}>
+            <span>{s.name}</span>
+            <span className={styles.visitTime}>{formatTime12(starts)}</span>
+          </span>
+        );
+      })}
+    </span>
   );
 }

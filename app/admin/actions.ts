@@ -19,6 +19,7 @@ import {
   moveBooking,
   updateClientNotes,
   setBookingStatus,
+  visitOf,
   updateBooking,
   updateClient,
   replaceBlockedGroup,
@@ -84,6 +85,16 @@ export async function updateBookingStatus(formData: FormData): Promise<void> {
 
   const before = getBookingById(id);
   setBookingStatus(id, status as BookingStatus, reason);
+
+  // Services booked together are confirmed together, so the client gets one
+  // email for the visit rather than one per service.
+  if (status === "confirmed" && before) {
+    for (const sibling of visitOf(before)) {
+      if (sibling.id !== id && sibling.status === "pending") {
+        setBookingStatus(sibling.id, "confirmed");
+      }
+    }
+  }
 
   // Tell the client, but only when the status actually changed.
   const after = getBookingById(id);

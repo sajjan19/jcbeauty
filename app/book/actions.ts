@@ -1,12 +1,12 @@
 "use server";
 
 import { sendBookingEmail } from "@/lib/booking-emails";
-import { getService } from "@/lib/content";
 import {
   createBooking,
   findClientByContact,
   getAvailableSlots,
   getMonthAvailability,
+  resolveServices,
 } from "@/lib/bookings";
 import { intakeStatusFor } from "@/lib/intake-store";
 import {
@@ -24,14 +24,15 @@ import { discountForNextBooking } from "@/lib/loyalty";
  */
 
 export async function fetchMonthAvailability(
-  serviceSlug: string,
+  serviceSlugs: string[],
   year: number,
   month: number,
 ): Promise<Record<string, boolean>> {
-  if (!getService(serviceSlug)) return {};
+  if (!Array.isArray(serviceSlugs)) return {};
+  if (resolveServices(serviceSlugs.map(String)).length === 0) return {};
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return {};
   if (!Number.isInteger(month) || month < 1 || month > 12) return {};
-  return getMonthAvailability(serviceSlug, year, month);
+  return getMonthAvailability(serviceSlugs.map(String), year, month);
 }
 
 /* ── Returning clients ───────────────────────────────────── */
@@ -93,11 +94,12 @@ export async function forgetReturningClient(): Promise<void> {
 }
 
 export async function fetchSlots(
-  serviceSlug: string,
+  serviceSlugs: string[],
   date: string,
 ): Promise<string[]> {
+  if (!Array.isArray(serviceSlugs)) return [];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
-  return getAvailableSlots(serviceSlug, date);
+  return getAvailableSlots(serviceSlugs.map(String), date);
 }
 
 /* ── Submission ────────────────────────────────────────── */
@@ -107,11 +109,11 @@ export type BookingFormState = {
   message?: string;
   fieldErrors?: Record<string, string>;
   reference?: string;
-  /** True when nothing usable is on file for this client and this service. */
-  needsIntake?: boolean;
-  /** Why, so the confirmation can say something that makes sense. */
-  intakeReason?: "never" | "expired" | "changed";
-  serviceSlug?: string;
+  /**
+   * The services in this visit that still need a signed form, each with
+   * why, so the confirmation can say something that makes sense.
+   */
+  intakes?: { slug: string; reason: "never" | "expired" | "changed" }[];
   /** The "Booking as" card couldn't be used: show the fields instead. */
   needsDetails?: boolean;
 };
@@ -122,7 +124,7 @@ export async function submitBooking(
   _prev: BookingFormState,
   formData: FormData,
 ): Promise<BookingFormState> {
-  const serviceSlug = String(formData.get("service") ?? "");
+  const serviceSlugs = formData.getAll("service").map(String).filter(Boolean);
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
   let name = String(formData.get("name") ?? "").trim();
@@ -169,7 +171,7 @@ export async function submitBooking(
   if (!agreed)
     fieldErrors.agree = "Please confirm you've read the booking policies.";
 
-  if (!serviceSlug || !date || !time) {
+  if (serviceSlugs.length === 0 || !date || !time) {
     return {
       status: "error",
       message: "Something went missing. Please pick your service and time again.",
@@ -187,7 +189,7 @@ export async function submitBooking(
   // The database re-checks availability inside a transaction, so a slot taken
   // while this form was open is caught here rather than double-booked.
   const result = createBooking({
-    serviceSlug,
+    serviceSlugs,
     date,
     time,
     name,
@@ -214,23 +216,16 @@ export async function submitBooking(
    * client can answer that last one, which is why it's a question.
    */
   const changed = formData.get("healthChanged") === "yes";
-  const status = intakeStatusFor(email, serviceSlug);
-
-  if (changed) {
-    return {
-      status: "success",
-      reference: result.booking.reference,
-      needsIntake: true,
-      intakeReason: "changed",
-      serviceSlug,
-    };
-  }
+  type Intake = { slug: string; reason: "never" | "expired" | "changed" };
+  const intakes = result.bookings.flatMap((b): Intake[] => {
+    if (changed) return [{ slug: b.service_slug, reason: "changed" as const }];
+    const status = intakeStatusFor(email, b.service_slug, phone);
+    return status.needed ? [{ slug: b.service_slug, reason: status.reason }] : [];
+  });
 
   return {
     status: "success",
     reference: result.booking.reference,
-    needsIntake: status.needed,
-    intakeReason: status.needed ? status.reason : undefined,
-    serviceSlug,
+    intakes,
   };
 }

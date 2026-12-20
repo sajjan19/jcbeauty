@@ -1,9 +1,9 @@
 import "server-only";
 
-import type { Booking } from "./bookings";
+import { visitOf, type Booking } from "./bookings";
 import { appointmentNotes } from "./appointment-notes";
 import { buildIcs } from "./calendar";
-import { business, careGuideFor, scheduling } from "./content";
+import { business, careGuideFor, deposit, scheduling } from "./content";
 import { escapeHtml, sendEmail } from "./email";
 import { intakeStatusFor } from "./intake-store";
 import { loyalty, loyaltyFor } from "./loyalty";
@@ -60,7 +60,12 @@ export async function sendBookingEmail(
   if (!booking.email?.trim()) return false;
 
   try {
-    const c = content(kind, booking);
+    // Several services booked together are written up as one visit, except
+    // a cancellation (of that one service) and aftercare (its own advice).
+    const visit =
+      kind === "cancelled" || kind === "aftercare" ? [booking] : visitOf(booking);
+    const merged = mergeVisit(visit);
+    const c = content(kind, merged, visit);
     const firstName = booking.client_name.split(" ")[0] || "there";
 
     const result = await sendEmail({
@@ -72,7 +77,7 @@ export async function sendBookingEmail(
       replyTo: business.email,
       attachments:
         kind === "confirmed"
-          ? [{ filename: "appointment.ics", content: bookingIcs(booking) }]
+          ? [{ filename: "appointment.ics", content: bookingIcs(merged) }]
           : undefined,
     });
     if (!result.ok) {
@@ -85,7 +90,30 @@ export async function sendBookingEmail(
   }
 }
 
-function content(kind: BookingEmailKind, b: Booking): Content {
+/**
+ * A visit of several services as one booking: their names together, the
+ * first one's start and reference, the last one's end, prices added up.
+ */
+export function mergeVisit(visit: Booking[]): Booking {
+  if (visit.length <= 1) return visit[0];
+  const first = visit[0];
+  const last = visit[visit.length - 1];
+  return {
+    ...first,
+    service_name: visit.map((v) => v.service_name).join(" + "),
+    price: visit.reduce((sum, v) => sum + v.price, 0),
+    discount: visit.reduce((sum, v) => sum + v.discount, 0),
+    duration_minutes: last.end_minutes - first.start_minutes,
+    end_minutes: last.end_minutes,
+  };
+}
+
+function content(
+  kind: BookingEmailKind,
+  b: Booking,
+  visit: Booking[] = [b],
+): Content {
+  const several = visit.length > 1;
   const date = formatDateLong(b.date);
   const time = formatTime12(b.start_minutes);
   const when = `${date} at ${time}`;
@@ -95,15 +123,31 @@ function content(kind: BookingEmailKind, b: Booking): Content {
   const contact = business.phone
     ? `Questions or need to change it? Reply to this email, or call or text ${business.phone}.`
     : `Questions or need to change it? Reply to this email or message @${business.instagram} on Instagram.`;
-  const guide = careGuideFor(b.service_slug);
+  // Before-visit advice for every service in the visit, without repeats.
+  const guides = visit
+    .map((v) => careGuideFor(v.service_slug))
+    .filter((g): g is NonNullable<typeof g> => Boolean(g));
+  const guide = guides[0] ?? null;
+  const beforeItems = [...new Set(guides.flatMap((g) => g.before))];
 
-  const intake = intakeStatusFor(b.email, b.service_slug);
-  const intakeUrl = `${SITE}/intake?service=${encodeURIComponent(b.service_slug)}`;
-  const intakeAsk = intake.needed
-    ? intake.reason === "expired"
-      ? `Your intake form for ${b.service_name} is over a year old, so please fill it in again before your visit (2 minutes): ${intakeUrl}`
-      : `As it's your first ${b.service_name}, please fill in the intake form before your visit (2 minutes): ${intakeUrl}`
-    : null;
+  // A form is signed per service, so a visit can owe more than one.
+  const intakeAsks = visit.flatMap((v) => {
+    const intake = intakeStatusFor(v.email, v.service_slug, v.phone);
+    if (!intake.needed) return [];
+    const url = `${SITE}/intake?service=${encodeURIComponent(v.service_slug)}`;
+    return [
+      intake.reason === "expired"
+        ? `Your intake form for ${v.service_name} is over a year old, so please fill it in again before your visit (2 minutes): ${url}`
+        : `As it's your first ${v.service_name}, please fill in the intake form before your visit (2 minutes): ${url}`,
+    ];
+  });
+  const intakeAsk = intakeAsks.length ? intakeAsks.join("\n") : null;
+  const serviceLabel = several ? "Services" : "Service";
+  const serviceValue = several
+    ? visit
+        .map((v) => `${v.service_name} (${formatTime12(v.start_minutes)})`)
+        .join(", ")
+    : b.service_name;
 
   if (kind === "received") {
     return {
@@ -111,14 +155,17 @@ function content(kind: BookingEmailKind, b: Booking): Content {
       intro:
         "Thank you for booking. I've got your request and will confirm it by email shortly.",
       lines: [
-        ["Service", b.service_name],
+        [serviceLabel, serviceValue],
         ["When", when],
         ["Price", price],
+        ...(several
+          ? [["Deposit", `$${deposit.amount * visit.length} ($${deposit.amount} per service)`] as [string, string]]
+          : []),
         ["Reference", b.reference],
       ],
       outro: [
         "Your time is held while I look it over. Once it's confirmed I'll send the address.",
-        ...(intakeAsk ? [intakeAsk] : []),
+        ...intakeAsks,
         contact,
       ],
     };
@@ -129,7 +176,7 @@ function content(kind: BookingEmailKind, b: Booking): Content {
       subject: `Confirmed: ${b.service_name}, ${date}`,
       intro: "Your appointment is confirmed. See you soon!",
       lines: [
-        ["Service", b.service_name],
+        [serviceLabel, serviceValue],
         ["When", when],
         ["Address", business.address],
         ["Entrance", business.arrival],
@@ -137,7 +184,7 @@ function content(kind: BookingEmailKind, b: Booking): Content {
         ["Reference", b.reference],
       ],
       outro: [
-        ...(intakeAsk ? [intakeAsk] : []),
+        ...intakeAsks,
         "The attached invite adds it to your calendar.",
         `Before you come, have a look at the booking policies and how to prepare: ${SITE}/info`,
         contact,
@@ -158,9 +205,11 @@ function content(kind: BookingEmailKind, b: Booking): Content {
       button: { label: "Yes, I'll be there", url: visitUrl(b.reference) },
       sections: [
         ...(intakeAsk
-          ? [{ title: "Your intake form (still needed)", items: [intakeAsk] }]
+          ? [{ title: "Your intake form (still needed)", items: intakeAsks }]
           : []),
-        ...(guide ? [{ title: "Before you come", items: guide.before }] : []),
+        ...(beforeItems.length
+          ? [{ title: "Before you come", items: beforeItems }]
+          : []),
         {
           title: "Good to know",
           items: [

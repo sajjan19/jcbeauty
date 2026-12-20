@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Booking } from "./bookings";
+import { visitOf } from "./bookings";
 import { sendBookingEmail, type BookingEmailKind } from "./booking-emails";
 import { db } from "./db";
 import { addDays, studioNow } from "./time";
@@ -44,7 +45,9 @@ export async function runScheduledEmails(): Promise<{
   let aftercare = 0;
 
   for (const b of candidates) {
-    if (b.date === tomorrow && now.minutes >= REMINDER_FROM) {
+    // A visit of several services gets one reminder, covering them all.
+    const firstOfVisit = visitOf(b)[0].id === b.id;
+    if (b.date === tomorrow && now.minutes >= REMINDER_FROM && firstOfVisit) {
       if (await sendOnce(b, "reminder")) reminders++;
     }
 

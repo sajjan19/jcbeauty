@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "./db";
-import { getService, scheduling } from "./content";
+import { getService, scheduling , type Service } from "./content";
 import { getHours } from "./hours";
 import { discountForNextBooking } from "./loyalty";
 import {
@@ -38,8 +38,42 @@ export type Booking = {
   discount: number;
   /** When the client confirmed from their reminder email (ms), or null. */
   client_confirmed_at: number | null;
+  /**
+   * Services booked together, back to back, share the first one's
+   * reference here. Null for a single-service booking.
+   */
+  visit_id: string | null;
   created_at: string;
 };
+
+/** The most services one visit can hold. */
+export const MAX_SERVICES_PER_VISIT = 4;
+
+/**
+ * The services a booking request names, checked: real ones, no repeats, at
+ * most four. Empty if any is unknown.
+ */
+export function resolveServices(slugs: string[]): Service[] {
+  const unique = [...new Set(slugs)].slice(0, MAX_SERVICES_PER_VISIT);
+  const found = unique.map((slug) => getService(slug));
+  return found.every(Boolean) ? (found as Service[]) : [];
+}
+
+/**
+ * Every live booking in the same visit as this one, in order, including
+ * itself. Just itself for a single-service booking.
+ */
+export function visitOf(booking: Booking): Booking[] {
+  if (!booking.visit_id) return [booking];
+  const rows = db
+    .prepare(
+      `SELECT * FROM bookings
+       WHERE visit_id = ? AND (status <> 'cancelled' OR id = ?)
+       ORDER BY start_minutes`,
+    )
+    .all(booking.visit_id, booking.id) as Booking[];
+  return rows.length ? rows : [booking];
+}
 
 /**
  * Time she isn't available. `start_minutes` and `end_minutes` are null for a
@@ -187,9 +221,14 @@ export function firstBookableDate(): string {
  * A slot is offered only if the whole appointment fits inside opening hours,
  * clears the minimum-notice cutoff, and doesn't clash with an existing booking.
  */
-export function getAvailableSlots(serviceSlug: string, date: string): string[] {
-  const service = getService(serviceSlug);
-  if (!service) return [];
+export function getAvailableSlots(
+  serviceSlugs: string | string[],
+  date: string,
+): string[] {
+  const chosen = resolveServices(
+    Array.isArray(serviceSlugs) ? serviceSlugs : [serviceSlugs],
+  );
+  if (chosen.length === 0) return [];
 
   // Outside the bookable window entirely.
   const dayIndex = dateToIndex(date);
@@ -204,7 +243,8 @@ export function getAvailableSlots(serviceSlug: string, date: string): string[] {
 
   const open = parseTime(dayHours.open);
   const close = parseTime(dayHours.close);
-  const duration = service.durationMinutes;
+  // Several services run back to back, so they need room for all of them.
+  const duration = chosen.reduce((sum, s) => sum + s.durationMinutes, 0);
   const cutoff = earliestBookableMoment();
   const existing = activeBookingsOn(date);
 
@@ -237,7 +277,7 @@ export function getAvailableSlots(serviceSlug: string, date: string): string[] {
  * Powers the calendar's enabled/disabled days in one round trip.
  */
 export function getMonthAvailability(
-  serviceSlug: string,
+  serviceSlugs: string | string[],
   year: number,
   month: number, // 1–12
 ): Record<string, boolean> {
@@ -248,7 +288,7 @@ export function getMonthAvailability(
     const date = `${year}-${String(month).padStart(2, "0")}-${String(
       day,
     ).padStart(2, "0")}`;
-    result[date] = getAvailableSlots(serviceSlug, date).length > 0;
+    result[date] = getAvailableSlots(serviceSlugs, date).length > 0;
   }
 
   return result;
@@ -267,7 +307,8 @@ function generateReference(): string {
 }
 
 export type CreateBookingInput = {
-  serviceSlug: string;
+  /** One service, or several to be done back to back in one visit. */
+  serviceSlugs: string[];
   date: string;
   time: string; // "HH:MM"
   name: string;
@@ -281,25 +322,31 @@ export type CreateBookingResult =
   | { ok: true; booking: Booking }
   | { ok: false; error: string };
 
+export type CreateVisitResult =
+  | { ok: true; booking: Booking; bookings: Booking[] }
+  | { ok: false; error: string };
+
 /**
  * Insert a booking, re-checking availability inside the transaction.
  *
  * The slot list a client sees can go stale between loading the page and
  * pressing confirm, so the decisive check happens here — not in the UI.
  */
-export function createBooking(
-  input: CreateBookingInput,
-): CreateBookingResult {
-  const service = getService(input.serviceSlug);
-  if (!service) return { ok: false, error: "That service isn't available." };
+export function createBooking(input: CreateBookingInput): CreateVisitResult {
+  const chosen = resolveServices(input.serviceSlugs);
+  if (chosen.length === 0) {
+    return { ok: false, error: "That service isn't available." };
+  }
 
   const start = parseTime(input.time);
   if (Number.isNaN(start)) {
     return { ok: false, error: "That start time isn't valid." };
   }
-  const end = start + service.durationMinutes;
+  // The whole visit, first service to last, is checked as one block.
+  const end =
+    start + chosen.reduce((sum, s) => sum + s.durationMinutes, 0);
 
-  const transaction = db.transaction((): CreateBookingResult => {
+  const transaction = db.transaction((): CreateVisitResult => {
     if (hitsBlockedTime(input.date, start, end)) {
       return { ok: false, error: "That time is no longer available." };
     }
@@ -334,30 +381,38 @@ export function createBooking(
       };
     }
 
-    // Retry on the astronomically unlikely reference collision.
-    let reference = generateReference();
-    for (let i = 0; i < 5 && getBookingByReference(reference); i++) {
-      reference = generateReference();
-    }
+    const insert = db.prepare(
+      `INSERT INTO bookings (
+         reference, service_slug, service_name, price, duration_minutes,
+         date, start_minutes, end_minutes,
+         client_name, email, phone, notes, first_time, status, created_at,
+         discount, visit_id
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+    );
 
-    const info = db
-      .prepare(
-        `INSERT INTO bookings (
-           reference, service_slug, service_name, price, duration_minutes,
-           date, start_minutes, end_minutes,
-           client_name, email, phone, notes, first_time, status, created_at,
-           discount
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
-      )
-      .run(
+    // One row per service, back to back. Each is its own appointment on her
+    // calendar and its own visit on the loyalty card; together they share
+    // the first one's reference as the visit.
+    const bookings: Booking[] = [];
+    let visitId: string | null = null;
+    let at = start;
+    for (const service of chosen) {
+      // Retry on the astronomically unlikely reference collision.
+      let reference = generateReference();
+      for (let i = 0; i < 5 && getBookingByReference(reference); i++) {
+        reference = generateReference();
+      }
+      if (chosen.length > 1 && !visitId) visitId = reference;
+
+      const info = insert.run(
         reference,
         service.slug,
         service.name,
         service.price,
         service.durationMinutes,
         input.date,
-        start,
-        end,
+        at,
+        at + service.durationMinutes,
         input.name,
         input.email,
         input.phone,
@@ -365,17 +420,22 @@ export function createBooking(
         input.firstTime ? 1 : 0,
         new Date().toISOString(),
         // Every 6th visit: worked out inside the transaction, so two quick
-        // bookings can't both claim the same reward.
+        // bookings can't both claim the same reward. Once the first service
+        // takes it, the rest come out at full price.
         discountForNextBooking(input.email),
+        visitId,
       );
-
-    const booking = db
-      .prepare(`SELECT * FROM bookings WHERE id = ?`)
-      .get(info.lastInsertRowid) as Booking;
+      bookings.push(
+        db
+          .prepare(`SELECT * FROM bookings WHERE id = ?`)
+          .get(info.lastInsertRowid) as Booking,
+      );
+      at += service.durationMinutes;
+    }
 
     rememberClient(input.name, input.email, input.phone);
 
-    return { ok: true, booking };
+    return { ok: true, booking: bookings[0], bookings };
   });
 
   return transaction();
@@ -492,10 +552,14 @@ export function updateBooking(
 
   const transaction = db.transaction(
     (): { ok: true } | { ok: false; error: string } => {
-      const clash = activeBookingsOn(date).some(
-        (b) =>
-          b.id !== id && overlaps(start, end, b.start_minutes, b.end_minutes),
-      );
+      const clash = activeBookingsOn(date).some((b) => {
+        if (b.id === id) return false;
+        // Services in the same visit sit back to back with no clean-up gap.
+        if (booking.visit_id && b.visit_id === booking.visit_id) {
+          return start < b.end_minutes && b.start_minutes < end;
+        }
+        return overlaps(start, end, b.start_minutes, b.end_minutes);
+      });
       if (clash) {
         return { ok: false, error: "That overlaps another appointment." };
       }

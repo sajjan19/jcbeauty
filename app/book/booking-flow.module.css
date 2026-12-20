@@ -693,3 +693,94 @@
   flex-shrink: 0;
   font-size: 0.875rem;
 }
+
+/* ── Several services ── */
+
+/* The tick (or the order, when there are several) beside each service. */
+.serviceOption {
+  position: relative;
+}
+
+.serviceTick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--taupe);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.serviceSelected .serviceTick {
+  background: var(--char);
+  border-color: var(--char);
+}
+
+.serviceOption:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* What's picked so far, and the way on. Stays in view while scrolling. */
+.pickedBar {
+  position: sticky;
+  bottom: var(--sp-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px -12px rgba(22, 19, 15, 0.25);
+}
+
+.pickedText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.pickedText strong {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pickedText span {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.visitList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.visitItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.visitTime {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.intakeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

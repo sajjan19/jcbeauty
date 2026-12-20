@@ -170,6 +170,12 @@ function connect(): Database.Database {
     db.exec(`ALTER TABLE bookings ADD COLUMN client_confirmed_at INTEGER`);
   }
 
+  // Services booked together, back to back: they share the first one's
+  // reference here. Null for a single-service booking.
+  if (!bookingColumns.some((c) => c.name === "visit_id")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN visit_id TEXT`);
+  }
+
   // First run after this table appeared: seed it from whoever has booked.
   const clientCount = db
     .prepare(`SELECT COUNT(*) AS n FROM clients`)

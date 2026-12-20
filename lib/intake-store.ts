@@ -143,16 +143,30 @@ export type IntakeStatus =
  * saying something has changed is handled by the caller, since only they
  * know the answer to that.
  */
-export function intakeStatusFor(email: string, serviceSlug: string): IntakeStatus {
-  if (!email) return { needed: true, reason: "never" };
+export function intakeStatusFor(
+  email: string,
+  serviceSlug: string,
+  /** Also matched, so a form signed under another email still counts. */
+  phone = "",
+): IntakeStatus {
+  const digits = phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").slice(-10);
+  if (!email && digits.length < 10) return { needed: true, reason: "never" };
 
-  const row = db
+  // Their newest form for this service, matched by email or phone number.
+  const forms = db
     .prepare(
-      `SELECT signed_at FROM intake_forms
-       WHERE LOWER(email) = LOWER(?) AND service_slug = ?
-       ORDER BY signed_at DESC LIMIT 1`,
+      `SELECT email, phone, signed_at FROM intake_forms
+       WHERE service_slug = ?
+       ORDER BY signed_at DESC`,
     )
-    .get(email, serviceSlug) as { signed_at: string } | undefined;
+    .all(serviceSlug) as { email: string; phone: string; signed_at: string }[];
+  const row = forms.find(
+    (f) =>
+      (email && f.email.trim().toLowerCase() === email.trim().toLowerCase()) ||
+      (digits.length === 10 &&
+        f.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").slice(-10) ===
+          digits),
+  );
 
   if (!row) return { needed: true, reason: "never" };
 
