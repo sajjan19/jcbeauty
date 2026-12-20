@@ -472,6 +472,48 @@
   max-width: 60ch;
 }
 
+.hoursEditList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-4);
+}
+
+.hoursEditRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hoursEditDay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.hoursEditDay input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--char);
+}
+
+.hoursEditTimes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hoursEditTimes .input {
+  width: auto;
+  min-width: 0;
+  padding-inline: var(--sp-2);
+}
+
 /* ── Manual booking form ─────────────────── */
 
 .addForm {

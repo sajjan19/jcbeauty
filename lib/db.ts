@@ -139,6 +139,13 @@ function connect(): Database.Database {
       sent_at    INTEGER NOT NULL,
       PRIMARY KEY (booking_id, kind)
     );
+
+    -- Settings she changes in the admin, one JSON value per key (her
+    -- weekly hours).
+    CREATE TABLE IF NOT EXISTS settings (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   // Added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS",

@@ -1,7 +1,8 @@
 import "server-only";
 
 import { db } from "./db";
-import { getService, hours, scheduling } from "./content";
+import { getService, scheduling } from "./content";
+import { getHours } from "./hours";
 import { discountForNextBooking } from "./loyalty";
 import {
   addDays,
@@ -198,7 +199,7 @@ export function getAvailableSlots(serviceSlug: string, date: string): string[] {
 
   if (isDateBlocked(date)) return [];
 
-  const dayHours = hours[weekday(date)];
+  const dayHours = getHours()[weekday(date)];
   if (!dayHours) return [];
 
   const open = parseTime(dayHours.open);
@@ -303,7 +304,7 @@ export function createBooking(
       return { ok: false, error: "That time is no longer available." };
     }
 
-    const dayHours = hours[weekday(input.date)];
+    const dayHours = getHours()[weekday(input.date)];
     if (!dayHours) {
       return { ok: false, error: "The studio is closed that day." };
     }

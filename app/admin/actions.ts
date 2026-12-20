@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { saveHours, type WeeklyHours } from "@/lib/hours";
 import {
   endAdminSession,
   isPasswordValid,
@@ -482,4 +483,51 @@ export async function removeBlockedTime(formData: FormData): Promise<void> {
 
   unblockPeriods(ids);
   revalidatePath("/admin");
+}
+
+export type HoursState = { error?: string; done?: string };
+
+/**
+ * Her regular weekly hours. Each day is open (with a start and finish) or
+ * closed. Saving changes what the booking calendar offers straight away;
+ * appointments already booked are left as they are.
+ */
+export async function updateHours(
+  _prev: HoursState,
+  formData: FormData,
+): Promise<HoursState> {
+  await requireAdmin();
+
+  const names = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const hours: WeeklyHours = {};
+
+  for (let day = 0; day < 7; day++) {
+    if (formData.get(`open-${day}`) !== "on") {
+      hours[day] = null;
+      continue;
+    }
+    const open = String(formData.get(`from-${day}`) ?? "");
+    const close = String(formData.get(`to-${day}`) ?? "");
+    if (!time.test(open) || !time.test(close)) {
+      return { error: `Add a start and finish time for ${names[day]}.` };
+    }
+    if (open >= close) {
+      return { error: `${names[day]} finishes before it starts.` };
+    }
+    hours[day] = { open, close };
+  }
+
+  saveHours(hours);
+  // The footer, Contact page and booking calendar all show the hours.
+  revalidatePath("/", "layout");
+  return { done: "Hours saved. The website and booking calendar now use them." };
 }

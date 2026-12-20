@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 import type { BlockedPeriod, Booking } from "@/lib/bookings";
-import { hours as businessHours, scheduling } from "@/lib/content";
+import { scheduling, type DayHours } from "@/lib/content";
 import {
   addDays,
   dateToIndex,
@@ -73,18 +73,24 @@ function isWeekend(date: string): boolean {
  * The hours the grid shows by default: her opening hours with an hour of
  * padding either side, so it isn't mostly empty space.
  */
-const openDays = Object.values(businessHours).filter(Boolean) as {
-  open: string;
-  close: string;
-}[];
-const BASE_START = Math.max(
-  0,
-  Math.min(...openDays.map((h) => parseTime(h.open))) - 60,
-);
-const BASE_END = Math.min(
-  24 * 60,
-  Math.max(...openDays.map((h) => parseTime(h.close))) + 60,
-);
+function baseRange(hours: Record<number, DayHours>): {
+  start: number;
+  end: number;
+} {
+  const openDays = Object.values(hours).filter(Boolean) as {
+    open: string;
+    close: string;
+  }[];
+  // Every day closed: fall back to a normal working day.
+  if (openDays.length === 0) return { start: 9 * 60, end: 19 * 60 };
+  return {
+    start: Math.max(0, Math.min(...openDays.map((h) => parseTime(h.open))) - 60),
+    end: Math.min(
+      24 * 60,
+      Math.max(...openDays.map((h) => parseTime(h.close))) + 60,
+    ),
+  };
+}
 
 /**
  * She can book outside opening hours by hand, so the grid stretches to take
@@ -96,9 +102,9 @@ function gridRangeFor(
   days: string[],
   bookingsOn: (d: string) => Booking[],
   blockedOn: (d: string) => BlockedPeriod[],
+  base: { start: number; end: number },
 ): { start: number; end: number } {
-  let start = BASE_START;
-  let end = BASE_END;
+  let { start, end } = base;
 
   for (const date of days) {
     for (const booking of bookingsOn(date)) {
@@ -129,8 +135,14 @@ function hourMarksFor(start: number, end: number): number[] {
   );
 }
 
-/** Where a whole-day slot starts when no time was pointed at. */
-const DEFAULT_START = Math.min(...openDays.map((h) => parseTime(h.open)));
+/** Where a new booking starts when no time was pointed at: her earliest
+    opening time, or 10 AM if every day is closed. */
+function defaultStartFor(hours: Record<number, DayHours>): number {
+  const opens = Object.values(hours)
+    .filter((h): h is { open: string; close: string } => h !== null)
+    .map((h) => parseTime(h.open));
+  return opens.length > 0 ? Math.min(...opens) : 10 * 60;
+}
 
 /**
  * Side-by-side placement for appointments that overlap: each gets a lane,
@@ -199,8 +211,11 @@ export function AdminCalendar({
   clients,
   clientNotes,
   prefillClient,
+  hours,
 }: {
   bookings: Booking[];
+  /** Her regular weekly hours, which set the grid's usual top and bottom. */
+  hours: Record<number, DayHours>;
   /** Time off, shaded behind the appointments. */
   blocked: BlockedPeriod[];
   today: string;
@@ -212,6 +227,7 @@ export function AdminCalendar({
   /** Set when arriving from a contact's Book button: opens the form filled in. */
   prefillClient?: KnownClient | null;
 }) {
+  const defaultStart = defaultStartFor(hours);
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(today);
   const [selected, setSelected] = useState<Booking | null>(null);
@@ -225,7 +241,7 @@ export function AdminCalendar({
     prefillClient
       ? {
           date: today,
-          time: formatTime24(DEFAULT_START),
+          time: formatTime24(defaultStart),
           client: prefillClient,
         }
       : null,
@@ -331,6 +347,7 @@ export function AdminCalendar({
     days,
     onDate,
     onBlocked,
+    baseRange(hours),
   );
 
   return (
@@ -389,7 +406,7 @@ export function AdminCalendar({
             onClick={() =>
               setCreating({
                 date: view === "month" ? today : cursor,
-                time: formatTime24(DEFAULT_START),
+                time: formatTime24(defaultStart),
               })
             }
           >
@@ -408,7 +425,7 @@ export function AdminCalendar({
           openDay={openDay}
           onSelect={setSelected}
           onCreate={(date) =>
-            setCreating({ date, time: formatTime24(DEFAULT_START) })
+            setCreating({ date, time: formatTime24(defaultStart) })
           }
           selectedDate={creating?.date ?? null}
         />

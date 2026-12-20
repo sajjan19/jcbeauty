@@ -10,7 +10,8 @@ import {
   listClients,
   type Booking,
 } from "@/lib/bookings";
-import { dayNames, hours } from "@/lib/content";
+import { dayNames, type DayHours } from "@/lib/content";
+import { getHours } from "@/lib/hours";
 import { listIntakeFormsForClient } from "@/lib/intake-store";
 import { sampleDataLoaded } from "@/lib/sample-data";
 import {
@@ -26,6 +27,7 @@ import { LoginForm } from "./login-form";
 import { AdminCalendar } from "./admin-calendar";
 import { AddClientButton } from "./add-client-form";
 import { BlockTimeButton, EditBlockTimeButton } from "./block-time-form";
+import { EditHoursButton } from "./hours-form";
 import { CancelBookingButton } from "./cancel-button";
 import { EditBookingButton } from "./edit-booking-form";
 import { ContactsList } from "./contacts-list";
@@ -261,7 +263,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         )}
 
         {/* ── Time off ──────────────────────── */}
-        {tab === "timeoff" && (
+        {tab === "timeoff" && (() => {
+          const weeklyHoursRaw = getHours();
+          return (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
               Block a whole day, or just part of one when you can work the rest.
@@ -269,9 +273,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               and is shaded on your own calendar.
             </p>
 
-            <h2 className={styles.sectionTitle}>Your hours</h2>
+            <div className={styles.contactsHeader}>
+              <h2 className={styles.sectionTitle}>Your hours</h2>
+              <EditHoursButton hours={weeklyHoursRaw} />
+            </div>
             <ul className={styles.hoursList}>
-              {weeklyHours().map((row) => (
+              {weeklyHours(weeklyHoursRaw).map((row) => (
                 <li key={row.days} className={styles.hoursItem}>
                   <span>{row.days}</span>
                   <span className={row.closed ? "muted" : undefined}>
@@ -282,8 +289,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             </ul>
             <p className={styles.hoursNote}>
               Clients can book any time in these hours unless it&apos;s blocked
-              off below. Changing the regular hours themselves is a change to
-              the website.
+              off below. They also show on the website&apos;s Contact page and
+              footer.
             </p>
 
             <div className={styles.contactsHeader}>
@@ -335,7 +342,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </ul>
             )}
           </section>
-        )}
+          );
+        })()}
 
         {/* ── Calendar ──────────────────────── */}
         {tab === "bookings" && (
@@ -349,6 +357,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               clientNotes={clientNotes}
               today={today}
               nowMinutes={studioNow().minutes}
+              hours={getHours()}
               clients={knownClients}
               prefillClient={
                 prefill
@@ -487,7 +496,9 @@ function BookingCard({
  * The regular weekly hours, Monday first, with neighbouring days that share
  * the same hours joined: "Monday to Friday", or "Every day" if all match.
  */
-function weeklyHours(): { days: string; time: string; closed: boolean }[] {
+function weeklyHours(
+  hours: Record<number, DayHours>,
+): { days: string; time: string; closed: boolean }[] {
   const label = (day: number) => {
     const h = hours[day];
     return h

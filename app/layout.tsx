@@ -21,6 +21,14 @@ const sans = Jost({
   display: "swap",
 });
 
+/*
+ * The footer shows her weekly hours, which she changes in the admin. Saving
+ * refreshes every page at once; this also rechecks at most once a minute,
+ * because each deploy builds the pages without the live database and so
+ * starts from the default hours.
+ */
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: {
     default: `${business.name} | ${business.tagline}`,

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { business, dayNames, hours, mapsUrl, phoneHref } from "@/lib/content";
+import { business, dayNames, mapsUrl, phoneHref } from "@/lib/content";
+import { getHours } from "@/lib/hours";
 import { formatTime12, parseTime } from "@/lib/time";
 import {
   EmailIcon,
@@ -11,6 +12,7 @@ import { Logo } from "./logo";
 import styles from "./site-footer.module.css";
 
 export function SiteFooter() {
+  const hours = getHours();
   const year = new Date().getFullYear();
   const telHref = phoneHref();
   const hasEmail = !business.email.startsWith("TODO");

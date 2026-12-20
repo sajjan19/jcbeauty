@@ -5,11 +5,11 @@ import { EmailIcon, InstagramIcon, LocationIcon, PhoneIcon } from "@/components/
 import {
   business,
   dayNames,
-  hours,
   mapEmbedUrl,
   mapsUrl,
   phoneHref,
 } from "@/lib/content";
+import { getHours } from "@/lib/hours";
 import { formatTime12, parseTime } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import styles from "./page.module.css";
@@ -168,7 +168,7 @@ export default function ContactPage() {
               </p>
               <ul className={styles.hoursList}>
                 {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                  const h = hours[day];
+                  const h = getHours()[day];
                   return (
                     <li key={day} className={styles.hoursRow}>
                       <span className={styles.dayName}>{dayNames[day]}</span>
