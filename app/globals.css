@@ -257,9 +257,13 @@ img {
   -webkit-tap-highlight-color: transparent;
 }
 
-.btn:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
+/* Hover colours only where there is a mouse: on a phone a tap leaves
+   :hover stuck on, so a button would stay tinted after being pressed. */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
 }
 
 /* A quick squeeze while pressed, springing back on release. The way in is
@@ -323,10 +327,12 @@ img {
   color: var(--char);
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: var(--char);
-  color: var(--white);
-  border-color: var(--char);
+@media (hover: hover) {
+  .btn-outline:hover:not(:disabled) {
+    background: var(--char);
+    color: var(--white);
+    border-color: var(--char);
+  }
 }
 
 .btn-ghost {
@@ -336,10 +342,12 @@ img {
   padding: var(--sp-3) var(--sp-4);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background: var(--shell);
-  color: var(--char);
-  border-color: transparent;
+@media (hover: hover) {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--shell);
+    color: var(--char);
+    border-color: transparent;
+  }
 }
 
 /* Green for confirming, red for cancelling, matching the status badges so a
@@ -350,9 +358,11 @@ img {
   color: var(--white);
 }
 
-.btn-success:hover:not(:disabled) {
-  background: #27593a;
-  border-color: #27593a;
+@media (hover: hover) {
+  .btn-success:hover:not(:disabled) {
+    background: #27593a;
+    border-color: #27593a;
+  }
 }
 
 .btn-danger {
@@ -361,10 +371,12 @@ img {
   border-color: #d9b4b0;
 }
 
-.btn-danger:hover:not(:disabled) {
-  background: #9b3b32;
-  border-color: #9b3b32;
-  color: var(--white);
+@media (hover: hover) {
+  .btn-danger:hover:not(:disabled) {
+    background: #9b3b32;
+    border-color: #9b3b32;
+    color: var(--white);
+  }
 }
 
 /* The filled version is only for the final "yes, cancel it" step. */
@@ -374,9 +386,11 @@ img {
   color: var(--white);
 }
 
-.btn-danger-solid:hover:not(:disabled) {
-  background: #85302a;
-  border-color: #85302a;
+@media (hover: hover) {
+  .btn-danger-solid:hover:not(:disabled) {
+    background: #85302a;
+    border-color: #85302a;
+  }
 }
 
 .btn-sm {
