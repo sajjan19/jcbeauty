@@ -7,7 +7,13 @@ import { Logo } from "@/components/logo";
 import styles from "./admin-nav.module.css";
 
 export type AdminTab =
-  "bookings" | "upcoming" | "pending" | "cancelled" | "contacts" | "timeoff";
+  | "bookings"
+  | "upcoming"
+  | "pending"
+  | "cancelled"
+  | "contacts"
+  | "timeoff"
+  | "insights";
 
 type Item = {
   tab: AdminTab;
@@ -99,6 +105,13 @@ const ITEMS: Item[] = [
         <path d="M3.5 9.5h17M8 3v4M16 3v4M9.5 13l5 5M14.5 13l-5 5" />
       </>,
     ),
+  },
+  {
+    tab: "insights",
+    label: "Insights",
+    href: "/admin?tab=insights",
+    sidebarOnly: true,
+    icon: svg(<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />),
   },
 ];
 

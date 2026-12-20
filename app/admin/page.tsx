@@ -34,6 +34,7 @@ import { ContactsList } from "./contacts-list";
 import { SampleDataPanel } from "./sample-data-panel";
 import { AdminNav, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
+import { InsightsTab } from "./insights";
 import { getFeedToken } from "@/lib/calendar-feed";
 import { headers } from "next/headers";
 import { logout, removeBlockedTime, updateBookingStatus } from "./actions";
@@ -56,6 +57,7 @@ const TAB_TITLES: Record<Tab, string> = {
   cancelled: "Cancelled appointments",
   contacts: "Contacts",
   timeoff: "Time off",
+  insights: "Insights",
 };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -70,7 +72,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     raw === "contacts" ||
     raw === "upcoming" ||
     raw === "cancelled" ||
-    raw === "timeoff"
+    raw === "timeoff" ||
+    raw === "insights"
       ? raw
       : "bookings";
 
@@ -157,11 +160,19 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <header className={styles.header}>
           <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
           {/* On a phone the sidebar's sign-out isn't there, so it sits here. */}
-          <form action={logout} className={styles.phoneSignOut}>
-            <button type="submit" className="btn btn-ghost btn-sm">
-              Sign out
-            </button>
-          </form>
+          <div className={styles.phoneSignOut}>
+            {/* The phone's tab bar is full, so Insights is reached from here. */}
+            {tab !== "insights" && (
+              <Link href="/admin?tab=insights" className="btn btn-ghost btn-sm">
+                Insights
+              </Link>
+            )}
+            <form action={logout}>
+              <button type="submit" className="btn btn-ghost btn-sm">
+                Sign out
+              </button>
+            </form>
+          </div>
         </header>
 
         {/* ── Upcoming ──────────────────────── */}
@@ -348,6 +359,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           );
         })()}
 
+        {tab === "insights" && (
+          <InsightsTab
+            preset={first(params.range)}
+            from={first(params.from)}
+            to={first(params.to)}
+          />
+        )}
+
         {/* ── Calendar ──────────────────────── */}
         {tab === "bookings" && (
           <>
@@ -390,6 +409,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
     </div>
   );
+}
+
+/** A search param that might have been given more than once. */
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
 /**

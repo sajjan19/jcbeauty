@@ -54,7 +54,8 @@
   }
 
   .phoneSignOut {
-    display: block;
+    display: flex;
+    gap: var(--sp-1);
   }
 }
 
