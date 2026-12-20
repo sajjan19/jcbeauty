@@ -1,7 +1,16 @@
+/* Same as the home page strip: two across on phones and tablets, four on
+   wide screens. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--sp-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
 }
 
 .tileButton {
@@ -109,11 +118,6 @@
 }
 
 @media (max-width: 560px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--sp-3);
-  }
-
   .dialog {
     padding: var(--sp-4);
   }
