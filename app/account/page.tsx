@@ -9,6 +9,7 @@ import {
   formatTime12,
   studioNow,
 } from "@/lib/time";
+import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { PageHeader } from "@/components/page-header";
 import { SignInForm } from "./sign-in-form";
@@ -116,6 +117,8 @@ export default async function AccountPage() {
                 ? `Book with $${loyalty.reward} off`
                 : "Book an appointment"}
             </Link>
+
+            <InstallApp />
           </div>
 
           {/* ── Appointments ─────────────────── */}
