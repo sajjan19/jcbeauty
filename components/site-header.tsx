@@ -14,7 +14,6 @@ const links = [
   { href: "/info", label: "Info" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
-  { href: "/account", label: "Account" },
 ];
 
 export function SiteHeader() {
