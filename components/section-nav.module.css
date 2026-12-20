@@ -68,7 +68,7 @@
   border-color: var(--taupe);
 }
 
-/* The section's icon only shows in the sidebar, beside the current one. */
+/* The section's icon only shows in the sidebar on computers. */
 .icon {
   display: none;
 }
@@ -126,7 +126,9 @@
     gap: var(--sp-3);
   }
 
-  .chipActive .icon {
+  /* Every section shows its icon, so the list reads the same whichever
+     one you're on. */
+  .icon {
     display: flex;
   }
 
