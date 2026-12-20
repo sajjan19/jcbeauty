@@ -17,6 +17,7 @@ import {
   type SaveNotesState,
 } from "./actions";
 import { Avatar, ContactPhoto } from "./avatar";
+import { SORTS, SORT_COOKIE, type SortKey } from "./contact-sort";
 import styles from "./page.module.css";
 
 export type ContactBooking = {
@@ -60,58 +61,20 @@ export type Contact = {
   intake: ContactIntake[];
 };
 
-/* ── Sorting ─────────────────────────────────────────────── */
-
-const byText = (a: string, b: string) =>
-  a.localeCompare(b, "en", { sensitivity: "base" });
-
-/** "Priya K. Sandhu" → "Priya"; one-word names sort on that word. */
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
-const lastName = (name: string) => {
-  const parts = name.trim().split(/\s+/);
-  return parts[parts.length - 1] ?? "";
-};
-
-const SORTS = {
-  first: {
-    label: "First name",
-    compare: (a: Contact, b: Contact) =>
-      byText(firstName(a.name), firstName(b.name)) || byText(lastName(a.name), lastName(b.name)),
-  },
-  last: {
-    label: "Last name",
-    compare: (a: Contact, b: Contact) =>
-      byText(lastName(a.name), lastName(b.name)) || byText(firstName(a.name), firstName(b.name)),
-  },
-  newest: {
-    label: "Newest first",
-    compare: (a: Contact, b: Contact) => b.created_at.localeCompare(a.created_at),
-  },
-  oldest: {
-    label: "Oldest first",
-    compare: (a: Contact, b: Contact) => a.created_at.localeCompare(b.created_at),
-  },
-  recent: {
-    label: "Latest appointment",
-    // Their latest appointment, coming up or past. None at all goes last.
-    compare: (a: Contact, b: Contact) =>
-      (b.lastVisit ?? "").localeCompare(a.lastVisit ?? "") || byText(a.name, b.name),
-  },
-} as const;
-
-type SortKey = keyof typeof SORTS;
-
 export function ContactsList({
   contacts,
   today,
+  initialSort = "first",
 }: {
   contacts: Contact[];
   today: string;
+  /** Her last choice, from the cookie. */
+  initialSort?: SortKey;
 }) {
   const [open, setOpen] = useState<Contact | null>(null);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortKey>("first");
+  const [sort, setSort] = useState<SortKey>(initialSort);
 
   // Close on Escape, and stop the page behind the pop-up scrolling.
   const anyDialogOpen = Boolean(open || editing);
@@ -165,7 +128,11 @@ export function ContactsList({
           <span>Sort</span>
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
+            onChange={(e) => {
+              const next = e.target.value as SortKey;
+              setSort(next);
+              document.cookie = `${SORT_COOKIE}=${next}; path=/admin; max-age=${400 * 86400}; samesite=lax`;
+            }}
             aria-label="Sort contacts"
           >
             {(Object.keys(SORTS) as SortKey[]).map((key) => (

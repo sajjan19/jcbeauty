@@ -37,7 +37,8 @@ import { AdminNav, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
 import { InsightsTab } from "./insights";
 import { getFeedToken } from "@/lib/calendar-feed";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { SORT_COOKIE, isSortKey } from "./contact-sort";
 import { logout, removeBlockedTime, updateBookingStatus } from "./actions";
 import styles from "./page.module.css";
 
@@ -281,7 +282,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               <h2 className={styles.sectionTitle}>Saved contacts</h2>
               <AddClientButton />
             </div>
-            <ContactsList contacts={contactsWithHistory} today={today} />
+            <ContactsList
+              contacts={contactsWithHistory}
+              today={today}
+              initialSort={await savedContactSort()}
+            />
             <SampleDataPanel loaded={sampleDataLoaded()} />
           </section>
         )}
@@ -420,6 +425,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
     </div>
   );
+}
+
+/** The contact order she picked last time on this device. */
+async function savedContactSort() {
+  const saved = (await cookies()).get(SORT_COOKIE)?.value;
+  return isSortKey(saved) ? saved : "first";
 }
 
 /** A search param that might have been given more than once. */
