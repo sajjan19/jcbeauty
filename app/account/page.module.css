@@ -55,6 +55,60 @@
 
 /* ── Signed in ────────────────────────────────────────────────────── */
 
+.page {
+  padding: var(--sp-7) 0 var(--sp-8);
+}
+
+/* Greeting on the left, the two things you might do on the right. */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-6);
+  margin-bottom: var(--sp-7);
+  border-bottom: 1px solid var(--border);
+}
+
+.hello {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.since {
+  margin: var(--sp-2) 0 0;
+  color: var(--stone);
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  flex: none;
+}
+
+.signOutButton {
+  padding: var(--sp-2) 0;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--stone);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .signOutButton:hover {
+    color: var(--char);
+    text-decoration-color: currentColor;
+  }
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
@@ -62,7 +116,10 @@
   align-items: start;
 }
 
+/* The card stays in view while the visits scroll past it. */
 .cardColumn {
+  position: sticky;
+  top: calc(var(--header-h, 84px) + var(--sp-5));
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -76,8 +133,8 @@
   padding: var(--sp-5);
   background: var(--char);
   color: var(--shell);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px rgb(26 24 20 / 0.55);
 }
 
 .cardTop {
@@ -144,38 +201,174 @@
 .cardHint {
   margin: 0;
   font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--stone);
 }
+
+/* ── Appointments ── */
 
 .visits {
   display: flex;
   flex-direction: column;
+  gap: var(--sp-7);
+  min-width: 0;
 }
 
-.visitsTitle {
-  font-size: 1.5rem;
+.block {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionTitle {
   margin: 0 0 var(--sp-4);
+  font-size: 1.5rem;
+}
+
+/* A month-over-day calendar page. */
+.dateTile {
+  flex: none;
+  align-self: flex-start;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.dateMonth {
+  width: 100%;
+  padding: 2px 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  background: var(--shell);
+}
+
+.dateDay {
+  padding: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--char);
+}
+
+.dateTileLarge {
+  width: 76px;
+  border-color: var(--char);
+}
+
+.dateTileLarge .dateMonth {
+  padding: 4px 0;
+  font-size: 0.6875rem;
+  color: var(--shell);
+  background: var(--char);
+}
+
+.dateTileLarge .dateDay {
+  padding: 10px 0 12px;
+  font-size: 2rem;
+}
+
+.nextCard {
+  display: flex;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.nextMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.nextService {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--char);
+}
+
+.nextWhen {
+  color: var(--slate);
+}
+
+.nextMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.emptyCard {
+  padding: var(--sp-6) var(--sp-5);
+  background: var(--white);
+  border: 1px dashed var(--taupe);
+  border-radius: 12px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: var(--char);
+}
+
+.emptyText {
+  margin: var(--sp-2) 0 0;
+  color: var(--slate);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-5);
+  margin-top: var(--sp-5);
+}
+
+.quietLink {
+  font-size: 0.875rem;
+  color: var(--slate);
+  text-underline-offset: 4px;
 }
 
 .visitList {
   list-style: none;
-  margin: 0 0 var(--sp-7);
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
+}
+
+.nextCard + .visitList,
+.emptyCard + .visitList {
+  margin-top: var(--sp-3);
 }
 
 .visit {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-4) 0;
+  padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--border);
 }
 
+.visit:last-child {
+  border-bottom: 0;
+}
+
 .visitMain {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
   min-width: 0;
 }
@@ -191,15 +384,16 @@
   color: var(--stone);
 }
 
-.visitSide {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  flex: none;
+.againLink {
+  font-size: 0.8125rem;
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 .visitPrice {
+  flex: none;
   font-family: var(--font-display);
+  font-size: 1.0625rem;
   color: var(--char);
 }
 
@@ -207,18 +401,43 @@
   color: var(--taupe);
 }
 
-.signOut {
-  align-self: flex-start;
+/* Only the app shows the More links; see below. */
+.moreBlock {
+  display: none;
 }
 
 @media (max-width: 800px) {
+  .page {
+    padding-top: var(--sp-5);
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: var(--sp-6);
+  }
+
+  .headActions {
+    justify-content: space-between;
+  }
+
+  .headActions :global(.btn) {
+    flex: 1;
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-7);
   }
 
   .cardColumn {
+    position: static;
     max-width: 420px;
+  }
+
+  .nextCard {
+    gap: var(--sp-4);
+    padding: var(--sp-4);
   }
 }
 
@@ -232,7 +451,7 @@
 
 .moreList {
   list-style: none;
-  margin: 0 0 var(--sp-6);
+  margin: 0;
   padding: 0;
   max-width: 440px;
   background: var(--surface);
@@ -265,16 +484,12 @@
   display: none;
 }
 
-.visitsTitle:has(+ .moreList) {
-  display: none;
-}
-
 @media (display-mode: standalone) and (max-width: 899px) {
   .moreList {
     display: block;
   }
 
-  .visitsTitle:has(+ .moreList) {
+  .moreBlock {
     display: block;
   }
 }
