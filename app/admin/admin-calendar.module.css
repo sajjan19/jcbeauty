@@ -28,7 +28,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.toolbar > .title {
+.toolbar > .period {
   justify-self: start;
 }
 
@@ -47,7 +47,7 @@
     gap: var(--sp-3);
   }
 
-  .toolbar > .title {
+  .toolbar > .period {
     justify-self: center;
   }
 
@@ -110,8 +110,76 @@
 }
 
 .navBtn:hover,
-.todayBtn:hover {
+.todayBtn:hover:not(:disabled) {
   background: #e4e4e6;
+}
+
+/* Already on today's day, week or month: nothing to go back to. */
+.todayBtn:disabled {
+  color: #a1a1a6;
+  cursor: default;
+}
+
+/* ── Which period is showing ── */
+
+.period {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+/* The title doubles as the way to jump to any date. */
+.periodButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  font: inherit;
+  color: #1d1d1f;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.periodButton:hover {
+  background: #f0f0f2;
+}
+
+.periodButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.periodChevron {
+  color: #86868b;
+  flex-shrink: 0;
+}
+
+.relative {
+  font-size: 0.75rem;
+  color: #86868b;
+}
+
+/* On today, this week or this month: in the accent, like today's date. */
+.relativeCurrent {
+  color: var(--accent);
+}
+
+/* The device's date picker, opened from the title; never seen itself. */
+.pickerInput {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
 }
 
 .title {

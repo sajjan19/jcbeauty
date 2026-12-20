@@ -63,6 +63,99 @@ function startOfWeek(date: string): string {
   return indexToDate(dateToIndex(date) - weekday(date));
 }
 
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+/**
+ * The period being shown, spelled out ("Dec 20 – 26, 2026"), and where it
+ * sits relative to today ("Next week"), so it's always clear which week,
+ * day or month is on screen.
+ */
+function periodLabel(
+  view: View,
+  cursor: string,
+  today: string,
+): { title: string; relative: string; isCurrent: boolean } {
+  const [y, m, d] = cursor.split("-").map(Number);
+  const short = (date: string) => {
+    const [, mm, dd] = date.split("-").map(Number);
+    return `${MONTH_NAMES[mm - 1].slice(0, 3)} ${dd}`;
+  };
+
+  if (view === "day") {
+    const diff = dateToIndex(cursor) - dateToIndex(today);
+    const relative =
+      diff === 0
+        ? "Today"
+        : diff === 1
+          ? "Tomorrow"
+          : diff === -1
+            ? "Yesterday"
+            : diff > 0
+              ? `In ${diff} days`
+              : `${-diff} days ago`;
+    return {
+      title: `${DAY_NAMES[weekday(cursor)]}, ${MONTH_NAMES[m - 1]} ${d}${
+        y === Number(today.slice(0, 4)) ? "" : `, ${y}`
+      }`,
+      relative,
+      isCurrent: diff === 0,
+    };
+  }
+
+  if (view === "week") {
+    const start = startOfWeek(cursor);
+    const end = addDays(start, 6);
+    const weeks = Math.round(
+      (dateToIndex(start) - dateToIndex(startOfWeek(today))) / 7,
+    );
+    const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+    const endYear = Number(end.slice(0, 4));
+    const startYear = Number(start.slice(0, 4));
+    const title = sameMonth
+      ? `${short(start)} – ${Number(end.slice(-2))}, ${endYear}`
+      : startYear === endYear
+        ? `${short(start)} – ${short(end)}, ${endYear}`
+        : `${short(start)}, ${startYear} – ${short(end)}, ${endYear}`;
+    const relative =
+      weeks === 0
+        ? "This week"
+        : weeks === 1
+          ? "Next week"
+          : weeks === -1
+            ? "Last week"
+            : weeks > 0
+              ? `In ${weeks} weeks`
+              : `${-weeks} weeks ago`;
+    return { title, relative, isCurrent: weeks === 0 };
+  }
+
+  const [ty, tm] = today.split("-").map(Number);
+  const months = (y - ty) * 12 + (m - tm);
+  const relative =
+    months === 0
+      ? "This month"
+      : months === 1
+        ? "Next month"
+        : months === -1
+          ? "Last month"
+          : months > 0
+            ? `In ${months} months`
+            : `${-months} months ago`;
+  return {
+    title: `${MONTH_NAMES[m - 1]} ${y}`,
+    relative,
+    isCurrent: months === 0,
+  };
+}
+
 /** Saturday or Sunday, shaded so the weekend is easy to pick out. */
 function isWeekend(date: string): boolean {
   const day = weekday(date);
@@ -230,6 +323,7 @@ export function AdminCalendar({
   const defaultStart = defaultStartFor(hours);
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(today);
+  const pickerRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<Booking | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [moving, startMove] = useTransition();
@@ -332,10 +426,20 @@ export function AdminCalendar({
   }
 
   const [cursorYear, cursorMonth] = cursor.split("-").map(Number);
-  const title =
-    view === "day"
-      ? `${MONTH_NAMES[cursorMonth - 1]} ${Number(cursor.slice(-2))}, ${cursorYear}`
-      : `${MONTH_NAMES[cursorMonth - 1]} ${cursorYear}`;
+  const period = periodLabel(view, cursor, today);
+
+  // Tapping the title opens the device's own date picker, to jump straight
+  // to any day, week or month rather than tapping ‹ › over and over.
+  function openPicker() {
+    const input = pickerRef.current;
+    if (!input) return;
+    try {
+      input.showPicker();
+    } catch {
+      input.focus();
+      input.click();
+    }
+  }
 
   const days =
     view === "day"
@@ -353,9 +457,50 @@ export function AdminCalendar({
   return (
     <section className={styles.wrap} aria-label="Appointment calendar">
       <header className={styles.toolbar}>
-        <h2 className={styles.title} aria-live="polite">
-          {title}
-        </h2>
+        <div className={styles.period}>
+          <button
+            type="button"
+            className={styles.periodButton}
+            onClick={openPicker}
+            aria-label={`${period.title}, ${period.relative}. Choose a date`}
+          >
+            <span className={styles.title} aria-live="polite">
+              {period.title}
+            </span>
+            <svg
+              className={styles.periodChevron}
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <span
+            className={`${styles.relative} ${
+              period.isCurrent ? styles.relativeCurrent : ""
+            }`}
+          >
+            {period.relative}
+          </span>
+          <input
+            ref={pickerRef}
+            type="date"
+            className={styles.pickerInput}
+            value={cursor}
+            onChange={(e) => {
+              if (e.target.value) setCursor(e.target.value);
+            }}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </div>
 
         <div className={styles.segmented} role="group" aria-label="View">
           {(["day", "week", "month"] as View[]).map((v) => (
@@ -379,7 +524,7 @@ export function AdminCalendar({
               type="button"
               className={styles.navBtn}
               onClick={() => step(-1)}
-              aria-label="Previous"
+              aria-label={`Previous ${view}`}
             >
               ‹
             </button>
@@ -387,6 +532,8 @@ export function AdminCalendar({
               type="button"
               className={styles.todayBtn}
               onClick={() => setCursor(today)}
+              disabled={period.isCurrent}
+              title={period.isCurrent ? "You're on today" : "Back to today"}
             >
               Today
             </button>
@@ -394,7 +541,7 @@ export function AdminCalendar({
               type="button"
               className={styles.navBtn}
               onClick={() => step(1)}
-              aria-label="Next"
+              aria-label={`Next ${view}`}
             >
               ›
             </button>
