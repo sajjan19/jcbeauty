@@ -34,6 +34,7 @@ import {
 } from "@/lib/sample-data";
 import { formatDateLong, formatTime12, parseTime } from "@/lib/time";
 import { sendBookingEmail } from "@/lib/booking-emails";
+import { rotateFeedToken } from "@/lib/calendar-feed";
 
 export type LoginState = { error?: string };
 
@@ -541,4 +542,11 @@ export async function updateHours(
   // The footer, Contact page and booking calendar all show the hours.
   revalidatePath("/", "layout");
   return { done: "Hours saved. The website and booking calendar now use them." };
+}
+
+/** Replaces the calendar subscription link; the old one stops working. */
+export async function newCalendarLink(): Promise<void> {
+  await requireAdmin();
+  rotateFeedToken();
+  revalidatePath("/admin");
 }

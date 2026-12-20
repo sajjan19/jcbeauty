@@ -16,7 +16,7 @@
  * hour out. The phone or calendar opening the invite applies its own,
  * current rules instead.
  */
-function localStamp(date: string, minutes: number): string {
+export function localStamp(date: string, minutes: number): string {
   const [y, m, d] = date.split("-").map(Number);
   const t = new Date(Date.UTC(y, m - 1, d, 0, minutes));
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -27,12 +27,12 @@ function localStamp(date: string, minutes: number): string {
 }
 
 /** 2026-08-04T18:00:00.000Z → "20260804T180000Z" */
-function toIcsStamp(date: Date): string {
+export function toIcsStamp(date: Date): string {
   return `${date.toISOString().replace(/[-:]/g, "").split(".")[0]}Z`;
 }
 
 /** Long values must be folded at 75 octets, continuation lines start with a space. */
-function fold(line: string): string {
+export function fold(line: string): string {
   if (line.length <= 74) return line;
   const chunks: string[] = [line.slice(0, 74)];
   let rest = line.slice(74);
@@ -44,7 +44,7 @@ function fold(line: string): string {
   return chunks.join("\r\n");
 }
 
-function escape(text: string): string {
+export function escape(text: string): string {
   return text
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")

@@ -33,6 +33,9 @@ import { EditBookingButton } from "./edit-booking-form";
 import { ContactsList } from "./contacts-list";
 import { SampleDataPanel } from "./sample-data-panel";
 import { AdminNav, type AdminTab } from "./admin-nav";
+import { PhoneCalendar } from "./phone-calendar";
+import { getFeedToken } from "@/lib/calendar-feed";
+import { headers } from "next/headers";
 import { logout, removeBlockedTime, updateBookingStatus } from "./actions";
 import styles from "./page.module.css";
 
@@ -370,6 +373,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               }
             />
 
+            <PhoneCalendar feedUrl={await calendarFeedUrl()} />
+
             {past.length > 0 && (
               <section className={styles.section}>
                 <h2 className={styles.sectionTitle}>Recent history</h2>
@@ -385,6 +390,18 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
     </div>
   );
+}
+
+/**
+ * Her private calendar subscription address, on whichever site she's using
+ * (the feed lives under /api, which works on both addresses).
+ */
+async function calendarFeedUrl(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "jcbeautylounge.ca";
+  const local = host.startsWith("localhost") || host.includes(".localhost");
+  const proto = h.get("x-forwarded-proto") ?? (local ? "http" : "https");
+  return `${proto}://${host}/api/calendar/${getFeedToken()}.ics`;
 }
 
 function BookingCard({
