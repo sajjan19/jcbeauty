@@ -624,6 +624,57 @@
   max-width: 380px;
 }
 
+.contactSort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  white-space: nowrap;
+}
+
+.contactSort select {
+  height: 40px;
+  padding: 0 32px 0 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--char);
+  background:
+    var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c534b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Phones: search full width, then sort and the count on one line. */
+@media (max-width: 640px) {
+  .contactSearch {
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+
+  .contactSearch .input {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .contactSort {
+    flex: 1;
+  }
+
+  .contactSort select {
+    flex: 1;
+  }
+}
+
 .contactCount {
   font-size: 0.6875rem;
   letter-spacing: 0.14em;

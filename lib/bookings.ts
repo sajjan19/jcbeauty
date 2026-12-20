@@ -823,6 +823,8 @@ export type Client = {
   spent: number;
   /** When their photo was last changed (ms), or null for none. */
   photo: number | null;
+  /** When they were added to the contact book. */
+  created_at: string;
 };
 
 /** The address book, with each person's booking history joined on. */
@@ -830,7 +832,7 @@ export function listClients(): Client[] {
   return db
     .prepare(
       `SELECT
-         c.id, c.name, c.email, c.phone, c.notes,
+         c.id, c.name, c.email, c.phone, c.notes, c.created_at,
          COALESCE(b.bookings, 0) AS bookings,
          COALESCE(b.visits, 0)   AS visits,
          COALESCE(b.upcoming, 0) AS upcoming,

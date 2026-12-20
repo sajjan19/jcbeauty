@@ -55,9 +55,51 @@ export type Contact = {
   spent: number;
   /** Their photo's address, or null to show their initials. */
   photoUrl: string | null;
+  created_at: string;
   history: ContactBooking[];
   intake: ContactIntake[];
 };
+
+/* ── Sorting ─────────────────────────────────────────────── */
+
+const byText = (a: string, b: string) =>
+  a.localeCompare(b, "en", { sensitivity: "base" });
+
+/** "Priya K. Sandhu" → "Priya"; one-word names sort on that word. */
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+const lastName = (name: string) => {
+  const parts = name.trim().split(/\s+/);
+  return parts[parts.length - 1] ?? "";
+};
+
+const SORTS = {
+  first: {
+    label: "First name",
+    compare: (a: Contact, b: Contact) =>
+      byText(firstName(a.name), firstName(b.name)) || byText(lastName(a.name), lastName(b.name)),
+  },
+  last: {
+    label: "Last name",
+    compare: (a: Contact, b: Contact) =>
+      byText(lastName(a.name), lastName(b.name)) || byText(firstName(a.name), firstName(b.name)),
+  },
+  newest: {
+    label: "Newest first",
+    compare: (a: Contact, b: Contact) => b.created_at.localeCompare(a.created_at),
+  },
+  oldest: {
+    label: "Oldest first",
+    compare: (a: Contact, b: Contact) => a.created_at.localeCompare(b.created_at),
+  },
+  recent: {
+    label: "Latest appointment",
+    // Their latest appointment, coming up or past. None at all goes last.
+    compare: (a: Contact, b: Contact) =>
+      (b.lastVisit ?? "").localeCompare(a.lastVisit ?? "") || byText(a.name, b.name),
+  },
+} as const;
+
+type SortKey = keyof typeof SORTS;
 
 export function ContactsList({
   contacts,
@@ -69,6 +111,7 @@ export function ContactsList({
   const [open, setOpen] = useState<Contact | null>(null);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortKey>("first");
 
   // Close on Escape, and stop the page behind the pop-up scrolling.
   const anyDialogOpen = Boolean(open || editing);
@@ -101,6 +144,7 @@ export function ContactsList({
         return byName || byEmail || byPhone;
       })
     : contacts;
+  const sorted = [...filtered].sort(SORTS[sort].compare);
 
   if (contacts.length === 0) {
     return <p className="muted">No contacts yet.</p>;
@@ -117,6 +161,20 @@ export function ContactsList({
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search contacts"
         />
+        <label className={styles.contactSort}>
+          <span>Sort</span>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            aria-label="Sort contacts"
+          >
+            {(Object.keys(SORTS) as SortKey[]).map((key) => (
+              <option key={key} value={key}>
+                {SORTS[key].label}
+              </option>
+            ))}
+          </select>
+        </label>
         <span className={styles.contactCount}>
           {query
             ? `${filtered.length} of ${contacts.length}`
@@ -129,7 +187,7 @@ export function ContactsList({
       )}
 
       <div className={styles.contactList}>
-        {filtered.map((client) => (
+        {sorted.map((client) => (
           /* The whole card opens the contact. The buttons inside it stop the
              click travelling, so Edit and Remove still do their own thing. */
           <article
