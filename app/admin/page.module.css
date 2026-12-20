@@ -1096,3 +1096,11 @@
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
+
+/* A contact's photo (or initials) beside their name in the list. */
+.contactWho {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}

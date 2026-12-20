@@ -1170,3 +1170,11 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* The client's photo (or initials) beside their name in the details. */
+.dialogWho {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}

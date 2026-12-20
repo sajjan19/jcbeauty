@@ -206,6 +206,16 @@ function connect(): Database.Database {
     `);
   }
 
+  // A contact's photo, kept apart so listing contacts stays light. Goes
+  // when the contact does.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS client_photos (
+      client_id  INTEGER PRIMARY KEY REFERENCES clients(id) ON DELETE CASCADE,
+      data       BLOB    NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+  `);
+
   backfillContacts(db);
 
   return db;

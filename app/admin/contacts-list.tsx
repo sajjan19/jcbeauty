@@ -16,6 +16,7 @@ import {
   type SaveClientState,
   type SaveNotesState,
 } from "./actions";
+import { Avatar, ContactPhoto } from "./avatar";
 import styles from "./page.module.css";
 
 export type ContactBooking = {
@@ -52,6 +53,8 @@ export type Contact = {
   firstVisit: string | null;
   lastVisit: string | null;
   spent: number;
+  /** Their photo's address, or null to show their initials. */
+  photoUrl: string | null;
   history: ContactBooking[];
   intake: ContactIntake[];
 };
@@ -134,7 +137,9 @@ export function ContactsList({
             className={styles.contact}
             onClick={() => setOpen(client)}
           >
-            <div>
+            <div className={styles.contactWho}>
+              <Avatar name={client.name} photoUrl={client.photoUrl} size={44} />
+              <div>
               <div className={styles.contactNameRow}>
                 <p className={styles.contactName}>
                   <button
@@ -162,6 +167,7 @@ export function ContactsList({
                   ? `Since ${formatDatePlain(client.firstVisit)}`
                   : "No bookings yet"}
               </span>
+              </div>
             </div>
 
             <div className={styles.contactStats}>
@@ -263,6 +269,12 @@ function ContactDialog({
         </div>
 
         <div className={styles.dialogBody}>
+          <ContactPhoto
+            key={client.photoUrl ?? "none"}
+            clientId={client.id}
+            name={client.name}
+            photoUrl={client.photoUrl}
+          />
           <h3 className={styles.dialogSection}>About</h3>
           <div className={styles.aboutGrid}>
             <div className={styles.detailRow}>

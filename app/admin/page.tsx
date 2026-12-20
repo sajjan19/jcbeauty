@@ -7,6 +7,7 @@ import {
   listBlockedPeriods,
   listBookings,
   listBookingsForClient,
+  clientPhotoUrl,
   listClients,
   type Booking,
 } from "@/lib/bookings";
@@ -110,6 +111,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     phone: c.phone,
   }));
 
+  // Their photos, so an appointment can show who's coming.
+  const clientPhotos: Record<string, string> = {};
+  for (const client of clients) {
+    if (client.email && client.photo) {
+      clientPhotos[client.email.toLowerCase()] = clientPhotoUrl(client.id, client.photo);
+    }
+  }
+
   // Her own notes, so an appointment can show them beside the client's.
   const clientNotes: Record<string, string> = {};
   for (const client of clients) {
@@ -132,6 +141,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     tab === "contacts"
       ? clients.map((c) => ({
           ...c,
+          photoUrl: c.photo ? clientPhotoUrl(c.id, c.photo) : null,
           history: listBookingsForClient(c.email),
           intake: listIntakeFormsForClient(c.email),
         }))
@@ -377,6 +387,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               bookings={allBookings}
               blocked={allBlocked}
               clientNotes={clientNotes}
+              clientPhotos={clientPhotos}
               today={today}
               nowMinutes={studioNow().minutes}
               hours={getHours()}

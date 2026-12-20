@@ -31,6 +31,7 @@ import {
   updateBookingStatus,
   type EditBookingState,
 } from "./actions";
+import { Avatar } from "./avatar";
 import styles from "./admin-calendar.module.css";
 
 type View = "day" | "week" | "month";
@@ -353,6 +354,7 @@ export function AdminCalendar({
   nowMinutes,
   clients,
   clientNotes,
+  clientPhotos = {},
   prefillClient,
   hours,
 }: {
@@ -367,6 +369,8 @@ export function AdminCalendar({
   clients: KnownClient[];
   /** Her notes about each client, keyed by lowercased email. */
   clientNotes: Record<string, string>;
+  /** Contact photos by lower-case email, for the appointment details. */
+  clientPhotos?: Record<string, string>;
   /** Set when arriving from a contact's Book button: opens the form filled in. */
   prefillClient?: KnownClient | null;
 }) {
@@ -785,6 +789,7 @@ export function AdminCalendar({
         <BookingDialog
           booking={selected}
           clientNote={clientNotes[selected.email.toLowerCase()] ?? null}
+          photoUrl={clientPhotos[selected.email.toLowerCase()] ?? null}
           onClose={() => setSelected(null)}
         />
       )}
@@ -869,11 +874,13 @@ function CreateDialog({
 function BookingDialog({
   booking,
   clientNote,
+  photoUrl,
   onClose,
 }: {
   booking: Booking;
   /** Her own note about this client, if she's written one. */
   clientNote: string | null;
+  photoUrl: string | null;
   onClose: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -892,13 +899,16 @@ function BookingDialog({
     >
       <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
         <div className={styles.dialogHead}>
-          <div>
-            <p className={styles.dialogTitle}>{booking.client_name}</p>
-            <span className={styles.dialogWhen}>
-              {formatDateLong(booking.date)} at{" "}
-              {formatTime12(booking.start_minutes)} to{" "}
-              {formatTime12(booking.end_minutes)}
-            </span>
+          <div className={styles.dialogWho}>
+            <Avatar name={booking.client_name} photoUrl={photoUrl} size={44} />
+            <div>
+              <p className={styles.dialogTitle}>{booking.client_name}</p>
+              <span className={styles.dialogWhen}>
+                {formatDateLong(booking.date)} at{" "}
+                {formatTime12(booking.start_minutes)} to{" "}
+                {formatTime12(booking.end_minutes)}
+              </span>
+            </div>
           </div>
           <button
             type="button"

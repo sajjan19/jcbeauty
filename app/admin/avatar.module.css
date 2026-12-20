@@ -1,0 +1,107 @@
+.avatar {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Photo at the top of a contact ── */
+
+.photoBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.photoButton {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.photoButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.photoBusy {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(22, 19, 15, 0.35);
+}
+
+.photoBusy::after {
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border: 2px solid rgba(255, 253, 251, 0.9);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoBusy::after {
+    animation-duration: 2.4s;
+  }
+}
+
+.photoActions {
+  display: flex;
+  gap: var(--sp-4);
+}
+
+.photoLink {
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.photoLink:hover {
+  text-decoration: underline;
+}
+
+.photoRemove {
+  color: var(--text-muted);
+}
+
+.photoError {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--danger);
+}
+
+.photoInput {
+  display: none;
+}

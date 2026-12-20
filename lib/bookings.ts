@@ -821,6 +821,8 @@ export type Client = {
    * ones, which haven't been paid for yet.
    */
   spent: number;
+  /** When their photo was last changed (ms), or null for none. */
+  photo: number | null;
 };
 
 /** The address book, with each person's booking history joined on. */
@@ -833,8 +835,10 @@ export function listClients(): Client[] {
          COALESCE(b.visits, 0)   AS visits,
          COALESCE(b.upcoming, 0) AS upcoming,
          b.firstVisit, b.lastVisit,
-         COALESCE(b.spent, 0) AS spent
+         COALESCE(b.spent, 0) AS spent,
+         p.updated_at AS photo
        FROM clients c
+       LEFT JOIN client_photos p ON p.client_id = c.id
        LEFT JOIN (
          SELECT LOWER(email) AS key,
                 COUNT(*)  AS bookings,
@@ -1013,6 +1017,36 @@ export function createClient(
 }
 
 /** Removes the contact only. Their past bookings are left untouched. */
+/* ── Contact photos ───────────────────────────────────── */
+
+/** The largest photo accepted, after it's been shrunk on her phone. */
+export const MAX_PHOTO_BYTES = 300_000;
+
+export function setClientPhoto(clientId: number, jpeg: Buffer): void {
+  db.prepare(
+    `INSERT INTO client_photos (client_id, data, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT (client_id) DO UPDATE SET
+       data = excluded.data, updated_at = excluded.updated_at`,
+  ).run(clientId, jpeg, Date.now());
+}
+
+export function removeClientPhoto(clientId: number): void {
+  db.prepare(`DELETE FROM client_photos WHERE client_id = ?`).run(clientId);
+}
+
+export function getClientPhoto(
+  clientId: number,
+): { data: Buffer; updated_at: number } | undefined {
+  return db
+    .prepare(`SELECT data, updated_at FROM client_photos WHERE client_id = ?`)
+    .get(clientId) as { data: Buffer; updated_at: number } | undefined;
+}
+
+/** The address of a contact's photo; the time makes a new one show at once. */
+export function clientPhotoUrl(clientId: number, updatedAt: number): string {
+  return `/api/admin/contact-photo/${clientId}?v=${updatedAt}`;
+}
+
 export function deleteClient(id: number): void {
   db.prepare(`DELETE FROM clients WHERE id = ?`).run(id);
 }

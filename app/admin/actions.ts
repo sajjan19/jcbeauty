@@ -16,6 +16,9 @@ import {
   deleteClient,
   getBookingById,
   getClient,
+  MAX_PHOTO_BYTES,
+  removeClientPhoto,
+  setClientPhoto,
   moveBooking,
   updateClientNotes,
   setBookingStatus,
@@ -548,5 +551,46 @@ export async function updateHours(
 export async function newCalendarLink(): Promise<void> {
   await requireAdmin();
   rotateFeedToken();
+  revalidatePath("/admin");
+}
+
+/* ── Contact photos ───────────────────────────────────── */
+
+/**
+ * Saves a contact's photo. It arrives already shrunk to a small square
+ * JPEG by her phone, as a data URL; anything else is refused.
+ */
+export async function saveContactPhoto(
+  clientId: number,
+  dataUrl: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!Number.isInteger(clientId) || clientId <= 0) {
+    return { ok: false, error: "That contact no longer exists." };
+  }
+  const prefix = "data:image/jpeg;base64,";
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith(prefix)) {
+    return { ok: false, error: "That photo couldn't be read. Try another." };
+  }
+  const jpeg = Buffer.from(dataUrl.slice(prefix.length), "base64");
+  // A real JPEG starts FF D8 FF.
+  if (jpeg.length < 100 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || jpeg[2] !== 0xff) {
+    return { ok: false, error: "That photo couldn't be read. Try another." };
+  }
+  if (jpeg.length > MAX_PHOTO_BYTES) {
+    return { ok: false, error: "That photo is too large." };
+  }
+  if (!getClient(clientId)) {
+    return { ok: false, error: "That contact no longer exists." };
+  }
+  setClientPhoto(clientId, jpeg);
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+export async function deleteContactPhoto(clientId: number): Promise<void> {
+  await requireAdmin();
+  if (!Number.isInteger(clientId) || clientId <= 0) return;
+  removeClientPhoto(clientId);
   revalidatePath("/admin");
 }
