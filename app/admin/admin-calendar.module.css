@@ -628,9 +628,17 @@
   gap: 6px;
 }
 
+/* Short ones are one line: the name keeps its room, and the time gives
+   way first when the column is narrow. */
 .eventShort .eventName {
   flex: 0 1 auto;
+  min-width: 2.5em;
+}
+
+.eventShort .eventTime {
+  flex: 0 1000 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .eventName {
