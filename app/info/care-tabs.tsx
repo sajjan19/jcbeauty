@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import type { ServiceCategory } from "@/lib/content";
 import { CategoryIcon } from "@/components/motifs";
 import styles from "./page.module.css";
@@ -28,6 +34,9 @@ const PHASES: { id: Phase; label: string; title: string }[] = [
 export function CareTabs({ guides }: { guides: Guide[] }) {
   const [category, setCategory] = useState<ServiceCategory>(guides[0].category);
   const [phase, setPhase] = useState<Phase>("before");
+  // Off for the first paint, so arriving at #lashes doesn't slide over from
+  // Skin; on from then on.
+  const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -48,14 +57,26 @@ export function CareTabs({ guides }: { guides: Guide[] }) {
       rootRef.current?.scrollIntoView({ block: "start" });
     };
     fromHash();
+    const frame = requestAnimationFrame(() => setReady(true));
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", fromHash);
+    };
   }, [guides]);
 
-  // Keep the address in step without jumping the page.
+  // Keep the address in step without jumping the page. The address is
+  // read back for whichever half isn't changing: it updates at once, where
+  // state from this render could be a tap behind.
   const choose = (next: { category?: ServiceCategory; phase?: Phase }) => {
-    const c = next.category ?? category;
-    const p = next.phase ?? phase;
+    const [cat, stage] = decodeURIComponent(
+      window.location.hash.slice(1),
+    ).split("-");
+    const known = guides.find((g) => g.category === cat)?.category;
+    const c = next.category ?? known ?? category;
+    const p =
+      next.phase ??
+      (known ? (stage === "after" ? "after" : "before") : phase);
     setCategory(c);
     setPhase(p);
     history.replaceState(null, "", p === "after" ? `#${c}-after` : `#${c}`);
@@ -72,12 +93,30 @@ export function CareTabs({ guides }: { guides: Guide[] }) {
   };
 
   const guide = guides.find((g) => g.category === category) ?? guides[0];
+  const tabIndex = Math.max(
+    0,
+    guides.findIndex((g) => g.category === category),
+  );
+  const phaseIndex = phase === "before" ? 0 : 1;
   const current = PHASES.find((p) => p.id === phase)!;
   const items = phase === "before" ? guide.before : guide.after;
 
   return (
     <section id="care" ref={rootRef} className={styles.care}>
-      <div className={styles.tabs} role="tablist" aria-label="Service">
+      <div
+        className={styles.tabs}
+        role="tablist"
+        aria-label="Service"
+        data-ready={ready || undefined}
+        style={
+          {
+            "--count": guides.length,
+            "--index": tabIndex,
+          } as CSSProperties
+        }
+      >
+        {/* The black highlight, sliding to whichever tab is chosen. */}
+        <span className={styles.tabIndicator} aria-hidden="true" />
         {guides.map((g, i) => {
           const selected = g.category === category;
           return (
@@ -109,7 +148,14 @@ export function CareTabs({ guides }: { guides: Guide[] }) {
         aria-labelledby={`tab-${category}`}
         className={styles.block}
       >
-        <div className={styles.phaseSwitch} role="group" aria-label="When">
+        <div
+          className={styles.phaseSwitch}
+          role="group"
+          aria-label="When"
+          data-ready={ready || undefined}
+          style={{ "--index": phaseIndex } as CSSProperties}
+        >
+          <span className={styles.phaseIndicator} aria-hidden="true" />
           {PHASES.map((p) => (
             <button
               key={p.id}

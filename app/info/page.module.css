@@ -238,13 +238,34 @@
 }
 
 .tabs {
+  --gap: var(--sp-2);
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: var(--gap);
   margin-bottom: var(--sp-4);
 }
 
+/* One tab wide, moved along by whole tabs plus the gaps between them. */
+.tabIndicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - (var(--count) - 1) * var(--gap)) / var(--count));
+  transform: translateX(calc(var(--index) * (100% + var(--gap))));
+  background: var(--char);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.tabs[data-ready] .tabIndicator {
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+
 .tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -254,23 +275,22 @@
   font: inherit;
   font-size: 0.9375rem;
   color: var(--char);
-  background: var(--surface);
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
     border-color 0.2s ease,
-    color 0.2s ease;
+    color 0.25s ease;
 }
 
 .tab:hover {
   border-color: var(--taupe);
 }
 
+/* The highlight behind supplies the black. */
 .tab[aria-selected="true"] {
-  background: var(--char);
-  border-color: var(--char);
+  border-color: transparent;
   color: var(--white);
 }
 
@@ -283,6 +303,7 @@
 
 /* Before / After: a two-part switch inside the card. */
 .phaseSwitch {
+  position: relative;
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
@@ -292,7 +313,27 @@
   border-radius: var(--radius);
 }
 
+/* Half the switch wide, inside its 3px padding. */
+.phaseIndicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  transform: translateX(calc(var(--index) * 100%));
+  background: var(--surface);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: 0 1px 2px rgba(22, 19, 15, 0.08);
+  pointer-events: none;
+}
+
+.phaseSwitch[data-ready] .phaseIndicator {
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
 .phaseButton {
+  position: relative;
+  z-index: 1;
   min-width: 7rem;
   min-height: 40px;
   padding: 0 var(--sp-4);
@@ -303,13 +344,11 @@
   border: 0;
   border-radius: calc(var(--radius) - 2px);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.25s ease;
 }
 
 .phaseButton[aria-pressed="true"] {
-  background: var(--surface);
   color: var(--char);
-  box-shadow: 0 1px 2px rgba(22, 19, 15, 0.08);
 }
 
 .nextLink {
@@ -365,7 +404,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tab,
-  .phaseButton {
+  .phaseButton,
+  .tabs[data-ready] .tabIndicator,
+  .phaseSwitch[data-ready] .phaseIndicator {
     transition: none;
   }
 }
