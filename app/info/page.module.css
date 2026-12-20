@@ -181,3 +181,24 @@
     scroll-margin-top: 110px;
   }
 }
+
+/* "Have questions?" under the guides: a quiet note, not another card. */
+.questions {
+  padding-left: var(--sp-5);
+  border-left: 2px solid var(--sand);
+  color: var(--slate);
+  max-width: 68ch;
+}
+
+.questions .guideTitle {
+  margin-top: 0;
+  margin-bottom: var(--sp-2);
+}
+
+.questions p {
+  margin: 0 0 var(--sp-2);
+}
+
+.questions p:last-child {
+  margin-bottom: 0;
+}

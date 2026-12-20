@@ -327,8 +327,7 @@ export const scheduling = {
  * list for whatever someone is booking shows at the last booking step.
  *
  * The brow lists are from her PRE-APPT and AFTERCARE Instagram highlights.
- * TODO: the lash and skin lists are my wording, from standard practice.
- * Japman should check them against how she works.
+ * Wording supplied December 2026.
  */
 export type CareGuide = {
   category: ServiceCategory;
@@ -345,54 +344,54 @@ export const careGuides: CareGuide[] = [
   {
     category: "brows",
     before: [
-      "Do NOT tweeze or trim your brows 3 to 4 weeks prior to your appointment.",
-      "Avoid retinol, AHAs and exfoliants for at least 2 weeks prior to your appointment.",
-      "You must be off Accutane for 6+ months.",
+      "Do not tweeze, wax or trim your brows for 3–4 weeks before your appointment.",
+      "Avoid retinol, AHAs and exfoliating products for at least 2 weeks before.",
+      "You must have been off Accutane for at least 6 months.",
       "Avoid spray tans for 48 hours before and after your appointment.",
-      "You must not be pregnant or breastfeeding.",
+      "Treatments are not available if you are pregnant or breastfeeding.",
     ],
     after: [
       "Keep your brows dry for 24 hours.",
-      "Avoid steam, saunas and heavy workouts for 24 hours.",
-      "Apply castor oil every night and brush your brows.",
-      "Please be gentle with your brows!",
+      "Avoid steam, saunas and intense workouts for 24 hours.",
+      "Apply castor oil every night and gently brush your brows.",
+      "Avoid rubbing or touching your brows unnecessarily.",
     ],
     rebook: "Most brow clients come back every 4 to 6 weeks.",
   },
   {
     category: "lashes",
     before: [
-      "Come without mascara or eye makeup.",
-      "Contact lenses need to come out, so bring your case or wear glasses.",
-      "Avoid a lash lift or perm in the 6 weeks before your appointment.",
-      "You must not be pregnant or breastfeeding.",
+      "Arrive with clean lashes and no mascara or eye makeup.",
+      "Remove contact lenses before your appointment. Bring your case or wear glasses.",
+      "Avoid lash lifts or perms for 6 weeks before your appointment.",
+      "Treatments are not available if you are pregnant or breastfeeding.",
     ],
     after: [
       "Keep your lashes dry for 24 hours.",
-      "No mascara for 24 hours.",
-      "Avoid steam, saunas and heavy workouts for 24 hours.",
-      "Try not to sleep face down for the first night.",
-      "Brush your lashes upward each morning.",
+      "Avoid mascara for 24 hours.",
+      "Avoid steam, saunas and intense workouts for 24 hours.",
+      "Try not to sleep on your face the first night.",
+      "Gently brush your lashes upward every morning.",
     ],
     rebook: "A lash lift lasts 6 to 8 weeks, so most clients rebook around then.",
   },
   {
     category: "skin",
     before: [
-      "Avoid retinol, exfoliating acids and scrubs for 10 days prior to your appointment.",
-      "No Botox, fillers, peels or laser in the 2 weeks before.",
-      "Stay out of the sun and avoid tanning, including self tan, for 2 weeks before.",
-      "If you have a cold sore or breakout on your face, message me to reschedule.",
-      "You must be off Accutane for 6+ months.",
-      "You must not be pregnant or breastfeeding.",
+      "Avoid retinol, exfoliating acids and scrubs for 10 days before your appointment.",
+      "Avoid Botox, fillers, chemical peels and laser treatments for 2 weeks before.",
+      "Avoid direct sun exposure, tanning beds and self-tanner for 2 weeks before.",
+      "If you have a cold sore or active breakout, please message me before your appointment to discuss rescheduling.",
+      "You must have been off Accutane for at least 6 months.",
+      "Treatments are not available if you are pregnant or breastfeeding.",
     ],
     after: [
-      "No makeup for 24 hours.",
-      "Avoid sweating, saunas and heavy workouts for 48 hours.",
-      "Wear SPF every day and stay out of direct sun for at least a week.",
-      "Skip retinol, acids and exfoliants for 5 to 7 days.",
-      "Use a gentle cleanser and keep your skin hydrated.",
-      "Let any flaking come away on its own, no picking.",
+      "Avoid makeup for 24 hours.",
+      "Avoid sweating, saunas and intense workouts for 48 hours.",
+      "Wear SPF daily and avoid direct sun exposure for at least 1 week.",
+      "Avoid retinol, acids and exfoliating products for 5–7 days.",
+      "Use a gentle cleanser and keep your skin moisturized.",
+      "Let any peeling or flaking happen naturally. Do not pick or peel your skin.",
     ],
     rebook:
       "Skin treatments work best as a series, about 4 weeks apart.",
@@ -420,20 +419,20 @@ export const deposit = {
 /** Shown on the info page and at the final booking step. */
 export const policies = [
   {
-    title: "Deposit",
-    body: `A non-refundable $${deposit.amount} deposit is required to secure your appointment.`,
+    title: "Deposits",
+    body: `A non-refundable $${deposit.amount} deposit is required to confirm your appointment.`,
   },
   {
-    title: "Late policy",
-    body: "A 10-minute grace period will be given to clients running late. If you arrive more than 15 minutes late, your appointment will be cancelled and your deposit will be forfeited.",
+    title: "Late arrivals",
+    body: "A 10-minute grace period is provided. Arrivals more than 15 minutes late will result in cancellation, and the deposit will be forfeited.",
   },
   {
-    title: "Cancellation & rescheduling",
-    body: "A minimum of 24 hours' notice is required to cancel or reschedule your appointment. If less than 24 hours' notice is given, your deposit will be forfeited.",
+    title: "Cancellations & rescheduling",
+    body: "Please provide at least 24 hours' notice to cancel or reschedule. Changes made with less than 24 hours' notice will result in the deposit being forfeited.",
   },
   {
     title: "Payment",
-    body: `Payments may be made by e-transfer to ${business.email}, or by cash. Payment must be completed before leaving your appointment.`,
+    body: `Payment can be made by cash or e-transfer to ${business.email}. Please ensure payment is completed before leaving your appointment.`,
   },
 ];
 

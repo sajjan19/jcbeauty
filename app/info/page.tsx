@@ -50,7 +50,7 @@ export default function InfoPage() {
     <>
       <PageHeader
         eyebrow="Good to know"
-        title="Before, after & the fine print."
+        title="Before, after & booking information."
       />
 
       <section className="section-sm">
@@ -74,7 +74,7 @@ export default function InfoPage() {
                     <div className={styles.columns}>
                       <div>
                         <h3 className={styles.guideTitle}>
-                          Before you come in
+                          Before your appointment
                         </h3>
                         <ul className={styles.checkList}>
                           {guide.before.map((item) => (
@@ -87,7 +87,7 @@ export default function InfoPage() {
                           guide.category === "brows" ? "aftercare" : undefined
                         }
                       >
-                        <h3 className={styles.guideTitle}>Once you leave</h3>
+                        <h3 className={styles.guideTitle}>After your appointment</h3>
                         <ul className={styles.checkList}>
                           {guide.after.map((item) => (
                             <li key={item}>{item}</li>
@@ -97,11 +97,17 @@ export default function InfoPage() {
                     </div>
                   </section>
                 ))}
-                <p className="hint">
-                  Not sure whether something applies to you? Message me before
-                  booking and we&apos;ll work it out. The first 24 hours after
-                  any appointment matter most.
-                </p>
+                <div className={styles.questions}>
+                  <h3 className={styles.guideTitle}>Have questions?</h3>
+                  <p>
+                    Not sure if any of these guidelines apply to you? Send me a
+                    message before booking and I&apos;ll be happy to help.
+                  </p>
+                  <p>
+                    The first 24 hours after your appointment are especially
+                    important for protecting your results.
+                  </p>
+                </div>
               </div>
 
               <hr className="rule" />
@@ -109,7 +115,7 @@ export default function InfoPage() {
               {/* ── Policies ────────────────────── */}
               <section id="policies" className={styles.policies}>
                 <p className="eyebrow">Booking policies</p>
-                <h2 className={styles.blockTitle}>The fine print</h2>
+                <h2 className={styles.blockTitle}>A few things to know</h2>
                 <div className={styles.policyGrid}>
                   {policies.map((policy) => (
                     <div key={policy.title} className={styles.policy}>
@@ -135,8 +141,8 @@ export default function InfoPage() {
                 <p className="eyebrow">Questions</p>
                 <h2 className={styles.blockTitle}>Still have questions?</h2>
                 <p className={styles.faqA}>
-                  The FAQ covers each service in detail, from downtime and how
-                  long results last to deposits and cancellations.
+                  Visit the FAQ page for more information about services,
+                  treatment downtime, results, deposits and cancellations.
                 </p>
               </section>
             </div>
