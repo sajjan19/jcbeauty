@@ -10,6 +10,7 @@ import {
   listClients,
   type Booking,
 } from "@/lib/bookings";
+import { dayNames, hours } from "@/lib/content";
 import { listIntakeFormsForClient } from "@/lib/intake-store";
 import { sampleDataLoaded } from "@/lib/sample-data";
 import {
@@ -18,6 +19,7 @@ import {
   formatDateShort,
   formatDuration,
   formatTime12,
+  parseTime,
   studioNow,
 } from "@/lib/time";
 import { LoginForm } from "./login-form";
@@ -267,6 +269,23 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               and is shaded on your own calendar.
             </p>
 
+            <h2 className={styles.sectionTitle}>Your hours</h2>
+            <ul className={styles.hoursList}>
+              {weeklyHours().map((row) => (
+                <li key={row.days} className={styles.hoursItem}>
+                  <span>{row.days}</span>
+                  <span className={row.closed ? "muted" : undefined}>
+                    {row.time}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.hoursNote}>
+              Clients can book any time in these hours unless it&apos;s blocked
+              off below. Changing the regular hours themselves is a change to
+              the website.
+            </p>
+
             <div className={styles.contactsHeader}>
               <h2 className={styles.sectionTitle}>Blocked off</h2>
               <BlockTimeButton today={today} />
@@ -462,4 +481,38 @@ function BookingCard({
       )}
     </article>
   );
+}
+
+/**
+ * The regular weekly hours, Monday first, with neighbouring days that share
+ * the same hours joined: "Monday to Friday", or "Every day" if all match.
+ */
+function weeklyHours(): { days: string; time: string; closed: boolean }[] {
+  const label = (day: number) => {
+    const h = hours[day];
+    return h
+      ? `${formatTime12(parseTime(h.open))} to ${formatTime12(parseTime(h.close))}`
+      : "Closed";
+  };
+
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const runs: { from: number; to: number; time: string }[] = [];
+  for (const day of order) {
+    const time = label(day);
+    const last = runs[runs.length - 1];
+    if (last && last.time === time) last.to = day;
+    else runs.push({ from: day, to: day, time });
+  }
+
+  if (runs.length === 1) {
+    return [{ days: "Every day", time: runs[0].time, closed: !hours[1] }];
+  }
+  return runs.map((r) => ({
+    days:
+      r.from === r.to
+        ? dayNames[r.from]
+        : `${dayNames[r.from]} to ${dayNames[r.to]}`,
+    time: r.time,
+    closed: r.time === "Closed",
+  }));
 }

@@ -448,6 +448,30 @@
   font-size: 0.9375rem;
 }
 
+/* ── Regular hours (Time off tab) ────────── */
+
+.hoursList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 28rem;
+}
+
+.hoursItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+  font-size: 0.9375rem;
+}
+
+.hoursNote {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin: var(--sp-3) 0 var(--sp-8);
+  max-width: 60ch;
+}
+
 /* ── Manual booking form ─────────────────── */
 
 .addForm {
