@@ -212,6 +212,19 @@
   margin-top: var(--sp-7);
 }
 
+/* Tablets and computers: the price column runs the card's full height and
+   the Book button sits at the bottom, level with "More details", whether
+   the description takes one line or two. */
+@media (min-width: 721px) {
+  .aside {
+    align-self: stretch;
+  }
+
+  .aside .bookLink {
+    margin-top: auto;
+  }
+}
+
 @media (max-width: 720px) {
   .row {
     grid-template-columns: 1fr;
