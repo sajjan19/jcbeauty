@@ -313,8 +313,13 @@ export const scheduling = {
   maximumDaysAhead: 60,
   /** Buffer added after each appointment for cleanup. */
   bufferMinutes: 15,
-  /** IANA timezone the studio operates in. */
+  /** IANA timezone the studio operates in. Named in calendar invites, where
+      the client's phone applies its own, current rules. */
   timezone: "America/Vancouver",
+  /** The studio's offset from UTC, in minutes. B.C. has been on permanent
+      UTC−7 since November 2026, with no more clock changes. Used for "now"
+      on the server, whose built-in time-zone rules predate that change. */
+  utcOffsetMinutes: -420,
 };
 
 /**

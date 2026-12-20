@@ -6,60 +6,6 @@
  */
 
 /**
- * How far `date` sits from UTC in the given zone, in milliseconds.
- * Positive east of Greenwich.
- */
-function zoneOffsetMs(date: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-
-  const get = (type: string) =>
-    Number(parts.find((p) => p.type === type)?.value ?? 0);
-
-  const asIfUtc = Date.UTC(
-    get("year"),
-    get("month") - 1,
-    get("day"),
-    get("hour"),
-    get("minute"),
-    get("second"),
-  );
-
-  return asIfUtc - date.getTime();
-}
-
-/**
- * A wall-clock time in the studio's zone → the real UTC instant.
- *
- * The offset is resolved twice because the first guess can land on the wrong
- * side of a daylight-saving change.
- */
-export function studioTimeToUtc(
-  date: string,
-  minutes: number,
-  timeZone: string,
-): Date {
-  const [y, m, d] = date.split("-").map(Number);
-  const naive = Date.UTC(y, m - 1, d, Math.floor(minutes / 60), minutes % 60);
-
-  const firstGuess = zoneOffsetMs(new Date(naive), timeZone);
-  let utc = naive - firstGuess;
-
-  const secondGuess = zoneOffsetMs(new Date(utc), timeZone);
-  if (secondGuess !== firstGuess) utc = naive - secondGuess;
-
-  return new Date(utc);
-}
-
-/**
  * "2026-12-29" + 660 minutes (+ extra) → "20261229T110000", a wall-clock
  * time with no zone attached.
  *

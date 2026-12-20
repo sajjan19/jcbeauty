@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/auth";
 import { business } from "@/lib/content";
 import { consentsForService, intakePhotoConsent } from "@/lib/intake";
 import { getIntakeForm } from "@/lib/intake-store";
+import { formatDateLong, formatTime12, studioMoment } from "@/lib/time";
 import { PrintButton } from "./print-button";
 import styles from "./page.module.css";
 
@@ -33,12 +34,8 @@ export default async function SignedFormPage({
   const form = getIntakeForm(Number(id));
   if (!form) notFound();
 
-  const signed = new Date(form.signedAt);
-  const signedLabel = signed.toLocaleString("en-CA", {
-    dateStyle: "full",
-    timeStyle: "short",
-    timeZone: "America/Vancouver",
-  });
+  const signed = studioMoment(new Date(form.signedAt).getTime());
+  const signedLabel = `${formatDateLong(signed.date)} at ${formatTime12(signed.minutes)}`;
 
   return (
     <div className={styles.page}>

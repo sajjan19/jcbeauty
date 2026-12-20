@@ -37,25 +37,24 @@ export function momentIndex(date: string, minutes: number): number {
   return dateToIndex(date) * 1440 + minutes;
 }
 
+/**
+ * A moment (ms since the epoch) as the studio's date and time of day.
+ *
+ * Uses the studio's fixed offset rather than the server's time-zone rules:
+ * Node's copy of those predates B.C.'s permanent daylight time and would put
+ * everything an hour behind.
+ */
+export function studioMoment(ms: number): { date: string; minutes: number } {
+  const local = new Date(ms + scheduling.utcOffsetMinutes * 60_000);
+  return {
+    date: local.toISOString().slice(0, 10),
+    minutes: local.getUTCHours() * 60 + local.getUTCMinutes(),
+  };
+}
+
 /** The current date and time of day, in the studio's timezone. */
 export function studioNow(): { date: string; minutes: number } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: scheduling.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
-
-  const get = (type: string) =>
-    parts.find((p) => p.type === type)?.value ?? "00";
-
-  return {
-    date: `${get("year")}-${get("month")}-${get("day")}`,
-    minutes: Number(get("hour")) * 60 + Number(get("minute")),
-  };
+  return studioMoment(Date.now());
 }
 
 /** "10:30" → 630 */
