@@ -4,6 +4,7 @@ import type { Booking } from "./bookings";
 import { visitOf } from "./bookings";
 import { sendBookingEmail, type BookingEmailKind } from "./booking-emails";
 import { db } from "./db";
+import { touchUpsDueForEmail } from "./touch-ups";
 import { addDays, studioNow } from "./time";
 
 /**
@@ -13,6 +14,8 @@ import { addDays, studioNow } from "./time";
  *              A same-day booking skips it; its confirmation just went out.
  * - aftercare: two hours after a confirmed appointment ends, until 9 PM;
  *              anything later goes out from 9 AM the next morning.
+ * - touchup:   once a visit is due again (lib/touch-ups.ts) and nothing of
+ *              that kind is booked, between 10 AM and 7 PM. Once per visit.
  *
  * Each booking gets each email at most once (booking_emails), and sample
  * bookings (example.com) never get any.
@@ -22,10 +25,13 @@ const REMINDER_FROM = 10 * 60;
 const AFTERCARE_DELAY = 120;
 const QUIET_FROM = 21 * 60;
 const QUIET_UNTIL = 9 * 60;
+const TOUCHUP_FROM = 10 * 60;
+const TOUCHUP_UNTIL = 19 * 60;
 
 export async function runScheduledEmails(): Promise<{
   reminders: number;
   aftercare: number;
+  touchups: number;
 }> {
   const now = studioNow();
   const tomorrow = addDays(now.date, 1);
@@ -61,7 +67,15 @@ export async function runScheduledEmails(): Promise<{
     }
   }
 
-  return { reminders, aftercare };
+  // Daytime only: a nudge to book shouldn't arrive at night.
+  let touchups = 0;
+  if (now.minutes >= TOUCHUP_FROM && now.minutes < TOUCHUP_UNTIL) {
+    for (const t of touchUpsDueForEmail(now.date)) {
+      if (await sendOnce(t.last, "touchup")) touchups++;
+    }
+  }
+
+  return { reminders, aftercare, touchups };
 }
 
 /**

@@ -256,7 +256,8 @@
 .serviceNameRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
 }
 
 .serviceSelected {
@@ -783,4 +784,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
+}
+
+/* An offer on a service card, beside its name. */
+.offerTag {
+  display: inline-block;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--char);
+  color: var(--shell);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }

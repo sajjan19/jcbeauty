@@ -176,6 +176,29 @@ function connect(): Database.Database {
     db.exec(`ALTER TABLE bookings ADD COLUMN visit_id TEXT`);
   }
 
+  // Which offer gave the discount (null: the loyalty reward, or none), and
+  // the offer's name at the time. See lib/promotions.ts.
+  if (!bookingColumns.some((c) => c.name === "promo_id")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN promo_id INTEGER`);
+  }
+  if (!bookingColumns.some((c) => c.name === "discount_note")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN discount_note TEXT`);
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS promotions (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      title       TEXT NOT NULL,
+      details     TEXT NOT NULL DEFAULT '',
+      amount      INTEGER NOT NULL DEFAULT 0,
+      percent     INTEGER NOT NULL DEFAULT 0,
+      services    TEXT NOT NULL DEFAULT '',
+      starts      TEXT NOT NULL,
+      ends        TEXT NOT NULL,
+      created_at  INTEGER NOT NULL
+    )
+  `);
+
   // First run after this table appeared: seed it from whoever has booked.
   const clientCount = db
     .prepare(`SELECT COUNT(*) AS n FROM clients`)

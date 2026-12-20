@@ -86,7 +86,7 @@ function bookingEvent(b: Booking, stamp: string, adminUrl: string): string[] {
   const pending = b.status === "pending";
   const price =
     b.discount > 0
-      ? `$${b.price - b.discount} ($${b.discount} off, 6th visit reward)`
+      ? `$${b.price - b.discount} ($${b.discount} off, ${b.discount_note || "6th visit reward"})`
       : `$${b.price}`;
 
   const details = [

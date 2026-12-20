@@ -1,5 +1,6 @@
 "use client";
 
+import { offerValue, priceVisit, type ClientOffer } from "@/lib/offer-math";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/content";
 import {
   formatDateLong,
+  formatDateShort,
   formatDuration,
   formatTime12,
   parseTime,
@@ -55,11 +57,14 @@ export function BookingFlow({
   account,
   minDate,
   maxDate,
+  offers = [],
 }: {
   initialService: string | null;
   account: Account | null;
   minDate: string;
   maxDate: string;
+  /** Offers on now or starting later (see lib/promotions.ts). */
+  offers?: ClientOffer[];
 }) {
   // Opens on the new-or-returning question, even when a service link picked
   // the service already. Signed-in clients have answered it already.
@@ -140,7 +145,8 @@ export function BookingFlow({
         date={date}
         time={time}
         intakes={state.intakes ?? []}
-        account={verified}
+        off={state.off ?? 0}
+        offNotes={state.offNotes ?? []}
       />
     );
   }
@@ -466,6 +472,7 @@ export function BookingFlow({
                     <span className={styles.serviceNameRow}>
                       <CategoryIcon category={s.category} size={24} />
                       <span className={styles.serviceName}>{s.name}</span>
+                      <OfferTag slug={s.slug} offers={offers} today={minDate} />
                     </span>
                     <span className={styles.serviceSummary}>{s.summary}</span>
                   </span>
@@ -616,17 +623,9 @@ export function BookingFlow({
               <div>
                 <span className={styles.summaryLabel}>Price</span>
                 <span className={styles.summaryValue}>
-                  {verified?.reward ? (
-                    <>
-                      <s className={styles.wasPrice}>${service.price}</s> $
-                      {service.price - verified.reward}
-                      <span className={styles.rewardNote}>
-                        Loyalty reward: ${verified.reward} off your 6th visit
-                      </span>
-                    </>
-                  ) : (
-                    "$" + service.price
-                  )}
+                  <PriceWithOffers
+                    priced={priceVisit(chosen, date, verified?.reward ?? 0, offers)}
+                  />
                 </span>
               </div>
             </div>
@@ -852,7 +851,8 @@ function Confirmation({
   date,
   time,
   intakes,
-  account,
+  off,
+  offNotes,
 }: {
   reference: string;
   chosen: Service[];
@@ -860,7 +860,9 @@ function Confirmation({
   time: string | null;
   /** Services in this visit with no usable form on file, and why. */
   intakes: { slug: string; reason: "never" | "expired" | "changed" }[];
-  account: Account | null;
+  /** What came off, as booked. */
+  off: number;
+  offNotes: string[];
 }) {
   const service = chosen.length ? combine(chosen) : null;
   const needing = intakes
@@ -946,14 +948,9 @@ function Confirmation({
             <div>
               <span className={styles.summaryLabel}>Price</span>
               <span className={styles.summaryValue}>
-                {account?.reward ? (
-                  <>
-                    <s className={styles.wasPrice}>${service.price}</s> $
-                    {service.price - account.reward}
-                  </>
-                ) : (
-                  "$" + service.price
-                )}
+                <PriceWithOffers
+                  priced={{ full: service.price, off, notes: offNotes }}
+                />
               </span>
             </div>
           </div>
@@ -967,7 +964,7 @@ function Confirmation({
             date={date}
             time={time}
             reference={reference}
-            discount={account?.reward ?? 0}
+            discount={off}
           />
           <p className={styles.calendarNote}>
             Saved as tentative with a reminder the day before. I&apos;ll email
@@ -1012,6 +1009,50 @@ function VisitServices({ chosen, time }: { chosen: Service[]; time: string }) {
           </span>
         );
       })}
+    </span>
+  );
+}
+
+/** A price with what's off it, and why, under it. */
+function PriceWithOffers({
+  priced,
+}: {
+  priced: { full: number; off: number; notes: string[] };
+}) {
+  if (!priced.off) return <>${priced.full}</>;
+  return (
+    <>
+      <s className={styles.wasPrice}>${priced.full}</s> ${priced.full - priced.off}
+      {priced.notes.map((note) => (
+        <span key={note} className={styles.rewardNote}>
+          {note}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** "$5 off until Jan 31" on a service that has an offer on or coming up. */
+function OfferTag({
+  slug,
+  offers,
+  today,
+}: {
+  slug: string;
+  offers: ClientOffer[];
+  today: string;
+}) {
+  const offer = offers.find(
+    (o) => o.ends >= today && (o.slugs.length === 0 || o.slugs.includes(slug)),
+  );
+  if (!offer) return null;
+  const when =
+    offer.starts > today
+      ? `from ${formatDateShort(offer.starts).replace(/^\w+, /, "")}`
+      : `until ${formatDateShort(offer.ends).replace(/^\w+, /, "")}`;
+  return (
+    <span className={styles.offerTag} title={offer.details || offer.title}>
+      {offerValue(offer)} {when}
     </span>
   );
 }

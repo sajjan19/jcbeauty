@@ -35,9 +35,10 @@ export function loyaltyFor(email: string, today = studioNow().date): LoyaltyStat
   const row = db
     .prepare(
       `SELECT
-         SUM(CASE WHEN status = 'confirmed' AND date < ? AND discount = 0
+         SUM(CASE WHEN status = 'confirmed' AND date < ?
+                       AND (discount = 0 OR promo_id IS NOT NULL)
                   THEN 1 ELSE 0 END) AS completed,
-         SUM(CASE WHEN status <> 'cancelled' AND discount > 0
+         SUM(CASE WHEN status <> 'cancelled' AND discount > 0 AND promo_id IS NULL
                   THEN 1 ELSE 0 END) AS rewards
        FROM bookings
        WHERE LOWER(email) = LOWER(?)`,

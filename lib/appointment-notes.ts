@@ -10,13 +10,13 @@ export function appointmentNotes(a: {
   serviceName: string;
   durationMinutes: number;
   price: number;
-  /** Dollars off (the 6th-visit reward), 0 for none. */
+  /** Dollars off (the 6th-visit reward or an offer), 0 for none. */
   discount: number;
   reference: string;
   confirmed: boolean;
 }): string {
   const price = a.discount
-    ? `$${a.price - a.discount} ($${a.discount} off, 6th visit)`
+    ? `$${a.price - a.discount} ($${a.discount} off)`
     : `$${a.price}`;
 
   return [

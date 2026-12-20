@@ -7,7 +7,8 @@ import { business, careGuideFor, deposit, scheduling } from "./content";
 import { escapeHtml, sendEmail } from "./email";
 import { intakeStatusFor } from "./intake-store";
 import { loyalty, loyaltyFor } from "./loyalty";
-import { addDays, formatDateLong, formatTime12 } from "./time";
+import { bestPromotion } from "./promotions";
+import { addDays, formatDateLong, formatTime12, studioNow } from "./time";
 import { visitUrl } from "./visit-link";
 
 /**
@@ -27,6 +28,9 @@ import { visitUrl } from "./visit-link";
  * over a year old, so she isn't chasing it at the door.
  * - aftercare: a couple of hours after: aftercare, when to come back, their
  *              loyalty card and a button to book again
+ * - touchup:   weeks later, when it's due again and nothing is booked
+ *              (lib/touch-ups.ts): a nudge with a button to book the same
+ *              service, and any offer on it
  *
  * Never throws: a failed email is logged and the booking carries on.
  * Returns whether it was handed to the mail service.
@@ -39,7 +43,8 @@ export type BookingEmailKind =
   | "confirmed"
   | "cancelled"
   | "reminder"
-  | "aftercare";
+  | "aftercare"
+  | "touchup";
 
 type Section = { title: string; items: string[] };
 
@@ -63,7 +68,9 @@ export async function sendBookingEmail(
     // Several services booked together are written up as one visit, except
     // a cancellation (of that one service) and aftercare (its own advice).
     const visit =
-      kind === "cancelled" || kind === "aftercare" ? [booking] : visitOf(booking);
+      kind === "cancelled" || kind === "aftercare" || kind === "touchup"
+        ? [booking]
+        : visitOf(booking);
     const merged = mergeVisit(visit);
     const c = content(kind, merged, visit);
     const firstName = booking.client_name.split(" ")[0] || "there";
@@ -103,6 +110,15 @@ export function mergeVisit(visit: Booking[]): Booking {
     service_name: visit.map((v) => v.service_name).join(" + "),
     price: visit.reduce((sum, v) => sum + v.price, 0),
     discount: visit.reduce((sum, v) => sum + v.discount, 0),
+    // Offers and the reward on different services, named together.
+    discount_note:
+      [
+        ...new Set(
+          visit
+            .filter((v) => v.discount > 0)
+            .map((v) => v.discount_note || "your 6th visit reward"),
+        ),
+      ].join(" and ") || null,
     duration_minutes: last.end_minutes - first.start_minutes,
     end_minutes: last.end_minutes,
   };
@@ -118,7 +134,7 @@ function content(
   const time = formatTime12(b.start_minutes);
   const when = `${date} at ${time}`;
   const price = b.discount
-    ? `$${b.price - b.discount} ($${b.discount} off: your 6th visit reward)`
+    ? `$${b.price - b.discount} ($${b.discount} off: ${b.discount_note || "your 6th visit reward"})`
     : `$${b.price}`;
   const contact = business.phone
     ? `Questions or need to change it? Reply to this email, or call or text ${business.phone}.`
@@ -219,6 +235,41 @@ function content(
         },
       ],
       outro: [contact],
+    };
+  }
+
+  if (kind === "touchup") {
+    const card = loyaltyFor(b.email);
+    const toGo = loyalty.stampsNeeded - card.stamps;
+    // An offer on this service, on now: worth mentioning.
+    const offer = bestPromotion(b.service_slug, studioNow().date, b.price);
+    return {
+      subject: `Time for your ${guide?.touchUpName ?? "next appointment"}?`,
+      intro: `It's been a little while since your ${b.service_name} on ${formatDateLong(b.date)}, so it's about time for a touch-up.`,
+      lines: [],
+      sections: [
+        {
+          title: "Worth knowing",
+          items: [
+            ...(guide ? [guide.rebook] : []),
+            ...(offer
+              ? [
+                  `${offer.promo.title}: $${offer.amount} off ${b.service_name} until ${formatDateLong(offer.promo.ends)}.${offer.promo.details ? ` ${offer.promo.details}` : ""}`,
+                ]
+              : []),
+            card.rewardReady
+              ? `Your next appointment is $${loyalty.reward} off, your 6th visit reward.`
+              : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off.`,
+          ],
+        },
+      ],
+      button: {
+        label: `Book ${b.service_name}`,
+        url: `${SITE}/book?service=${encodeURIComponent(b.service_slug)}`,
+      },
+      outro: [
+        "Already booked somewhere in your calendar, or want something different? Just reply to this email.",
+      ],
     };
   }
 

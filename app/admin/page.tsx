@@ -36,6 +36,7 @@ import { SampleDataPanel } from "./sample-data-panel";
 import { AdminNav, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
 import { InsightsTab } from "./insights";
+import { OffersTab } from "./offers";
 import { getFeedToken } from "@/lib/calendar-feed";
 import { cookies, headers } from "next/headers";
 import { SORT_COOKIE, isSortKey } from "./contact-sort";
@@ -60,6 +61,7 @@ const TAB_TITLES: Record<Tab, string> = {
   contacts: "Contacts",
   timeoff: "Time off",
   insights: "Insights",
+  offers: "Offers",
 };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -75,7 +77,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     raw === "upcoming" ||
     raw === "cancelled" ||
     raw === "timeoff" ||
-    raw === "insights"
+    raw === "insights" ||
+    raw === "offers"
       ? raw
       : "bookings";
 
@@ -172,10 +175,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
           {/* On a phone the sidebar's sign-out isn't there, so it sits here. */}
           <div className={styles.phoneSignOut}>
-            {/* The phone's tab bar is full, so Insights is reached from here. */}
+            {/* The phone's tab bar is full, so these are reached from here. */}
             {tab !== "insights" && (
               <Link href="/admin?tab=insights" className="btn btn-ghost btn-sm">
                 Insights
+              </Link>
+            )}
+            {tab !== "offers" && (
+              <Link href="/admin?tab=offers" className="btn btn-ghost btn-sm">
+                Offers
               </Link>
             )}
             <form action={logout}>
@@ -374,6 +382,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           );
         })()}
 
+        {tab === "offers" && <OffersTab />}
+
         {tab === "insights" && (
           <InsightsTab
             preset={first(params.range)}
@@ -496,7 +506,9 @@ function BookingCard({
           {booking.discount > 0 ? (
             <>
               <s>${booking.price}</s> ${booking.price - booking.discount}{" "}
-              <span className={styles.rewardFlag}>6th visit reward</span>
+              <span className={styles.rewardFlag}>
+                {booking.discount_note || "6th visit reward"}
+              </span>
             </>
           ) : (
             <>${booking.price}</>

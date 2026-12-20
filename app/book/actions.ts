@@ -119,6 +119,9 @@ export type BookingFormState = {
   intakes?: { slug: string; reason: "never" | "expired" | "changed" }[];
   /** The "Booking as" card couldn't be used: show the fields instead. */
   needsDetails?: boolean;
+  /** Dollars off the whole visit, and what for, as actually booked. */
+  off?: number;
+  offNotes?: string[];
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -226,9 +229,16 @@ export async function submitBooking(
     return status.needed ? [{ slug: b.service_slug, reason: status.reason }] : [];
   });
 
+  const discounted = result.bookings.filter((b) => b.discount > 0);
   return {
     status: "success",
     reference: result.booking.reference,
     intakes,
+    off: discounted.reduce((sum, b) => sum + b.discount, 0),
+    offNotes: discounted.map((b) =>
+      b.discount_note
+        ? `${b.discount_note}: $${b.discount} off${result.bookings.length > 1 ? ` ${b.service_name}` : ""}`
+        : `Loyalty reward: $${b.discount} off your 6th visit`,
+    ),
   };
 }

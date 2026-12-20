@@ -1,0 +1,239 @@
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+  max-width: 860px;
+}
+
+.card {
+  padding: var(--sp-6);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.cardIntro {
+  margin: var(--sp-2) 0 var(--sp-5);
+  color: var(--stone);
+  font-size: 0.9375rem;
+  max-width: 62ch;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--sp-4) var(--sp-5);
+}
+
+.valueRow {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.valueRow :global(.input) {
+  flex: 1;
+  min-width: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  background: var(--shell);
+  border-radius: 8px;
+}
+
+.segmented label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--slate);
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented .segOn {
+  background: var(--white);
+  color: var(--char);
+  box-shadow: 0 1px 3px rgb(26 24 20 / 0.12);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.services {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hint {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--taupe);
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.serviceOption {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.serviceOption:has(input:checked) {
+  border-color: var(--char);
+  background: var(--shell);
+}
+
+.serviceOption input {
+  accent-color: var(--char);
+}
+
+.servicePrice {
+  margin-left: auto;
+  color: var(--stone);
+}
+
+.formFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.preview {
+  font-size: 0.875rem;
+  color: var(--stone);
+}
+
+/* ── The lists ── */
+
+.listBlock {
+  display: flex;
+  flex-direction: column;
+}
+
+.listTitle {
+  margin: 0 0 var(--sp-3);
+  font-size: 1.25rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.rowOver {
+  opacity: 0.65;
+}
+
+.badge {
+  flex: none;
+  min-width: 72px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--char);
+  color: var(--shell);
+  font-family: var(--font-display);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rowMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--char);
+}
+
+.rowSub,
+.rowUsed {
+  font-size: 0.875rem;
+  color: var(--stone);
+}
+
+.rowDetails {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.rowActions {
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: var(--sp-4);
+  }
+
+  .formGrid,
+  .serviceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .rowActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

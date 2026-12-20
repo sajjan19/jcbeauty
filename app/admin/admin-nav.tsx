@@ -13,7 +13,8 @@ export type AdminTab =
   | "cancelled"
   | "contacts"
   | "timeoff"
-  | "insights";
+  | "insights"
+  | "offers";
 
 type Item = {
   tab: AdminTab;
@@ -112,6 +113,18 @@ const ITEMS: Item[] = [
     href: "/admin?tab=insights",
     sidebarOnly: true,
     icon: svg(<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />),
+  },
+  {
+    tab: "offers",
+    label: "Offers",
+    href: "/admin?tab=offers",
+    sidebarOnly: true,
+    icon: svg(
+      <>
+        <path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.5 1.5 0 0 1 0 2.1l-6.9 6.9a1.5 1.5 0 0 1-2.1 0z" />
+        <circle cx="8" cy="8" r="1.5" />
+      </>,
+    ),
   },
 ];
 

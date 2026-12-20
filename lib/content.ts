@@ -338,6 +338,14 @@ export type CareGuide = {
    * TODO: my estimates from standard practice; Japman to check.
    */
   rebook: string;
+  /**
+   * Weeks after a visit to send the "time for a touch-up?" reminder and show
+   * it on their account. TODO: my estimates from the rebook advice above;
+   * Japman to check.
+   */
+  touchUpWeeks: number;
+  /** "brows", "lashes", "skin": for "Time for a brow touch-up". */
+  touchUpName: string;
 };
 
 export const careGuides: CareGuide[] = [
@@ -357,6 +365,8 @@ export const careGuides: CareGuide[] = [
       "Avoid rubbing or touching your brows unnecessarily.",
     ],
     rebook: "Most brow clients come back every 4 to 6 weeks.",
+    touchUpWeeks: 5,
+    touchUpName: "brow touch-up",
   },
   {
     category: "lashes",
@@ -374,6 +384,8 @@ export const careGuides: CareGuide[] = [
       "Gently brush your lashes upward every morning.",
     ],
     rebook: "A lash lift lasts 6 to 8 weeks, so most clients rebook around then.",
+    touchUpWeeks: 7,
+    touchUpName: "lash lift refresh",
   },
   {
     category: "skin",
@@ -395,6 +407,8 @@ export const careGuides: CareGuide[] = [
     ],
     rebook:
       "Skin treatments work best as a series, about 4 weeks apart.",
+    touchUpWeeks: 4,
+    touchUpName: "next skin treatment",
   },
 ];
 

@@ -1,3 +1,5 @@
+import { studioNow } from "@/lib/time";
+import { clientOffers } from "@/lib/promotions";
 import type { Metadata } from "next";
 import { getService } from "@/lib/content";
 import {
@@ -46,6 +48,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
             account={account}
             minDate={firstBookableDate()}
             maxDate={lastBookableDate()}
+            offers={clientOffers(studioNow().date)}
           />
         </div>
       </section>

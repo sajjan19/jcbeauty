@@ -2,6 +2,9 @@ import Link from "next/link";
 import { findClientByContact, listBookingsForClient } from "@/lib/bookings";
 import { loyalty, loyaltyFor } from "@/lib/loyalty";
 import { formatDateLong, formatDateShort, formatTime12, studioNow } from "@/lib/time";
+import { offerValue } from "@/lib/offer-math";
+import { clientOffers } from "@/lib/promotions";
+import { touchUpsToShow } from "@/lib/touch-ups";
 import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { signOut } from "./actions";
@@ -31,6 +34,8 @@ export function SignedIn({
 
   const toGo = loyalty.stampsNeeded - status.stamps;
   const [next, ...later] = upcoming;
+  const touchUps = touchUpsToShow(bookings, today);
+  const offers = clientOffers(today);
   const bookLabel = status.rewardReady
     ? `Book with $${loyalty.reward} off`
     : "Book an appointment";
@@ -136,6 +141,8 @@ export function SignedIn({
                     <CalendarLink reference={next.reference} />
                   </div>
                 </div>
+              ) : touchUps.length > 0 ? (
+                <p className={styles.nothingYet}>Nothing booked yet.</p>
               ) : (
                 <div className={styles.emptyCard}>
                   <p className={styles.emptyTitle}>Nothing booked yet.</p>
@@ -184,6 +191,60 @@ export function SignedIn({
                 </ul>
               )}
             </div>
+
+            {touchUps.length > 0 && (
+              <div className={styles.block}>
+                <h2 className={styles.sectionTitle}>Due for a touch-up</h2>
+                <div className={styles.touchList}>
+                  {touchUps.map((t) => (
+                    <div key={t.category} className={styles.touchCard}>
+                      <p className={styles.touchTitle}>
+                        {t.due <= today ? "Time for your " : "Coming up: your "}
+                        {t.name}
+                      </p>
+                      <p className={styles.touchText}>
+                        Your last {t.last.service_name} was on{" "}
+                        {formatDateShort(t.last.date)}.{" "}
+                        {t.due <= today
+                          ? `Most clients come back after about ${t.weeks} weeks.`
+                          : `It'll be due around ${formatDateShort(t.due)}.`}
+                      </p>
+                      <Link
+                        href={`/book?service=${t.last.service_slug}`}
+                        className="btn btn-sm"
+                      >
+                        Book {t.last.service_name}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {offers.length > 0 && (
+              <div className={styles.block}>
+                <h2 className={styles.sectionTitle}>Offers</h2>
+                <ul className={styles.offerList}>
+                  {offers.map((o) => (
+                    <li key={o.title + o.starts} className={styles.offer}>
+                      <span className={styles.offerValue}>{offerValue(o)}</span>
+                      <span className={styles.offerMain}>
+                        <span className={styles.offerTitle}>{o.title}</span>
+                        <span className={styles.offerWhen}>
+                          {o.starts > today
+                            ? `Appointments from ${formatDateShort(o.starts)} to ${formatDateShort(o.ends)}`
+                            : `Appointments until ${formatDateShort(o.ends)}`}
+                          . Comes off automatically when you book.
+                        </span>
+                        {o.details && (
+                          <span className={styles.offerDetails}>{o.details}</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {past.length > 0 && (
               <div className={styles.block}>

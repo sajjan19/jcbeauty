@@ -4,6 +4,7 @@ import { db } from "./db";
 import { getService, scheduling , type Service } from "./content";
 import { getHours } from "./hours";
 import { discountForNextBooking } from "./loyalty";
+import { chooseDiscount } from "./promotions";
 import {
   addDays,
   dateToIndex,
@@ -34,8 +35,12 @@ export type Booking = {
   status: BookingStatus;
   /** Why it was called off, when she bothered to say. */
   cancel_reason: string | null;
-  /** Dollars off the price (the loyalty reward), 0 for none. */
+  /** Dollars off the price (the loyalty reward or an offer), 0 for none. */
   discount: number;
+  /** The offer that gave the discount; null for the loyalty reward or none. */
+  promo_id: number | null;
+  /** The offer's name, for showing beside the price. */
+  discount_note: string | null;
   /** When the client confirmed from their reminder email (ms), or null. */
   client_confirmed_at: number | null;
   /**
@@ -386,8 +391,8 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
          reference, service_slug, service_name, price, duration_minutes,
          date, start_minutes, end_minutes,
          client_name, email, phone, notes, first_time, status, created_at,
-         discount, visit_id
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+         discount, promo_id, discount_note, visit_id
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)`,
     );
 
     // One row per service, back to back. Each is its own appointment on her
@@ -404,6 +409,16 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
       }
       if (chosen.length > 1 && !visitId) visitId = reference;
 
+      // Every 6th visit, or an offer, whichever is more. Worked out inside
+      // the transaction, so two quick bookings can't both claim the same
+      // reward; once the first service takes it, the rest can't.
+      const off = chooseDiscount(
+        discountForNextBooking(input.email),
+        service.slug,
+        input.date,
+        service.price,
+      );
+
       const info = insert.run(
         reference,
         service.slug,
@@ -419,10 +434,9 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
         input.notes?.trim() || null,
         input.firstTime ? 1 : 0,
         new Date().toISOString(),
-        // Every 6th visit: worked out inside the transaction, so two quick
-        // bookings can't both claim the same reward. Once the first service
-        // takes it, the rest come out at full price.
-        discountForNextBooking(input.email),
+        off.discount,
+        off.promoId,
+        off.note,
         visitId,
       );
       bookings.push(
@@ -484,14 +498,21 @@ export function createBookingAsAdmin(input: {
       reference = generateReference();
     }
 
+    const off = chooseDiscount(
+      input.email.trim() ? discountForNextBooking(input.email) : 0,
+      service.slug,
+      input.date,
+      service.price,
+    );
+
     const info = db
       .prepare(
         `INSERT INTO bookings (
            reference, service_slug, service_name, price, duration_minutes,
            date, start_minutes, end_minutes,
            client_name, email, phone, notes, first_time, status, created_at,
-           discount
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+           discount, promo_id, discount_note
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
       )
       .run(
         reference,
@@ -508,9 +529,11 @@ export function createBookingAsAdmin(input: {
         input.notes?.trim() || null,
         input.status ?? "confirmed",
         new Date().toISOString(),
-        // Her own bookings earn and use the reward too, so a client who
-        // books in person isn't left out.
-        input.email.trim() ? discountForNextBooking(input.email) : 0,
+        // Her own bookings earn and use the reward and offers too, so a
+        // client who books in person isn't left out.
+        off.discount,
+        off.promoId,
+        off.note,
       );
 
     rememberClient(input.name, input.email, input.phone);
@@ -1103,4 +1126,9 @@ export function getStats(): {
   ).n;
 
   return { pending, upcoming, thisWeek };
+}
+
+/** What a discount was for: the offer's name, or the 6th-visit reward. */
+export function discountLabel(b: Pick<Booking, "discount_note">): string {
+  return b.discount_note || "6th visit reward";
 }
