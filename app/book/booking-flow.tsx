@@ -22,18 +22,19 @@ import { AddToCalendar } from "@/components/add-to-calendar";
 import {
   fetchMonthAvailability,
   fetchSlots,
-  lookupReturningClient,
+  forgetReturningClient,
+  sendReturningCode,
   submitBooking,
+  verifyReturningCode,
   type BookingFormState,
+  type VerifiedClient,
 } from "./actions";
 import styles from "./booking-flow.module.css";
 
 const STEPS = ["You", "Service", "Date", "Time", "Details"] as const;
 
-type SavedClient = { name: string; email: string; phone: string };
-
-/** A signed-in client: details to fill in, and their loyalty reward. */
-type Account = SavedClient & { reward: number };
+/** A signed-in client: their details, and their loyalty reward. */
+type Account = VerifiedClient;
 
 export function BookingFlow({
   initialService,
@@ -61,9 +62,18 @@ export function BookingFlow({
   const [returning, setReturning] = useState<boolean | null>(
     account ? true : null,
   );
-  const [prefill, setPrefill] = useState<SavedClient | null>(account);
-  const [lookupValue, setLookupValue] = useState("");
-  const [looking, startLookup] = useTransition();
+  // Whoever has proved their email with a code (or was signed in already).
+  // Only then is anything from their file on the page.
+  const [verified, setVerified] = useState<Account | null>(account);
+  // Show the editable fields rather than the "Booking as" card.
+  const [editing, setEditing] = useState(false);
+
+  // The code sign-in for "I've booked before".
+  const [codeStep, setCodeStep] = useState<"email" | "code">("email");
+  const [signInEmail, setSignInEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [signInError, setSignInError] = useState<string | null>(null);
+  const [checking, startCheck] = useTransition();
 
   const [cursor, setCursor] = useState(() => {
     const [y, m] = minDate.split("-").map(Number);
@@ -111,7 +121,7 @@ export function BookingFlow({
         time={time}
         needsIntake={Boolean(state.needsIntake)}
         intakeReason={state.intakeReason}
-        account={account}
+        account={verified}
       />
     );
   }
@@ -121,18 +131,58 @@ export function BookingFlow({
 
   function startAsNew() {
     setReturning(false);
-    setPrefill(null);
     afterIntro();
   }
 
-  /* Looks them up and moves on either way. No "we found you" or "we didn't":
-     the page shouldn't tell a stranger whether an address is on file. */
-  function continueAsReturning() {
-    startLookup(async () => {
-      setPrefill(await lookupReturningClient(lookupValue));
-      afterIntro();
+  function sendCode() {
+    setSignInError(null);
+    startCheck(async () => {
+      const result = await sendReturningCode(signInEmail);
+      if (result.ok) {
+        setCode("");
+        setCodeStep("code");
+      } else {
+        setSignInError(result.error);
+      }
     });
   }
+
+  function checkCode() {
+    setSignInError(null);
+    startCheck(async () => {
+      const result = await verifyReturningCode(signInEmail, code);
+      if (result.ok) {
+        setVerified(result.client);
+        setEditing(false);
+        afterIntro();
+      } else {
+        setSignInError(result.error);
+      }
+    });
+  }
+
+  /** Carries on without the code: they type their details at the end. */
+  function skipSignIn() {
+    setReturning(true);
+    afterIntro();
+  }
+
+  /** "Not you?": sign this browser out and empty the details. */
+  function notMe() {
+    setVerified(null);
+    setEditing(false);
+    void forgetReturningClient();
+  }
+
+  // The "Booking as" card, unless they asked to edit, something's missing
+  // from their file, or the server couldn't use it.
+  const showCard = Boolean(
+    verified &&
+      verified.name &&
+      verified.phone &&
+      !editing &&
+      !state.needsDetails,
+  );
 
   function chooseService(next: Service) {
     setService(next);
@@ -231,37 +281,112 @@ export function BookingFlow({
 
             {returning === true && (
               <div className={styles.lookup}>
-                <div className={styles.lookupRow}>
-                  <label className="field">
-                    <span className="label">Email or phone number</span>
-                    <input
-                      className="input"
-                      id="lookup"
-                      value={lookupValue}
-                      onChange={(e) => setLookupValue(e.target.value)}
-                      placeholder="you@example.com or 604 555 0123"
-                      autoComplete="email"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          continueAsReturning();
-                        }
-                      }}
-                    />
-                  </label>
+                {codeStep === "email" ? (
+                  <>
+                    <div className={styles.lookupRow}>
+                      <label className="field">
+                        <span className="label">Your email</span>
+                        <input
+                          className="input"
+                          type="email"
+                          value={signInEmail}
+                          onChange={(e) => setSignInEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              sendCode();
+                            }
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={sendCode}
+                        disabled={checking}
+                      >
+                        {checking ? "Sending…" : "Send Code"}
+                      </button>
+                    </div>
+                    <p className={styles.stepHint}>
+                      I&apos;ll email you a 6-digit code, so only you can see
+                      your details.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className={styles.lookupRow}>
+                      <label className="field">
+                        <span className="label">
+                          Code sent to {signInEmail}
+                        </span>
+                        <input
+                          className="input"
+                          value={code}
+                          onChange={(e) => setCode(e.target.value)}
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          placeholder="6 digits"
+                          autoFocus
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              checkCode();
+                            }
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={checkCode}
+                        disabled={checking}
+                      >
+                        {checking ? "Checking…" : "Continue"}
+                      </button>
+                    </div>
+                    <p className={styles.stepHint}>
+                      Not there? Check your junk folder, or{" "}
+                      <button
+                        type="button"
+                        className={styles.textButton}
+                        onClick={sendCode}
+                        disabled={checking}
+                      >
+                        send a new code
+                      </button>{" "}
+                      ·{" "}
+                      <button
+                        type="button"
+                        className={styles.textButton}
+                        onClick={() => {
+                          setCodeStep("email");
+                          setSignInError(null);
+                        }}
+                      >
+                        use a different email
+                      </button>
+                    </p>
+                  </>
+                )}
+
+                {signInError && (
+                  <div className="notice notice-error" role="alert">
+                    {signInError}
+                  </div>
+                )}
+
+                <p className={styles.stepHint}>
                   <button
                     type="button"
-                    className="btn"
-                    onClick={continueAsReturning}
-                    disabled={looking}
+                    className={styles.textButton}
+                    onClick={skipSignIn}
                   >
-                    {looking ? "Checking…" : "Continue"}
+                    Enter my details instead
                   </button>
-                </div>
-                <p className={styles.stepHint}>
-                  Anything on file gets filled in at the last step, where you
-                  can change it. Carry on without it if you&apos;d rather type
-                  it fresh.
                 </p>
               </div>
             )}
@@ -406,12 +531,12 @@ export function BookingFlow({
               <div>
                 <span className={styles.summaryLabel}>Price</span>
                 <span className={styles.summaryValue}>
-                  {account?.reward ? (
+                  {verified?.reward ? (
                     <>
                       <s className={styles.wasPrice}>${service.price}</s> $
-                      {service.price - account.reward}
+                      {service.price - verified.reward}
                       <span className={styles.rewardNote}>
-                        Loyalty reward: ${account.reward} off your 6th visit
+                        Loyalty reward: ${verified.reward} off your 6th visit
                       </span>
                     </>
                   ) : (
@@ -435,54 +560,85 @@ export function BookingFlow({
               <input type="hidden" name="date" value={date} />
               <input type="hidden" name="time" value={time} />
 
-              <div className={styles.formRow}>
-                <label className="field">
-                  <span className="label">Full name</span>
-                  <input
-                    className="input"
-                    name="name"
-                    defaultValue={prefill?.name ?? ""}
-                    required
-                    maxLength={100}
-                    autoComplete="name"
-                  />
-                  {state.fieldErrors?.name && (
-                    <span className="error-text">{state.fieldErrors.name}</span>
-                  )}
-                </label>
-
-                <label className="field">
-                  <span className="label">Phone</span>
-                  <input
-                    className="input"
-                    name="phone"
-                    type="tel"
-                    defaultValue={prefill?.phone ?? ""}
-                    required
-                    autoComplete="tel"
-                  />
-                  {state.fieldErrors?.phone && (
-                    <span className="error-text">
-                      {state.fieldErrors.phone}
+              {showCard && verified ? (
+                <div className={styles.bookingAs}>
+                  <input type="hidden" name="useAccount" value="on" />
+                  <div className={styles.bookingAsMain}>
+                    <span className={styles.summaryLabel}>Booking as</span>
+                    <span className={styles.bookingAsName}>{verified.name}</span>
+                    <span className={styles.bookingAsLine}>
+                      {verified.email} · {verified.phone}
                     </span>
+                  </div>
+                  <div className={styles.bookingAsActions}>
+                    <button
+                      type="button"
+                      className={styles.textButton}
+                      onClick={() => setEditing(true)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.textButton}
+                      onClick={notMe}
+                    >
+                      Not you?
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                <div className={styles.formRow}>
+                  <label className="field">
+                    <span className="label">Full name</span>
+                    <input
+                      className="input"
+                      name="name"
+                      defaultValue={verified?.name ?? ""}
+                      required
+                      maxLength={100}
+                      autoComplete="name"
+                    />
+                    {state.fieldErrors?.name && (
+                      <span className="error-text">{state.fieldErrors.name}</span>
+                    )}
+                  </label>
+
+                  <label className="field">
+                    <span className="label">Phone</span>
+                    <input
+                      className="input"
+                      name="phone"
+                      type="tel"
+                      defaultValue={verified?.phone ?? ""}
+                      required
+                      autoComplete="tel"
+                    />
+                    {state.fieldErrors?.phone && (
+                      <span className="error-text">
+                        {state.fieldErrors.phone}
+                      </span>
+                    )}
+                  </label>
+                </div>
+
+                <label className="field">
+                  <span className="label">Email</span>
+                  <input
+                    className="input"
+                    name="email"
+                    type="email"
+                    defaultValue={verified?.email ?? ""}
+                    required
+                    autoComplete="email"
+                  />
+                  {state.fieldErrors?.email && (
+                    <span className="error-text">{state.fieldErrors.email}</span>
                   )}
                 </label>
-              </div>
-
-              <label className="field">
-                <span className="label">Email</span>
-                <input
-                  className="input"
-                  name="email"
-                  type="email"
-                  defaultValue={prefill?.email ?? ""}
-                  required
-                  autoComplete="email"
-                />
-                {state.fieldErrors?.email && (
-                  <span className="error-text">{state.fieldErrors.email}</span>
-                )}
-              </label>
+                </>
+              )}
 
               <label className="field">
                 <span className="label">

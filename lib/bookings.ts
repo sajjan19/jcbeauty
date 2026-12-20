@@ -795,45 +795,48 @@ export function listClients(): Client[] {
  * given its own query: a single studio's address book is small enough that
  * the extra SQL isn't worth maintaining.
  */
+/** A phone number reduced to its last ten digits, so "+1 (604) 396-3072",
+    "604.396.3072" and "6043963072" all compare equal. */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  return digits.length === 11 && digits.startsWith("1")
+    ? digits.slice(1)
+    : digits;
+}
+
+export type KnownContact = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+};
+
 /**
- * Finds a saved client from what they type into the booking form, so a
- * returning client doesn't retype details Japman already has.
- *
- * Matching is deliberately exact on a whole email or a whole phone number:
- * this runs unauthenticated, so partial matching would turn it into a way to
- * fish for other people's details. Only the fields the form itself needs
- * come back.
+ * A client in her address book by email or by their whole phone number.
+ * Bookings add people to the address book, so this covers anyone who has
+ * booked online as well as anyone she added herself.
  */
-export function findClientByContact(
-  value: string,
-): { name: string; email: string; phone: string } | null {
+export function findClientByContact(value: string): KnownContact | null {
   const trimmed = value.trim();
   if (trimmed.length < 5) return null;
 
-  const digits = trimmed.replace(/\D/g, "");
-
-  // A phone number only counts if they typed the whole thing.
-  if (digits.length >= 10) {
-    const byPhone = db
+  if (trimmed.includes("@")) {
+    const byEmail = db
       .prepare(
-        `SELECT name, email, phone FROM clients
-         WHERE REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?
-         LIMIT 1`,
+        `SELECT id, name, email, phone FROM clients
+         WHERE LOWER(email) = LOWER(?) AND email <> '' LIMIT 1`,
       )
-      .get(digits) as { name: string; email: string; phone: string } | undefined;
-    if (byPhone) return byPhone;
+      .get(trimmed) as KnownContact | undefined;
+    return byEmail ?? null;
   }
 
-  if (!trimmed.includes("@")) return null;
-
-  const byEmail = db
-    .prepare(
-      `SELECT name, email, phone FROM clients
-       WHERE LOWER(email) = LOWER(?) AND email <> '' LIMIT 1`,
-    )
-    .get(trimmed) as { name: string; email: string; phone: string } | undefined;
-
-  return byEmail ?? null;
+  // A phone number only counts if they typed the whole thing.
+  const phone = normalizePhone(trimmed);
+  if (phone.length < 10) return null;
+  const rows = db
+    .prepare(`SELECT id, name, email, phone FROM clients WHERE phone <> ''`)
+    .all() as KnownContact[];
+  return rows.find((r) => normalizePhone(r.phone) === phone) ?? null;
 }
 
 export function getClient(id: number): Client | undefined {

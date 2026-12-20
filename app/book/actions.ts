@@ -9,6 +9,13 @@ import {
   getMonthAvailability,
 } from "@/lib/bookings";
 import { intakeStatusFor } from "@/lib/intake-store";
+import {
+  getClientEmail,
+  requestLoginCode,
+  signOutClient,
+  verifyLoginCode,
+} from "@/lib/client-auth";
+import { discountForNextBooking } from "@/lib/loyalty";
 
 /**
  * Read-side helpers the booking client calls as the user moves through the
@@ -27,16 +34,62 @@ export async function fetchMonthAvailability(
   return getMonthAvailability(serviceSlug, year, month);
 }
 
-/**
- * Looks up a returning client so the last step arrives already filled in.
- * Returns null rather than an error when there's no match, so the page never
- * reports whether a given address is on file.
+/* ── Returning clients ───────────────────────────────────── */
+
+/*
+ * A returning client proves the email is theirs with a code sent to it, and
+ * only then sees what's on file. Nothing about a client is ever shown for an
+ * email or phone number that someone merely typed.
+ *
+ * A code is sent whether or not the email is on file, so the page never
+ * reveals who is a client. Verifying signs them in, the same as on the
+ * Account page, so their next booking skips this step.
  */
-export async function lookupReturningClient(
-  value: string,
-): Promise<{ name: string; email: string; phone: string } | null> {
-  if (typeof value !== "string" || value.length > 120) return null;
-  return findClientByContact(value);
+
+export type VerifiedClient = {
+  name: string;
+  email: string;
+  phone: string;
+  /** Loyalty money off this booking, if their reward is ready. */
+  reward: number;
+};
+
+export async function sendReturningCode(
+  rawEmail: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  if (!EMAIL_RE.test(email) || email.length > 200) {
+    return { ok: false, error: "Please enter a valid email." };
+  }
+  return requestLoginCode(email);
+}
+
+export async function verifyReturningCode(
+  rawEmail: string,
+  code: string,
+): Promise<{ ok: true; client: VerifiedClient } | { ok: false; error: string }> {
+  if (typeof rawEmail !== "string" || typeof code !== "string") {
+    return { ok: false, error: "That code isn't right. Please check it." };
+  }
+  const email = rawEmail.trim();
+  const result = await verifyLoginCode(email, code);
+  if (!result.ok) return result;
+
+  const client = findClientByContact(email);
+  return {
+    ok: true,
+    client: {
+      name: client?.name ?? "",
+      email: client?.email || email,
+      phone: client?.phone ?? "",
+      reward: discountForNextBooking(email),
+    },
+  };
+}
+
+/** "Not you?": signs this browser out, back to an empty form. */
+export async function forgetReturningClient(): Promise<void> {
+  await signOutClient();
 }
 
 export async function fetchSlots(
@@ -59,6 +112,8 @@ export type BookingFormState = {
   /** Why, so the confirmation can say something that makes sense. */
   intakeReason?: "never" | "expired" | "changed";
   serviceSlug?: string;
+  /** The "Booking as" card couldn't be used: show the fields instead. */
+  needsDetails?: boolean;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -70,9 +125,27 @@ export async function submitBooking(
   const serviceSlug = String(formData.get("service") ?? "");
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
+  let name = String(formData.get("name") ?? "").trim();
+  let email = String(formData.get("email") ?? "").trim();
+  let phone = String(formData.get("phone") ?? "").trim();
+
+  // "Booking as" a signed-in client: their details come from the file on
+  // the server, never from the page.
+  if (formData.get("useAccount") === "on") {
+    const signedIn = await getClientEmail();
+    const client = signedIn ? findClientByContact(signedIn) : null;
+    if (!signedIn || !client?.name || !client.phone) {
+      return {
+        status: "error",
+        message:
+          "Please check your details below. Your sign-in may have expired.",
+        needsDetails: true,
+      };
+    }
+    name = client.name;
+    email = client.email || signedIn;
+    phone = client.phone;
+  }
   const notes = String(formData.get("notes") ?? "").trim();
   const firstTime = formData.get("firstTime") === "on";
   const agreed = formData.get("agree") === "on";
