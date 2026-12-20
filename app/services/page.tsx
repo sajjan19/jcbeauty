@@ -135,20 +135,9 @@ export default function ServicesPage() {
                             <span className={styles.duration}>
                               {formatDuration(service.durationMinutes)}
                             </span>
-                            {/* The whole card books, through its own
-                                link: on the button's own link, hovering
-                                anywhere lit the button up. Hidden from
-                                keyboards and screen readers, which use
-                                the Book button. */}
                             <Link
                               href={`/book?service=${service.slug}`}
-                              className={styles.cardLink}
-                              tabIndex={-1}
-                              aria-hidden="true"
-                            />
-                            <Link
-                              href={`/book?service=${service.slug}`}
-                              className={`btn btn-outline btn-sm ${styles.bookLink}`}
+                              className="btn btn-outline btn-sm"
                               aria-label={`Book ${service.name}`}
                             >
                               Book

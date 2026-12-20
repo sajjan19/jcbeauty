@@ -15,54 +15,20 @@
   border-radius: var(--radius-lg);
   padding: var(--sp-6);
   scroll-margin-top: 150px;
-  transition: border-color 0.2s ease, transform 0.2s ease,
-    box-shadow 0.2s ease;
 }
 
-.row:hover {
-  border-color: var(--taupe);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-
-/* A link of its own covering the whole row, so the card is clickable
-   without nesting one link inside another, and without the Book button
-   lighting up wherever the pointer is. */
-.cardLink {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-}
-
-/* The Book button sits above that layer, so it has its own hover. */
-.bookLink {
-  position: relative;
-  z-index: 1;
-}
-
-/* The visible focus ring lands on the small button, so mark the whole row
-   as well when a keyboard lands on it. */
-.row:focus-within {
-  border-color: var(--taupe);
-  box-shadow: var(--shadow);
-}
+/* Only the Book button books, so the card itself doesn't lift or squeeze:
+   that would promise a click that does nothing. */
 
 .rowPopular {
   border-color: var(--taupe);
 }
 
-/* Announced but not bookable: no price column, and no lift, since a lift
-   would promise something to click. */
+/* Announced but not bookable: no price column. */
 .rowSoon {
   grid-template-columns: 1fr;
   background: transparent;
   border-style: dashed;
-}
-
-.rowSoon:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--border);
 }
 
 .rowSoon .summary {
@@ -114,12 +80,6 @@
 
 /* ── "More details" accordion ── */
 
-/* Above the card-wide link (.cardLink), so tapping the toggle
-   or the list opens details rather than booking. */
-.more {
-  position: relative;
-  z-index: 1;
-}
 
 .moreToggle {
   display: inline-flex;
@@ -220,7 +180,7 @@
     align-self: stretch;
   }
 
-  .aside .bookLink {
+  .aside .btn {
     margin-top: auto;
   }
 }
@@ -295,16 +255,3 @@
   }
 }
 
-/* Pressed: a slight squeeze, the same feel as the buttons but gentler,
-   since a card is bigger. In fast, back out at the normal pace. */
-.row:active:not(.rowSoon, :has(.more:active, .bookLink:active)) {
-  transform: scale(0.98);
-  transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease,
-    background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .row:active:not(.rowSoon, :has(.more:active, .bookLink:active)) {
-    transform: none;
-  }
-}
