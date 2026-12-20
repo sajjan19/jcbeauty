@@ -253,7 +253,8 @@ img {
   cursor: pointer;
   text-decoration: none;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease,
-    transform 0.18s ease;
+    transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn:hover:not(:disabled) {
@@ -261,8 +262,20 @@ img {
   border-color: var(--accent);
 }
 
+/* A quick squeeze while pressed, springing back on release. The way in is
+   faster than the way out, so it answers the finger straight away. */
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.95);
+  transition-duration: 0.18s, 0.18s, 0.18s, 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:active:not(:disabled) {
+    transform: none;
+    transition: background 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease;
+  }
 }
 
 .btn:disabled {
