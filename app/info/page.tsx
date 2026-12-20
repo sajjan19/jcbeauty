@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { careGuides, policies, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
-import {
-  CategoryIcon,
-  LineIcon,
-  PolicyIcon,
-  policyKind,
-} from "@/components/motifs";
+import { LineIcon, PolicyIcon, policyKind } from "@/components/motifs";
 import { SectionNav } from "@/components/section-nav";
+import { CareTabs } from "./care-tabs";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -28,11 +24,11 @@ const categoryLabel = (id: string) =>
   serviceCategories.find((c) => c.id === id)?.label ?? id;
 
 const sections = [
-  ...guides.map((g) => ({
-    id: g.category,
-    label: categoryLabel(g.category),
-    icon: <CategoryIcon category={g.category} size={20} />,
-  })),
+  {
+    id: "care",
+    label: "Before & after",
+    icon: <LineIcon name="browAndEye" size={20} />,
+  },
   {
     id: "policies",
     label: "Booking policies",
@@ -59,55 +55,21 @@ export default function InfoPage() {
             <SectionNav label="Info sections" groups={sections} />
 
             <div>
-              {/* One card per kind of service: what to do before, what after. */}
-              <div id="pre-appointment" className={styles.guides}>
-                {guides.map((guide) => (
-                  <section
-                    key={guide.category}
-                    id={guide.category}
-                    className={styles.block}
-                  >
-                    <p className={`eyebrow ${styles.guideLabel}`}>
-                      <CategoryIcon category={guide.category} size={24} />
-                      {categoryLabel(guide.category)}
-                    </p>
-                    <div className={styles.columns}>
-                      <div>
-                        <h3 className={styles.guideTitle}>
-                          Before your appointment
-                        </h3>
-                        <ul className={styles.checkList}>
-                          {guide.before.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div
-                        id={
-                          guide.category === "brows" ? "aftercare" : undefined
-                        }
-                      >
-                        <h3 className={styles.guideTitle}>After your appointment</h3>
-                        <ul className={styles.checkList}>
-                          {guide.after.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </section>
-                ))}
-                <div className={styles.questions}>
-                  <h3 className={styles.guideTitle}>Have questions?</h3>
-                  <p>
-                    Not sure if any of these guidelines apply to you? Send me a
-                    message before booking and I&apos;ll be happy to help.
-                  </p>
-                  <p>
-                    The first 24 hours after your appointment are especially
-                    important for protecting your results.
-                  </p>
-                </div>
+              <CareTabs
+                guides={guides.map((g) => ({
+                  category: g.category,
+                  label: categoryLabel(g.category),
+                  before: g.before,
+                  after: g.after,
+                }))}
+              />
+
+              <div className={styles.questions}>
+                <h3 className={styles.questionsTitle}>Have questions?</h3>
+                <p>
+                  Not sure if any of these guidelines apply to you? Send me a
+                  message before booking and I&apos;ll be happy to help.
+                </p>
               </div>
 
               <hr className="rule" />
@@ -117,20 +79,27 @@ export default function InfoPage() {
                 <p className="eyebrow">Booking policies</p>
                 <h2 className={styles.blockTitle}>A few things to know</h2>
                 <div className={styles.policyGrid}>
-                  {policies.map((policy) => (
-                    <div key={policy.title} className={styles.policy}>
-                      <h3 className={styles.policyTitle}>
-                        {policyKind(policy.title) && (
-                          <PolicyIcon
-                            kind={policyKind(policy.title)!}
-                            size={26}
-                          />
-                        )}
-                        {policy.title}
-                      </h3>
-                      <p className={styles.policyBody}>{policy.body}</p>
-                    </div>
-                  ))}
+                  {policies.map((policy) => {
+                    const kind = policyKind(policy.title);
+                    return (
+                      <div key={policy.title} className={styles.policy}>
+                        <h3 className={styles.policyTitle}>
+                          {kind && <PolicyIcon kind={kind} size={22} />}
+                          {policy.title}
+                        </h3>
+                        <p
+                          className={
+                            policy.figure.length > 7
+                              ? `${styles.policyFigure} ${styles.policyFigureWords}`
+                              : styles.policyFigure
+                          }
+                        >
+                          {policy.figure}
+                        </p>
+                        <p className={styles.policyBody}>{policy.body}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 

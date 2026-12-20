@@ -68,27 +68,64 @@
 
 .policyGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--sp-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
 }
 
+/* The one thing to remember, large; the detail underneath. */
 .policy {
-  border-left: 2px solid var(--sand);
-  padding-left: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
 }
 
 .policyTitle {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  font-size: 1.125rem;
-  margin: 0 0 var(--sp-2);
+  gap: var(--sp-2);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--slate);
+  margin: 0;
+}
+
+.policyFigure {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--accent);
+  margin: var(--sp-3) 0 var(--sp-3);
+}
+
+/* "Cash or e-transfer" is words, not a number: smaller so it fits. */
+.policyFigureWords {
+  font-size: 1.625rem;
+  line-height: 1.2;
 }
 
 .policyBody {
   font-size: 0.9375rem;
   color: var(--slate);
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .policyGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .policyFigure {
+    font-size: 2.125rem;
+  }
+
+  .policyFigureWords {
+    font-size: 1.5rem;
+  }
 }
 
 .faqs {
@@ -190,15 +227,145 @@
   max-width: 68ch;
 }
 
-.questions .guideTitle {
-  margin-top: 0;
-  margin-bottom: var(--sp-2);
+.questions p {
+  margin: 0;
 }
 
-.questions p {
+/* ── Care guide tabs ─────────────────────── */
+
+.care {
+  scroll-margin-top: 150px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--char);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.tab:hover {
+  border-color: var(--taupe);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--char);
+  border-color: var(--char);
+  color: var(--white);
+}
+
+.tab:focus-visible,
+.phaseButton:focus-visible,
+.nextLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Before / After: a two-part switch inside the card. */
+.phaseSwitch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  margin-bottom: var(--sp-5);
+  background: var(--bone);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.phaseButton {
+  min-width: 7rem;
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--slate);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.phaseButton[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--char);
+  box-shadow: 0 1px 2px rgba(22, 19, 15, 0.08);
+}
+
+.nextLink {
+  margin-top: var(--sp-6);
+  padding: var(--sp-2) 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.careNote {
+  margin: var(--sp-6) 0 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  font-size: 0.9375rem;
+  color: var(--slate);
+}
+
+.questions {
+  margin-top: var(--sp-6);
+}
+
+.questionsTitle {
+  font-size: 1.25rem;
   margin: 0 0 var(--sp-2);
 }
 
-.questions p:last-child {
-  margin-bottom: 0;
+@media (max-width: 560px) {
+  .tab {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.875rem;
+  }
+
+  .phaseSwitch {
+    display: grid;
+  }
+
+  .phaseButton {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 901px) {
+  .care {
+    scroll-margin-top: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .phaseButton {
+    transition: none;
+  }
 }

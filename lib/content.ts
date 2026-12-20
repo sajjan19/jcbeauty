@@ -416,22 +416,29 @@ export const deposit = {
   etransferEmail: business.email,
 };
 
-/** Shown on the info page and at the final booking step. */
+/**
+ * Shown on the info page and at the final booking step. `figure` is the one
+ * thing to remember, shown large on the info page's cards.
+ */
 export const policies = [
   {
     title: "Deposits",
+    figure: `$${deposit.amount}`,
     body: `A non-refundable $${deposit.amount} deposit is required to confirm your appointment.`,
   },
   {
     title: "Late arrivals",
+    figure: "15 min",
     body: "A 10-minute grace period is provided. Arrivals more than 15 minutes late will result in cancellation, and the deposit will be forfeited.",
   },
   {
     title: "Cancellations & rescheduling",
+    figure: "24 hrs",
     body: "Please provide at least 24 hours' notice to cancel or reschedule. Changes made with less than 24 hours' notice will result in the deposit being forfeited.",
   },
   {
     title: "Payment",
+    figure: "Cash or e-transfer",
     body: `Payment can be made by cash or e-transfer to ${business.email}. Please ensure payment is completed before leaving your appointment.`,
   },
 ];
