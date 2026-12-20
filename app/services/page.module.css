@@ -25,13 +25,19 @@
   box-shadow: var(--shadow);
 }
 
-/* The Book link stretches over the whole row, so the card is clickable
-   without nesting one link inside another. */
-.bookLink::after {
-  content: "";
+/* A link of its own covering the whole row, so the card is clickable
+   without nesting one link inside another, and without the Book button
+   lighting up wherever the pointer is. */
+.cardLink {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-lg);
+}
+
+/* The Book button sits above that layer, so it has its own hover. */
+.bookLink {
+  position: relative;
+  z-index: 1;
 }
 
 /* The visible focus ring lands on the small button, so mark the whole row
@@ -108,7 +114,7 @@
 
 /* ── "More details" accordion ── */
 
-/* Above the card-wide Book link (.bookLink::after), so tapping the toggle
+/* Above the card-wide link (.cardLink), so tapping the toggle
    or the list opens details rather than booking. */
 .more {
   position: relative;
