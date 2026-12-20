@@ -169,7 +169,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   background: var(--border);
@@ -201,7 +201,7 @@
 
 @media (max-width: 900px) {
   .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -533,4 +533,48 @@
 
 .textLink:hover {
   background: var(--shell);
+}
+
+/* ── Period as a dropdown on phones ── */
+
+.rangeSelect {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .presets {
+    display: none;
+  }
+
+  .rangeSelect {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 40px 0 14px;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--char);
+    background:
+      var(--white)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c534b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 14px center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .rangeBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.statLink {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.statLink:hover {
+  text-decoration: underline;
 }

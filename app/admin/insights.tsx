@@ -7,6 +7,7 @@ import {
   type RangePreset,
 } from "@/lib/insights";
 import { formatTime12 } from "@/lib/time";
+import { RangeSelect } from "./range-select";
 import styles from "./insights.module.css";
 
 const PRESETS: { preset: RangePreset; label: string }[] = [
@@ -50,6 +51,11 @@ export function InsightsTab({
     <div className={styles.wrap}>
       {/* ── Which dates ── */}
       <div className={styles.rangeBar}>
+        <RangeSelect
+          value={range.preset}
+          options={PRESETS}
+          className={styles.rangeSelect}
+        />
         <nav className={styles.presets} aria-label="Time period">
           {PRESETS.map((p) => (
             <Link
@@ -117,10 +123,19 @@ export function InsightsTab({
 
       <dl className={styles.stats}>
         <div>
-          <dt>Clients</dt>
+          <dt>Clients seen</dt>
+          <dd>{data.clients}</dd>
+        </div>
+        <div>
+          <dt>New clients</dt>
           <dd>
-            {data.clients}
-            {data.newClients > 0 && <span className={styles.statNote}> · {data.newClients} new</span>}
+            {data.newClientList.length > 0 ? (
+              <a href="#new-clients" className={styles.statLink}>
+                {data.newClientList.length}
+              </a>
+            ) : (
+              0
+            )}
           </dd>
         </div>
         <div>
@@ -312,6 +327,44 @@ export function InsightsTab({
           )}
         </section>
       </div>
+
+      {/* ── New clients ── */}
+      <section className={styles.card} id="new-clients">
+        <h3 className={styles.cardTitle}>
+          New clients <span className={styles.count}>{data.newClientList.length}</span>
+        </h3>
+        <p className={styles.cardHint}>
+          People whose first appointment with you falls in this period,
+          including first visits still to come.
+        </p>
+        {data.newClientList.length === 0 ? (
+          <p className={styles.empty}>No new clients in this period.</p>
+        ) : (
+          <ul className={styles.clientList}>
+            {data.newClientList.map((c) => (
+              <li key={c.name + c.firstDate} className={styles.followRow}>
+                <span className={styles.followMain}>
+                  <span className={styles.rankName}>{c.name}</span>
+                  <span className={styles.rankSub}>
+                    First: {c.firstService}, {shortDate(c.firstDate).replace(/, \d{4}$/, "")}
+                    {" · "}
+                    {c.visits === 0
+                      ? "not in yet"
+                      : c.visits === 1
+                        ? c.booked ? "1 visit, booked again" : "1 visit, not rebooked"
+                        : `${c.visits} visits`}
+                  </span>
+                </span>
+                {c.phone && (
+                  <a className={styles.textLink} href={`sms:${c.phone.replace(/[^\d+]/g, "")}`}>
+                    Text
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* ── Which ones ── */}
       <section className={styles.card}>

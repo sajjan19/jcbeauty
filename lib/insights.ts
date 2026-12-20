@@ -127,6 +127,15 @@ export type Insights = {
   weekdays: { day: string; appointments: number; earned: number }[];
   /** Regulars who haven't been back in a while and have nothing booked. */
   followUps: FollowUp[];
+  /** Clients whose very first visit falls in this period, newest first. */
+  newClientList: {
+    name: string;
+    phone: string;
+    firstDate: string;
+    firstService: string;
+    visits: number;
+    booked: boolean;
+  }[];
   /** Confirmed, already happened, after discounts. */
   earned: number;
   done: number;
@@ -329,9 +338,34 @@ export function getInsights(range: Range): Insights {
     .sort((a, b) => b.visits - a.visits || a.daysSince - b.daysSince)
     .slice(0, 8);
 
+  // ── New: their first ever appointment (done or booked) is in this period ──
+  const firsts = new Map<string, Booking>();
+  for (const b of all) {
+    if (b.status === "cancelled") continue;
+    const key = personKey(b);
+    const seen = firsts.get(key);
+    if (!seen || b.date < seen.date || (b.date === seen.date && b.start_minutes < seen.start_minutes)) {
+      firsts.set(key, b);
+    }
+  }
+  const visitCount = new Map<string, number>();
+  for (const b of doneEver) visitCount.set(personKey(b), (visitCount.get(personKey(b)) ?? 0) + 1);
+  const newClientList = [...firsts.entries()]
+    .filter(([, b]) => b.date >= range.from && b.date <= range.to)
+    .map(([key, b]) => ({
+      name: b.client_name,
+      phone: b.phone,
+      firstDate: b.date,
+      firstService: b.service_name,
+      visits: visitCount.get(key) ?? 0,
+      booked: upcomingKeys.has(key),
+    }))
+    .sort((a, b) => b.firstDate.localeCompare(a.firstDate));
+
   return {
     range,
     previous,
+    newClientList,
     returningClients,
     weekdays,
     followUps,
