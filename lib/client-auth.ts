@@ -5,11 +5,19 @@ import { cookies } from "next/headers";
 import { db } from "./db";
 import { business } from "./content";
 import { escapeHtml, sendEmail } from "./email";
+import { findClientByContact } from "./bookings";
+import { sendSms, toE164 } from "./sms";
 
 /**
- * Client sign-in: no passwords. A client types their email, gets a 6-digit
- * code, types it back, and stays signed in on that device.
+ * Client sign-in: no passwords. A client types their email or phone
+ * number, gets a 6-digit code (by email or by text), types it back, and
+ * stays signed in on that device.
  *
+ * - A phone number only gets a text if it's on file with an email, since
+ *   an account is their email. Otherwise nothing is sent, but the page
+ *   says the same either way, so it never gives away who's a client.
+ * - At most 60 texts an hour across the whole site, so the form can't be
+ *   used to run up her Twilio bill.
  * - Codes last 10 minutes, work once, and lock after 5 wrong guesses.
  * - At most 5 codes per email per hour, so the form can't be used to
  *   flood someone's inbox.
@@ -31,17 +39,35 @@ const hash = (value: string) =>
 
 export const normaliseEmail = (email: string) => email.trim().toLowerCase();
 
+const MAX_TEXTS_PER_HOUR = 60;
+
+/** True when what they typed is a phone number rather than an email. */
+export function looksLikePhone(value: string): boolean {
+  return !value.includes("@") && toE164(value) !== null;
+}
+
+/**
+ * Where codes for what they typed are filed: the email itself, or
+ * "tel:+16045550123" for a phone number.
+ */
+function codeKey(identifier: string): string {
+  return looksLikePhone(identifier)
+    ? `tel:${toE164(identifier)}`
+    : normaliseEmail(identifier);
+}
+
 export async function requestLoginCode(
-  rawEmail: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const email = normaliseEmail(rawEmail);
+  identifier: string,
+): Promise<{ ok: true; via: "email" | "text" } | { ok: false; error: string }> {
+  const byText = looksLikePhone(identifier);
+  const key = codeKey(identifier);
   const now = Date.now();
 
   const recent = db
     .prepare(
       `SELECT COUNT(*) AS n FROM login_codes WHERE email = ? AND created_at > ?`,
     )
-    .get(email, now - 3_600_000) as { n: number };
+    .get(key, now - 3_600_000) as { n: number };
   if (recent.n >= MAX_CODES_PER_HOUR) {
     return {
       ok: false,
@@ -49,12 +75,45 @@ export async function requestLoginCode(
     };
   }
 
+  // A number not on file gets nothing, and is told the same as one that is.
+  let account: string | null = null;
+  if (byText) {
+    const client = findClientByContact(identifier);
+    account = client?.email ? normaliseEmail(client.email) : null;
+    if (!account) return { ok: true, via: "text" };
+
+    const texts = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM login_codes WHERE email LIKE 'tel:%' AND created_at > ?`,
+      )
+      .get(now - 3_600_000) as { n: number };
+    if (texts.n >= MAX_TEXTS_PER_HOUR) {
+      return {
+        ok: false,
+        error: "Texts are busy right now. Please use your email instead.",
+      };
+    }
+  }
+
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
   db.prepare(
     `INSERT INTO login_codes (email, code_hash, expires_at, created_at)
      VALUES (?, ?, ?, ?)`,
-  ).run(email, hash(`${email}:${code}`), now + CODE_MINUTES * 60_000, now);
+  ).run(key, hash(`${key}:${code}`), now + CODE_MINUTES * 60_000, now);
 
+  if (byText) {
+    const sent = await sendSms(
+      identifier,
+      `Your ${business.name} code is ${code}. It works for ${CODE_MINUTES} minutes.\n\n` +
+        // Lets a phone offer the code above the keyboard on this site.
+        `@jcbeautylounge.ca #${code}`,
+    );
+    return sent.ok
+      ? { ok: true, via: "text" }
+      : { ok: false, error: "The text couldn't be sent. Please use your email instead." };
+  }
+
+  const email = key;
   const sent = await sendEmail({
     to: email,
     subject: `Your ${business.name} sign-in code: ${code}`,
@@ -70,15 +129,19 @@ export async function requestLoginCode(
       `<p>${escapeHtml(business.name)}</p></div>`,
   });
   return sent.ok
-    ? { ok: true }
+    ? { ok: true, via: "email" }
     : { ok: false, error: "The code couldn't be sent. Please try again later." };
 }
 
+/**
+ * Checks a code. On success signs them in, and says which account (email)
+ * that is, since a phone number signs them in to the email on file.
+ */
 export async function verifyLoginCode(
-  rawEmail: string,
+  identifier: string,
   rawCode: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const email = normaliseEmail(rawEmail);
+): Promise<{ ok: true; email: string } | { ok: false; error: string }> {
+  const key = codeKey(identifier);
   const code = rawCode.replace(/\D/g, "");
   const now = Date.now();
 
@@ -88,7 +151,7 @@ export async function verifyLoginCode(
        WHERE email = ? AND used = 0 AND expires_at > ?
        ORDER BY created_at DESC LIMIT 1`,
     )
-    .get(email, now) as
+    .get(key, now) as
     | { id: number; code_hash: string; attempts: number }
     | undefined;
 
@@ -100,12 +163,23 @@ export async function verifyLoginCode(
   }
 
   const expected = Buffer.from(row.code_hash);
-  const given = Buffer.from(hash(`${email}:${code}`));
+  const given = Buffer.from(hash(`${key}:${code}`));
   if (!crypto.timingSafeEqual(expected, given)) {
     db.prepare(`UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?`).run(
       row.id,
     );
     return { ok: false, error: "That code isn't right. Please check it." };
+  }
+
+  // A phone number signs in to the email it's on file with, looked up again
+  // now in case it changed in the last few minutes.
+  let email = key;
+  if (key.startsWith("tel:")) {
+    const client = findClientByContact(identifier);
+    if (!client?.email) {
+      return { ok: false, error: "That code has expired. Please ask for a new one." };
+    }
+    email = normaliseEmail(client.email);
   }
 
   db.prepare(`UPDATE login_codes SET used = 1 WHERE id = ?`).run(row.id);
@@ -124,7 +198,7 @@ export async function verifyLoginCode(
     path: "/",
     maxAge: CLIENT_COOKIE_MAX_AGE,
   });
-  return { ok: true };
+  return { ok: true, email };
 }
 
 /** The signed-in client's email, or null. */

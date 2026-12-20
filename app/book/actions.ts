@@ -11,6 +11,7 @@ import {
 import { intakeStatusFor } from "@/lib/intake-store";
 import {
   getClientEmail,
+  looksLikePhone,
   requestLoginCode,
   signOutClient,
   verifyLoginCode,
@@ -55,14 +56,15 @@ export type VerifiedClient = {
   reward: number;
 };
 
+/** Email or mobile number; the code goes by email or by text to match. */
 export async function sendReturningCode(
-  rawEmail: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
-  if (!EMAIL_RE.test(email) || email.length > 200) {
-    return { ok: false, error: "Please enter a valid email." };
+  rawIdentifier: string,
+): Promise<{ ok: true; via: "email" | "text" } | { ok: false; error: string }> {
+  const value = typeof rawIdentifier === "string" ? rawIdentifier.trim() : "";
+  if (!looksLikePhone(value) && (!EMAIL_RE.test(value) || value.length > 200)) {
+    return { ok: false, error: "Please enter your email or a 10-digit mobile number." };
   }
-  return requestLoginCode(email);
+  return requestLoginCode(value);
 }
 
 export async function verifyReturningCode(
@@ -72,10 +74,11 @@ export async function verifyReturningCode(
   if (typeof rawEmail !== "string" || typeof code !== "string") {
     return { ok: false, error: "That code isn't right. Please check it." };
   }
-  const email = rawEmail.trim();
-  const result = await verifyLoginCode(email, code);
+  const result = await verifyLoginCode(rawEmail.trim(), code);
   if (!result.ok) return result;
 
+  // A phone number signs them in to the email it's on file with.
+  const email = result.email;
   const client = findClientByContact(email);
   return {
     ok: true,

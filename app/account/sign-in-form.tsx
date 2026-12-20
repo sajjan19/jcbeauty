@@ -16,16 +16,27 @@ export function SignInForm() {
         <>
           <h2 className={styles.signInTitle}>Sign in</h2>
           <p className={styles.signInHint}>
-            Type your email and I&apos;ll send you a code. No password needed,
-            and you&apos;ll stay signed in on this device.
+            Type your email or mobile number and I&apos;ll send you a code. No
+            password needed, and you&apos;ll stay signed in on this device.
           </p>
         </>
       ) : (
         <>
-          <h2 className={styles.signInTitle}>Check your email</h2>
+          <h2 className={styles.signInTitle}>
+            {state.via === "text" ? "Check your messages" : "Check your email"}
+          </h2>
           <p className={styles.signInHint}>
-            I&apos;ve sent a 6-digit code to <strong>{state.email}</strong>. It
-            works for 10 minutes.
+            {state.via === "text" ? (
+              <>
+                If <strong>{state.email}</strong> is the number I have for you,
+                a 6-digit code is on its way by text. It works for 10 minutes.
+              </>
+            ) : (
+              <>
+                I&apos;ve sent a 6-digit code to <strong>{state.email}</strong>.
+                It works for 10 minutes.
+              </>
+            )}
           </p>
         </>
       )}
@@ -40,13 +51,15 @@ export function SignInForm() {
         {state.step === "email" ? (
           <>
             <label className="field">
-              <span className="label">Email</span>
+              <span className="label">Email or mobile number</span>
               <input
                 className="input"
                 name="email"
-                type="email"
+                type="text"
                 inputMode="email"
-                autoComplete="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 defaultValue={state.email ?? ""}
                 required
                 autoFocus
@@ -59,7 +72,7 @@ export function SignInForm() {
               className="btn btn-block"
               disabled={pending}
             >
-              {pending ? "Sending…" : "Email me a code"}
+              {pending ? "Sending…" : "Send me a code"}
             </button>
           </>
         ) : (
@@ -107,7 +120,7 @@ export function SignInForm() {
                 formNoValidate
                 disabled={pending}
               >
-                Use a different email
+                Use a different email or number
               </button>
             </div>
           </>

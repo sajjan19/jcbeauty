@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import {
+  looksLikePhone,
   requestLoginCode,
   signOutClient,
   verifyLoginCode,
@@ -9,7 +10,10 @@ import {
 
 export type SignInState = {
   step: "email" | "code";
+  /** What they typed: an email or a mobile number. */
   email?: string;
+  /** How the code went, for the wording on the code step. */
+  via?: "email" | "text";
   error?: string;
 };
 
@@ -29,23 +33,28 @@ export async function signIn(
   if (intent === "restart") return { step: "email" };
 
   if (intent === "send" || intent === "resend") {
-    if (!EMAIL_RE.test(email) || email.length > 200) {
-      return { step: "email", email, error: "Please enter a valid email." };
+    if (!looksLikePhone(email) && (!EMAIL_RE.test(email) || email.length > 200)) {
+      return {
+        step: "email",
+        email,
+        error: "Please enter your email or a 10-digit mobile number.",
+      };
     }
     const sent = await requestLoginCode(email);
     if (!sent.ok) {
       return {
         step: intent === "resend" ? "code" : "email",
         email,
+        via: prev.via,
         error: sent.error,
       };
     }
-    return { step: "code", email };
+    return { step: "code", email, via: sent.via };
   }
 
   const code = String(formData.get("code") ?? "");
   const result = await verifyLoginCode(email, code);
-  if (!result.ok) return { step: "code", email, error: result.error };
+  if (!result.ok) return { step: "code", email, via: prev.via, error: result.error };
 
   redirect("/account");
 }

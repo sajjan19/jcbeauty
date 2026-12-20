@@ -89,6 +89,7 @@ export function BookingFlow({
 
   // The code sign-in for "I've booked before".
   const [codeStep, setCodeStep] = useState<"email" | "code">("email");
+  const [codeVia, setCodeVia] = useState<"email" | "text">("email");
   const [signInEmail, setSignInEmail] = useState("");
   const [code, setCode] = useState("");
   const [signInError, setSignInError] = useState<string | null>(null);
@@ -158,6 +159,7 @@ export function BookingFlow({
       const result = await sendReturningCode(signInEmail);
       if (result.ok) {
         setCode("");
+        setCodeVia(result.via);
         setCodeStep("code");
       } else {
         setSignInError(result.error);
@@ -309,14 +311,17 @@ export function BookingFlow({
                   <>
                     <div className={styles.lookupRow}>
                       <label className="field">
-                        <span className="label">Your email</span>
+                        <span className="label">Email or mobile number</span>
                         <input
                           className="input"
-                          type="email"
+                          type="text"
+                          inputMode="email"
                           value={signInEmail}
                           onChange={(e) => setSignInEmail(e.target.value)}
-                          placeholder="you@example.com"
-                          autoComplete="email"
+                          placeholder="you@example.com or 604 555 0123"
+                          autoComplete="username"
+                          autoCapitalize="none"
+                          spellCheck={false}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
@@ -335,8 +340,8 @@ export function BookingFlow({
                       </button>
                     </div>
                     <p className={styles.stepHint}>
-                      I&apos;ll email you a 6-digit code, so only you can see
-                      your details.
+                      I&apos;ll send you a 6-digit code by email or text, so only
+                      you can see your details.
                     </p>
                   </>
                 ) : (
@@ -344,7 +349,9 @@ export function BookingFlow({
                     <div className={styles.lookupRow}>
                       <label className="field">
                         <span className="label">
-                          Code sent to {signInEmail}
+                          {codeVia === "text"
+                            ? `Code texted to ${signInEmail}`
+                            : `Code sent to ${signInEmail}`}
                         </span>
                         <input
                           className="input"
@@ -373,7 +380,9 @@ export function BookingFlow({
                       </button>
                     </div>
                     <p className={styles.stepHint}>
-                      Not there? Check your junk folder, or{" "}
+                      {codeVia === "text"
+                        ? "Not there? Check the number is the one I have for you, or "
+                        : "Not there? Check your junk folder, or "}
                       <button
                         type="button"
                         className={styles.textButton}
@@ -391,7 +400,7 @@ export function BookingFlow({
                           setSignInError(null);
                         }}
                       >
-                        use a different email
+                        use a different email or number
                       </button>
                     </p>
                   </>
