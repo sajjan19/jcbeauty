@@ -493,7 +493,7 @@ export const gallery: GalleryItem[] = [
     // The tile always shows the finished result; the before is revealed on tap.
     src: "/gallery/brow-shaping-after.jpg",
     alt: "A client's brow after shaping, with a clean arch and a defined edge",
-    caption: "Brow Shaping",
+    caption: "Brow Sculpt",
     pair: {
       aspect: 929 / 700,
       before: {
