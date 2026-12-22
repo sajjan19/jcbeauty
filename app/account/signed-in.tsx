@@ -7,7 +7,9 @@ import { clientOffers } from "@/lib/promotions";
 import { touchUpsToShow, type TouchUp } from "@/lib/touch-ups";
 import { CategoryIcon } from "@/components/motifs";
 import { InstallApp } from "@/components/install-app";
+import { NotifyToggle } from "@/components/notify-toggle";
 import { Logo } from "@/components/logo";
+import { pushConfigured, pushPublicKey } from "@/lib/push";
 import { signOut } from "./actions";
 import styles from "./page.module.css";
 
@@ -115,6 +117,7 @@ export function SignedIn({
             </p>
 
             <InstallApp />
+            <NotifyToggle publicKey={pushConfigured() ? pushPublicKey() : ""} />
           </div>
 
           {/* ── Appointments ─────────────────── */}

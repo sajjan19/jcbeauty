@@ -74,3 +74,39 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* ── Notifications card (components/notify-toggle.tsx) ── */
+
+.bell {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--shell);
+  color: var(--accent);
+}
+
+.bell + .body .text {
+  margin-bottom: var(--sp-3);
+}
+
+.textButton {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--stone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0 0 var(--sp-3);
+  font-size: 0.875rem;
+  color: var(--danger);
+}

@@ -8,7 +8,9 @@ import { escapeHtml, sendEmail } from "./email";
 import { intakeStatusFor } from "./intake-store";
 import { loyalty, loyaltyFor } from "./loyalty";
 import { bestPromotion } from "./promotions";
-import { addDays, formatDateLong, formatTime12, studioNow } from "./time";
+import { sendPushTo, type PushMessage } from "./push";
+import { db } from "./db";
+import { addDays, formatDateLong, formatDateShort, formatTime12, studioNow } from "./time";
 import { visitUrl } from "./visit-link";
 
 /**
@@ -72,6 +74,8 @@ export async function sendBookingEmail(
         ? [booking]
         : visitOf(booking);
     const merged = mergeVisit(visit);
+    // The same news on their phone, if they've turned notifications on.
+    await notifyOnce(kind, merged, visit[0].id);
     const c = content(kind, merged, visit);
     const firstName = booking.client_name.split(" ")[0] || "there";
 
@@ -94,6 +98,68 @@ export async function sendBookingEmail(
   } catch (err) {
     console.error(`Booking email (${kind}) failed:`, err);
     return false;
+  }
+}
+
+/* ── Notifications ─────────────────────────────────────────────────── */
+
+/** What shows on their lock screen, for the kinds worth a buzz. */
+function notification(kind: BookingEmailKind, b: Booking): PushMessage | null {
+  const when = `${formatDateShort(b.date)} at ${formatTime12(b.start_minutes)}`;
+  switch (kind) {
+    case "confirmed":
+      return {
+        title: "Your appointment is confirmed",
+        body: `${b.service_name}, ${when}. See you then!`,
+        url: "/account",
+        tag: `booking-${b.id}`,
+      };
+    case "reminder":
+      return {
+        title: `See you tomorrow at ${formatTime12(b.start_minutes)}`,
+        body: `${b.service_name} with Japman.`,
+        url: "/account",
+        tag: `booking-${b.id}`,
+      };
+    case "cancelled":
+      return {
+        title: "Appointment cancelled",
+        body: `${b.service_name}, ${when}. Tap to book another time.`,
+        url: "/book",
+        tag: `booking-${b.id}`,
+      };
+    case "touchup": {
+      const guide = careGuideFor(b.service_slug);
+      const name = guide?.touchUpName ?? "next appointment";
+      return {
+        title: `Time for your ${name}?`,
+        body: `Your last ${b.service_name} was on ${formatDateShort(b.date)}. Tap to book.`,
+        url: `/book?service=${b.service_slug}`,
+        tag: `touchup-${b.service_slug}`,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Sends the notification at most once per visit and kind, whatever happens
+ * to the email (which is retried on its own if it fails).
+ */
+async function notifyOnce(kind: BookingEmailKind, b: Booking, visitId: number) {
+  const message = notification(kind, b);
+  if (!message || !b.email) return;
+  try {
+    const claimed = db
+      .prepare(
+        `INSERT OR IGNORE INTO booking_emails (booking_id, kind, sent_at) VALUES (?, ?, ?)`,
+      )
+      .run(visitId, `push-${kind}`, Date.now());
+    if (claimed.changes === 0) return;
+    await sendPushTo(b.email, message);
+  } catch (err) {
+    console.error(`Notification (${kind}) failed:`, err);
   }
 }
 

@@ -7,6 +7,7 @@ import {
   type Promotion,
 } from "@/lib/promotions";
 import { formatDateShort, studioNow } from "@/lib/time";
+import { pushClientCount, pushConfigured } from "@/lib/push";
 import { OfferActions, OfferForm } from "./offer-form";
 import styles from "./offers.module.css";
 
@@ -37,6 +38,8 @@ export function OffersTab() {
     category: s.category,
   }));
 
+  const notifiable = pushConfigured() ? pushClientCount() : 0;
+
   const list = (title: string, items: Promotion[], state: "live" | "soon" | "over") =>
     items.length > 0 && (
       <section className={styles.listBlock}>
@@ -57,9 +60,12 @@ export function OffersTab() {
                     {u
                       ? `Booked ${u.n} ${u.n === 1 ? "time" : "times"}, $${u.off} off in total`
                       : "Not booked yet"}
+                    {p.announced_at ? " · Clients notified" : ""}
                   </span>
                 </span>
-                <OfferActions id={p.id} title={p.title} live={state !== "over"} />
+                <OfferActions id={p.id} title={p.title} live={state !== "over"}
+                  notifyCount={state !== "over" && !p.announced_at ? notifiable : 0}
+                />
               </li>
             );
           })}

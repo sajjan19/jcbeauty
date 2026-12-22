@@ -120,6 +120,7 @@ export function InstallApp() {
             <li>
               Tap <strong>Add</strong>
             </li>
+            <li>Open it from there to turn on appointment notifications</li>
           </ol>
         ) : (
           <p className={styles.text}>

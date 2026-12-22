@@ -59,6 +59,7 @@ export function SignInForm() {
                 inputMode="email"
                 autoComplete="username"
                 autoCapitalize="none"
+                autoCorrect="off"
                 spellCheck={false}
                 defaultValue={state.email ?? ""}
                 required

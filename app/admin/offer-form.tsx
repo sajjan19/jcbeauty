@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { removeOffer, saveOffer, stopOffer, type OfferFormState } from "./promo-actions";
+import { announceOffer, removeOffer, saveOffer, stopOffer, type OfferFormState } from "./promo-actions";
 import styles from "./offers.module.css";
 
 type ServiceOption = { slug: string; name: string; price: number; category: string };
@@ -166,10 +166,36 @@ export function OfferForm({
 }
 
 /** End (from today) or delete, on each offer in the list. */
-export function OfferActions({ id, title, live }: { id: number; title: string; live: boolean }) {
+export function OfferActions({
+  id,
+  title,
+  live,
+  notifyCount,
+}: {
+  id: number;
+  title: string;
+  live: boolean;
+  /** Clients who would be notified; 0 hides the button. */
+  notifyCount: number;
+}) {
   const [pending, start] = useTransition();
   return (
     <div className={styles.rowActions}>
+      {notifyCount > 0 && (
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          disabled={pending}
+          onClick={() => {
+            const who = `${notifyCount} ${notifyCount === 1 ? "client" : "clients"}`;
+            if (confirm(`Send a notification about “${title}” to ${who}? This can only be done once.`)) {
+              start(() => announceOffer(id));
+            }
+          }}
+        >
+          Notify clients
+        </button>
+      )}
       {live && (
         <button
           type="button"

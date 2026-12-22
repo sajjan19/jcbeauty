@@ -115,3 +115,44 @@ async function cacheFirst(request) {
   if (response.ok) cache.put(request, response.clone());
   return response;
 }
+
+/* ── Notifications (sent by lib/push.ts) ── */
+
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch {
+    // Not ours to read: show the plain fallback below.
+  }
+  // Something must always be shown, or iPhone takes the permission away.
+  event.waitUntil(
+    self.registration.showNotification(message.title || "JC Beauty", {
+      body: message.body || "Open the app to see what's new.",
+      icon: "/icons/site-180.png",
+      tag: message.tag,
+      data: { url: message.url || "/account" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/account", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of open) {
+        try {
+          await client.focus();
+          await client.navigate(target.href);
+          return;
+        } catch {
+          // This window can't be moved: try the next, or open a new one.
+        }
+      }
+      await self.clients.openWindow(target.href);
+    })(),
+  );
+});

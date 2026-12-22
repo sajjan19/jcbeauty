@@ -327,6 +327,7 @@ export function BookingFlow({
                           placeholder="you@example.com or 604 555 0123"
                           autoComplete="username"
                           autoCapitalize="none"
+                          autoCorrect="off"
                           spellCheck={false}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {

@@ -3,8 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { services } from "@/lib/content";
-import { createPromotion, deletePromotion, endPromotion } from "@/lib/promotions";
-import { addDays, studioNow } from "@/lib/time";
+import {
+  claimAnnouncement,
+  createPromotion,
+  deletePromotion,
+  endPromotion,
+  listPromotions,
+  promoServices,
+  promoValue,
+  slugsOf,
+} from "@/lib/promotions";
+import { pushConfigured, sendPushToAll } from "@/lib/push";
+import { addDays, formatDateShort, studioNow } from "@/lib/time";
 
 export type OfferFormState = { error?: string; done?: string };
 
@@ -78,4 +88,21 @@ export async function removeOffer(id: number): Promise<void> {
   deletePromotion(id);
   revalidatePath("/admin");
   revalidatePath("/services");
+}
+
+/** Notifies every client who has notifications on about an offer, once. */
+export async function announceOffer(id: number): Promise<void> {
+  await requireAdmin();
+  const offer = listPromotions().find((p) => p.id === id);
+  if (!offer || offer.ends < studioNow().date || !pushConfigured()) return;
+  if (!claimAnnouncement(id)) return;
+
+  const slugs = slugsOf(offer);
+  await sendPushToAll({
+    title: offer.title,
+    body: `${promoValue(offer)} ${promoServices(offer)}, for appointments until ${formatDateShort(offer.ends)}. Tap to book.`,
+    url: slugs.length === 1 ? `/book?service=${slugs[0]}` : "/book",
+    tag: `offer-${id}`,
+  });
+  revalidatePath("/admin");
 }

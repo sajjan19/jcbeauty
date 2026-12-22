@@ -35,6 +35,8 @@ export type Promotion = {
   starts: string;
   ends: string;
   created_at: number;
+  /** When clients were last sent a notification about it. */
+  announced_at: number | null;
 };
 
 export function listPromotions(): Promotion[] {
@@ -159,6 +161,18 @@ export function createPromotion(input: PromotionInput): number {
 /** Stops an offer from today onwards; appointments already booked keep it. */
 export function endPromotion(id: number, yesterday: string): void {
   db.prepare(`UPDATE promotions SET ends = MIN(ends, ?) WHERE id = ?`).run(yesterday, id);
+}
+
+/**
+ * Marks an offer as announced. False if it already was, so two taps can't
+ * send it twice.
+ */
+export function claimAnnouncement(id: number): boolean {
+  return (
+    db
+      .prepare(`UPDATE promotions SET announced_at = ? WHERE id = ? AND announced_at IS NULL`)
+      .run(Date.now(), id).changes === 1
+  );
 }
 
 export function deletePromotion(id: number): void {

@@ -2,11 +2,17 @@
 
 import { redirect } from "next/navigation";
 import {
+  getClientEmail,
   looksLikePhone,
   requestLoginCode,
   signOutClient,
   verifyLoginCode,
 } from "@/lib/client-auth";
+import {
+  removePushSubscription,
+  savePushSubscription,
+  validSubscription,
+} from "@/lib/push";
 
 export type SignInState = {
   step: "email" | "code";
@@ -62,4 +68,22 @@ export async function signIn(
 export async function signOut() {
   await signOutClient();
   redirect("/account");
+}
+
+/* ── Notifications ─────────────────────────────────────────────────── */
+
+/** Saves this phone for notifications, for whoever is signed in. */
+export async function savePushSubscriptionAction(sub: unknown): Promise<{ ok: boolean }> {
+  const email = await getClientEmail();
+  const valid = validSubscription(sub);
+  if (!email || !valid) return { ok: false };
+  savePushSubscription(email, valid);
+  return { ok: true };
+}
+
+/** Stops notifications to this phone. */
+export async function removePushSubscriptionAction(endpoint: string): Promise<void> {
+  const email = await getClientEmail();
+  if (!email || typeof endpoint !== "string") return;
+  removePushSubscription(email, endpoint);
 }

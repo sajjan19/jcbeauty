@@ -199,6 +199,24 @@ function connect(): Database.Database {
     )
   `);
 
+  // When Japman last sent a notification about an offer (null: never).
+  const promoColumns = db.prepare(`PRAGMA table_info(promotions)`).all() as { name: string }[];
+  if (!promoColumns.some((c) => c.name === "announced_at")) {
+    db.exec(`ALTER TABLE promotions ADD COLUMN announced_at INTEGER`);
+  }
+
+  // Phones that said yes to notifications, one row per phone. See lib/push.ts.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      endpoint    TEXT PRIMARY KEY,
+      email       TEXT NOT NULL,
+      p256dh      TEXT NOT NULL,
+      auth        TEXT NOT NULL,
+      created_at  INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS push_subscriptions_email ON push_subscriptions (email);
+  `);
+
   // First run after this table appeared: seed it from whoever has booked.
   const clientCount = db
     .prepare(`SELECT COUNT(*) AS n FROM clients`)
