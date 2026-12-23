@@ -78,8 +78,13 @@
   margin: 0 0 var(--sp-3);
 }
 
-/* ── "More details" accordion ── */
+/* "More details" and "How it works" share a line. The link is laid over the
+   accordion's first line, so the opened list still gets the full width. */
+.links {
+  position: relative;
+}
 
+/* ── "More details" accordion ── */
 
 .moreToggle {
   display: inline-flex;
@@ -118,8 +123,12 @@
 }
 
 .how {
-  display: inline-block;
-  padding: var(--sp-2) 0;
+  position: absolute;
+  top: 0;
+  left: 7.5rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 0.9375rem;
 }
 
@@ -168,6 +177,7 @@
 .duration {
   font-size: 0.875rem;
   color: var(--stone);
+  white-space: nowrap;
 }
 
 /* Tall enough to tap comfortably. "btn" is a global class, so it needs
@@ -181,7 +191,7 @@
 }
 
 /* Tablets and computers: the price column runs the card's full height and
-   the Book button sits at the bottom, level with "See how it works",
+   the Book button sits at the bottom, level with "More details",
    whether the description takes one line or two. */
 @media (min-width: 721px) {
   .aside {
@@ -194,20 +204,39 @@
 }
 
 @media (max-width: 720px) {
+  .list {
+    gap: var(--sp-4);
+  }
+
   .row {
     grid-template-columns: 1fr;
-    gap: var(--sp-5);
+    gap: var(--sp-2);
+    padding: var(--sp-5);
+  }
+
+  .head {
+    margin-bottom: var(--sp-2);
+  }
+
+  .summary {
+    margin-bottom: var(--sp-1);
+    line-height: 1.5;
+  }
+
+  .price {
+    font-size: 2rem;
   }
 
   .aside {
     flex-direction: row;
     align-items: baseline;
-    justify-content: space-between;
+    gap: var(--sp-2);
     width: 100%;
     text-align: left;
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--border);
-    order: 2;
+  }
+
+  .aside :global(.btn) {
+    margin-left: auto;
   }
 }
 
