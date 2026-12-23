@@ -57,7 +57,8 @@ export function getHours(): WeeklyHours {
 
 /**
  * The week with days in a row that share the same hours put together:
- * "Every day", "Monday to Friday", "Saturday".
+ * "Every day", or "Sun", "Mon to Fri", "Sat". Day names are only written in
+ * full when no days are grouped, so a row always fits on one line.
  */
 export function groupedHours(): { label: string; hours: DayHours }[] {
   const week = getHours();
@@ -75,13 +76,16 @@ export function groupedHours(): { label: string; hours: DayHours }[] {
       runs.push({ from: day, to: day, hours });
     }
   }
+  const grouped = runs.length < 7;
+  const name = (day: number) =>
+    grouped ? dayNames[day].slice(0, 3) : dayNames[day];
   return runs.map(({ from, to, hours }) => ({
     label:
       from === 0 && to === 6
         ? "Every day"
         : from === to
-          ? dayNames[from]
-          : `${dayNames[from]} ${to - from === 1 ? "and" : "to"} ${dayNames[to]}`,
+          ? name(from)
+          : `${name(from)} ${to - from === 1 ? "and" : "to"} ${name(to)}`,
     hours,
   }));
 }

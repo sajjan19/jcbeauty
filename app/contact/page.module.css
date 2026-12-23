@@ -64,6 +64,13 @@ a.card:hover .cardGo {
   color: var(--stone);
 }
 
+/* Small phones: keeps the email on one line. */
+@media (max-width: 350px) {
+  .cardValue {
+    font-size: 1.125rem;
+  }
+}
+
 .cardNote {
   font-size: 0.875rem;
   color: var(--text-muted);
@@ -95,6 +102,13 @@ a.card:hover .cardGo {
   padding: var(--sp-6);
 }
 
+/* Small phones: room for "Mon to Wed" and its times on one line. */
+@media (max-width: 400px) {
+  .hoursPanel {
+    padding: var(--sp-5) var(--sp-4);
+  }
+}
+
 .hoursList {
   list-style: none;
   padding: 0;
@@ -106,7 +120,7 @@ a.card:hover .cardGo {
 .hoursRow {
   display: flex;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
   padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.9375rem;
@@ -115,6 +129,10 @@ a.card:hover .cardGo {
 
 .hoursRow:last-child {
   border-bottom: 0;
+}
+
+.hoursRow span {
+  white-space: nowrap;
 }
 
 .dayName {
@@ -199,7 +217,7 @@ p.hoursNote {
 
 @media (max-width: 860px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

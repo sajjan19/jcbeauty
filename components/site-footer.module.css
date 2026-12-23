@@ -113,7 +113,8 @@
    with the day names on one measure so the times still line up. */
 .hoursRow strong {
   flex: none;
-  min-width: 10ch;
+  min-width: 11ch;
+  white-space: nowrap;
   color: var(--shell);
   font-weight: 400;
 }
