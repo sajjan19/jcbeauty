@@ -23,9 +23,14 @@ declare global {
 }
 
 function connect(): Database.Database {
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  // `next build` loads this in several workers at once. On a fresh checkout
+  // they'd all create the same file together and one would fail with
+  // "database is locked", failing the build. A build needs no real bookings,
+  // so each gets an empty database of its own; pages refresh once it's live.
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+  if (!building) fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-  const db = new Database(dbPath);
+  const db = new Database(building ? ":memory:" : dbPath);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
 
