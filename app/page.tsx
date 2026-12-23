@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BrowStroke, CategoryIcon, LineIcon } from "@/components/motifs";
+import { CategoryIcon, LineIcon } from "@/components/motifs";
+import { HeroTitle } from "@/components/hero-title";
 import { FitHeading } from "@/components/fit-heading";
 import {
   about,
@@ -58,14 +59,7 @@ export default function HomePage() {
             <div className={styles.heroCopy}>
               <div className={styles.heroTop}>
                 <p className="eyebrow">{business.tagline}</p>
-                <h1 className={styles.heroTitle}>
-                  Beauty that suits{" "}
-                  <em className={styles.you}>
-                    you
-                    <BrowStroke />
-                  </em>
-                  .
-                </h1>
+                <HeroTitle className={styles.heroTitle} />
                 <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
               </div>
 

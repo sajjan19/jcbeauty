@@ -211,12 +211,6 @@
   box-shadow: var(--shadow);
 }
 
-/* Holds the brow stroke drawn under "you" in the headline. */
-.you {
-  position: relative;
-  display: inline-block;
-}
-
 /* The category icon beside the service name, level with its first line. */
 .serviceTitle {
   display: flex;

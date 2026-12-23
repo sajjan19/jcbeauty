@@ -1,0 +1,52 @@
+/*
+ * Each word is hidden below its own line until it rises. clip-path rather
+ * than overflow: it leaves the baseline and spacing alone, and the extra
+ * room keeps tails (y) and the italic's slant from being cut.
+ */
+.word {
+  display: inline-block;
+  clip-path: inset(-0.15em -0.2em -0.28em);
+}
+
+.rise {
+  display: inline-block;
+  animation: rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.1s + var(--order) * 0.1s);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(135%);
+  }
+}
+
+/* The brow waits for "you" to land. */
+.you {
+  position: relative;
+  display: inline-block;
+}
+
+.you svg path {
+  animation-delay: 0.85s;
+}
+
+/* Already played, or motion isn't welcome: the finished headline. */
+.still .rise {
+  animation: none;
+}
+
+.still .you svg path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+
+  .you svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
