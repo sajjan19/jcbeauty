@@ -189,7 +189,7 @@ export function ContactsList({
               </div>
               <span className={styles.contactSince}>
                 {client.firstVisit
-                  ? `Since ${formatDatePlain(client.firstVisit)}`
+                  ? `${client.firstVisit > today ? "First visit" : "Since"} ${formatDatePlain(client.firstVisit)}`
                   : "No bookings yet"}
               </span>
               </div>

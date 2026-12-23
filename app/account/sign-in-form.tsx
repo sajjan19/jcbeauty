@@ -1,8 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { signIn, type SignInState } from "./actions";
 import styles from "./page.module.css";
+
+gsap.registerPlugin(useGSAP);
 
 export function SignInForm() {
   const [state, action, pending] = useActionState<SignInState, FormData>(
@@ -10,8 +14,26 @@ export function SignInForm() {
     { step: "email" },
   );
 
+  // Going on to the code comes in from the right, going back from the left.
+  const steps = useRef<HTMLDivElement>(null);
+  const shown = useRef(state.step);
+  useGSAP(
+    () => {
+      if (shown.current === state.step) return;
+      shown.current = state.step;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.fromTo(
+        steps.current,
+        { opacity: 0, x: still ? 0 : state.step === "email" ? -20 : 20 },
+        { opacity: 1, x: 0, duration: 0.24, ease: "power3.out", clearProps: "transform,opacity" },
+      );
+    },
+    { dependencies: [state.step] },
+  );
+
   return (
     <div className={styles.signInCard}>
+      <div ref={steps} className={styles.signInSteps}>
       {state.step === "email" ? (
         <>
           <h2 className={styles.signInTitle}>Sign in</h2>
@@ -127,6 +149,7 @@ export function SignInForm() {
           </>
         )}
       </form>
+      </div>
     </div>
   );
 }

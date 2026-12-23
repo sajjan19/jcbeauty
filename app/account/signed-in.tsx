@@ -13,6 +13,7 @@ import { pushConfigured, pushPublicKey } from "@/lib/push";
 import { signOut } from "./actions";
 import { LoyaltyStamps } from "./loyalty-stamps";
 import { TouchTrack } from "./touch-track";
+import { VisitStatus } from "./visit-status";
 import styles from "./page.module.css";
 
 /** A signed-in client's page: their card, what's next, and what's been. */
@@ -125,9 +126,10 @@ export function SignedIn({
                       {formatTime12(next.end_minutes)}
                     </span>
                     <span className={styles.nextMeta}>
-                      <span className={`badge badge-${next.status}`}>
-                        {next.status === "pending" ? "Waiting for Japman" : "Confirmed"}
-                      </span>
+                      <VisitStatus
+                        id={next.id}
+                        status={next.status === "pending" ? "pending" : "confirmed"}
+                      />
                       <Price price={next.price} discount={next.discount} />
                     </span>
                     <CalendarLink reference={next.reference} />

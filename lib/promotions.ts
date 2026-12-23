@@ -3,6 +3,7 @@ import "server-only";
 import { db } from "./db";
 import { services } from "./content";
 import { offerAmount, offerValue, type ClientOffer } from "./offer-math";
+import { dateToIndex, indexToDate } from "./time";
 
 /**
  * Offers Japman runs from the admin, e.g. "$5 off lash lifts in January".
@@ -161,6 +162,25 @@ export function createPromotion(input: PromotionInput): number {
 /** Stops an offer from today onwards; appointments already booked keep it. */
 export function endPromotion(id: number, yesterday: string): void {
   db.prepare(`UPDATE promotions SET ends = MIN(ends, ?) WHERE id = ?`).run(yesterday, id);
+}
+
+/**
+ * Moves an offer's last day, later or earlier. Also brings back one that
+ * has finished. Returns what's wrong, or null once it's saved.
+ */
+export function changePromotionEnd(id: number, ends: string, today: string): string | null {
+  const promo = db.prepare(`SELECT * FROM promotions WHERE id = ?`).get(id) as
+    | Promotion
+    | undefined;
+  if (!promo) return "That offer has been deleted.";
+  // Round trip, so "2027-02-31" is caught as well as nonsense.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ends) || indexToDate(dateToIndex(ends)) !== ends) {
+    return "Pick the new last day.";
+  }
+  if (ends < today) return "Pick today or a later day.";
+  if (ends < promo.starts) return "The last day is before the first day.";
+  db.prepare(`UPDATE promotions SET ends = ? WHERE id = ?`).run(ends, id);
+  return null;
 }
 
 /**

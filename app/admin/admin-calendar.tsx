@@ -24,7 +24,9 @@ import {
 } from "@/lib/time";
 import { AddBookingForm, type KnownClient } from "./add-booking-form";
 import { CancelBookingButton } from "./cancel-button";
+import type { ChangeMessage } from "@/lib/change-message";
 import { EditBookingFields } from "./edit-booking-form";
+import { TellClient } from "./tell-client";
 import {
   editAppointment,
   moveAppointment,
@@ -395,6 +397,7 @@ export function AdminCalendar({
     setQuery("");
   }
   const [moveError, setMoveError] = useState<string | null>(null);
+  const [moved, setMoved] = useState<ChangeMessage | null>(null);
   const [moving, startMove] = useTransition();
   const [creating, setCreating] = useState<{
     date: string;
@@ -471,6 +474,7 @@ export function AdminCalendar({
    */
   function handleDrop(booking: Booking, date: string, minutes: number) {
     setMoveError(null);
+    setMoved(null);
     startMove(async () => {
       try {
         const result = await moveAppointment(
@@ -479,6 +483,7 @@ export function AdminCalendar({
           formatTime24(minutes),
         );
         if (!result.ok) setMoveError(result.error ?? "That move didn't work.");
+        else setMoved(result.tell ?? null);
       } catch {
         // A signed-out session or a dropped connection throws rather than
         // returning. Say so in place, instead of taking the page down.
@@ -779,6 +784,12 @@ export function AdminCalendar({
         </p>
       )}
 
+      {moved && (
+        <div className={styles.moved}>
+          <TellClient message={moved} onClose={() => setMoved(null)} />
+        </div>
+      )}
+
       <p className={styles.gestureHint}>
         Drag an appointment to move it{moving ? ", saving…" : ""}. Double click
         or press and hold anywhere on the calendar to add an appointment at
@@ -1000,7 +1011,7 @@ function BookingDialog({
                   {state.error}
                 </div>
               )}
-              {state.saved && (
+              {state.saved && !state.tell && (
                 <div className="notice notice-success" role="status">
                   {state.saved}
                 </div>
@@ -1013,6 +1024,9 @@ function BookingDialog({
               <button type="submit" className="btn btn-sm" disabled={pending}>
                 {pending ? "Saving…" : "Save Changes"}
               </button>
+              {state.tell && !state.error && !pending && (
+                <TellClient message={state.tell} />
+              )}
             </form>
           )}
         </div>
@@ -1457,7 +1471,12 @@ function DayColumn({
               if (!didDrag()) onSelect(booking);
             }}
           >
-            <span className={styles.eventName}>{booking.client_name}</span>
+            <span className={styles.eventName}>
+              {booking.client_name.split(" ")[0]}
+              <span className={styles.lastName}>
+                {booking.client_name.slice(booking.client_name.split(" ")[0].length)}
+              </span>
+            </span>
             <span className={styles.eventTime}>
               <svg
                 className={styles.eventClock}

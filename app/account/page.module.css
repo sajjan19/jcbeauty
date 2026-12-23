@@ -11,6 +11,13 @@
   gap: var(--sp-4);
 }
 
+/* Slides as one when the form moves between the email and the code. */
+.signInSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
 .signInTitle {
   font-size: 1.75rem;
   margin: 0;

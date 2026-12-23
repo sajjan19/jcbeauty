@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Logo } from "@/components/logo";
 import styles from "./admin-nav.module.css";
 
@@ -14,15 +14,18 @@ export type AdminTab =
   | "contacts"
   | "timeoff"
   | "insights"
-  | "offers";
+  | "offers"
+  | "history"
+  | "sync"
+  | "more";
 
 type Item = {
   tab: AdminTab;
   label: string;
   href: string;
   icon: React.ReactNode;
-  /** Left out of the phone's bottom bar (it holds five), shown elsewhere. */
-  sidebarOnly?: boolean;
+  /** Under More on a phone, whose bottom bar holds five. */
+  inMore?: boolean;
 };
 
 const svg = (children: React.ReactNode) => (
@@ -77,7 +80,7 @@ const ITEMS: Item[] = [
     tab: "cancelled",
     label: "Cancelled",
     href: "/admin?tab=cancelled",
-    sidebarOnly: true,
+    inMore: true,
     icon: svg(
       <>
         <circle cx="12" cy="12" r="8.5" />
@@ -100,6 +103,7 @@ const ITEMS: Item[] = [
     tab: "timeoff",
     label: "Time off",
     href: "/admin?tab=timeoff",
+    inMore: true,
     icon: svg(
       <>
         <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
@@ -111,14 +115,14 @@ const ITEMS: Item[] = [
     tab: "insights",
     label: "Insights",
     href: "/admin?tab=insights",
-    sidebarOnly: true,
+    inMore: true,
     icon: svg(<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />),
   },
   {
     tab: "offers",
     label: "Offers",
     href: "/admin?tab=offers",
-    sidebarOnly: true,
+    inMore: true,
     icon: svg(
       <>
         <path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.5 1.5 0 0 1 0 2.1l-6.9 6.9a1.5 1.5 0 0 1-2.1 0z" />
@@ -126,12 +130,135 @@ const ITEMS: Item[] = [
       </>,
     ),
   },
+  {
+    tab: "history",
+    label: "History",
+    href: "/admin?tab=history",
+    inMore: true,
+    icon: svg(
+      <>
+        <path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5" />
+        <path d="M4 4.5v4h4M12 8v4.5l3 1.8" />
+      </>,
+    ),
+  },
+  {
+    tab: "sync",
+    label: "Phone calendar",
+    href: "/admin?tab=sync",
+    inMore: true,
+    icon: svg(
+      <>
+        <rect x="7" y="3" width="10" height="18" rx="2" />
+        <path d="M11 18h2" />
+      </>,
+    ),
+  },
 ];
+
+/** The phone's fifth button: everything that isn't in the bar itself. */
+const MORE: Item = {
+  tab: "more",
+  label: "More",
+  href: "/admin?tab=more",
+  icon: svg(
+    <>
+      <circle cx="5.5" cy="12" r="1.25" />
+      <circle cx="12" cy="12" r="1.25" />
+      <circle cx="18.5" cy="12" r="1.25" />
+    </>,
+  ),
+};
+
+/** The order they're listed in under More: most used first. */
+const MORE_ORDER: AdminTab[] = ["history", "timeoff", "insights", "offers", "cancelled", "sync"];
+
+/** Whether a tab is reached through More on a phone. */
+const isInMore = (tab: AdminTab) => tab === "more" || MORE_ORDER.includes(tab);
+
+/**
+ * On the app address "/" is the admin itself, so the website is the same
+ * address without "app.".
+ */
+function useSiteHref(): string {
+  return useSyncExternalStore(subscribeNever, siteAddress, () => "/");
+}
+
+/** The address can't change while the page is open. */
+const subscribeNever = () => () => {};
+
+function siteAddress(): string {
+  const { protocol, host } = window.location;
+  return host.startsWith("app.") ? `${protocol}//${host.slice("app.".length)}/` : "/";
+}
+
+/** The More page: the rest of the admin as one list. */
+export function MoreMenu({
+  counts,
+  signOut,
+}: {
+  counts: Partial<Record<AdminTab, number>>;
+  signOut: React.ReactNode;
+}) {
+  const siteHref = useSiteHref();
+  return (
+    <div className={styles.more}>
+      <ul className={styles.moreList}>
+        {MORE_ORDER.map((tab) => {
+          const item = ITEMS.find((x) => x.tab === tab)!;
+          return (
+            <li key={tab}>
+              <Link href={item.href} className={styles.moreItem}>
+                {item.icon}
+                <span className={styles.sideLabel}>{item.label}</span>
+                {!!counts[tab] && <span className={styles.moreCount}>{counts[tab]}</span>}
+                <Chevron />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <ul className={styles.moreList}>
+        <li>
+          <a href={siteHref} className={styles.moreItem} target="_blank" rel="noopener">
+            {svg(
+              <>
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M3.5 12h17M12 3.5c2.5 2.4 3.7 5.2 3.7 8.5s-1.2 6.1-3.7 8.5c-2.5-2.4-3.7-5.2-3.7-8.5s1.2-6.1 3.7-8.5z" />
+              </>,
+            )}
+            <span className={styles.sideLabel}>View website</span>
+            <Chevron />
+          </a>
+        </li>
+      </ul>
+      {signOut}
+    </div>
+  );
+}
+
+const Chevron = () => (
+  <svg
+    className={styles.chevron}
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);
+
 
 /**
  * The admin app's navigation: a sidebar on a Mac (or any wide screen) and
  * an iPhone-style tab bar along the bottom on a phone. On a keyboard, the
- * number keys 1 to 6 jump between sections.
+ * number keys 1 to 9 jump between sections.
  */
 export function AdminNav({
   tab,
@@ -144,15 +271,7 @@ export function AdminNav({
 }) {
   const router = useRouter();
 
-  // On the app address "/" is the admin itself, so the website is the same
-  // address without "app.".
-  const [siteHref, setSiteHref] = useState("/");
-  useEffect(() => {
-    const { protocol, host } = window.location;
-    if (host.startsWith("app.")) {
-      setSiteHref(`${protocol}//${host.slice("app.".length)}/`);
-    }
-  }, []);
+  const siteHref = useSiteHref();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -197,9 +316,13 @@ export function AdminNav({
               {item.icon}
               <span className={styles.sideLabel}>{item.label}</span>
               {!!counts[item.tab] && (
-                <span className={styles.count}>{counts[item.tab]}</span>
+                <span
+                  className={`${styles.count} ${item.tab === "pending" ? styles.countDue : ""}`}
+                >
+                  {counts[item.tab]}
+                </span>
               )}
-              <kbd className={styles.key}>{i + 1}</kbd>
+              {i < 9 && <kbd className={styles.key}>{i + 1}</kbd>}
             </Link>
           ))}
         </nav>
@@ -217,12 +340,12 @@ export function AdminNav({
       </aside>
 
       <nav className={styles.tabBar} aria-label="Admin">
-        {ITEMS.filter((item) => !item.sidebarOnly).map((item) => (
+        {[...ITEMS.filter((item) => !item.inMore), MORE].map((item) => (
           <Link
             key={item.tab}
             href={item.href}
             className={`${styles.barItem} ${
-              tab === item.tab ? styles.barActive : ""
+              tab === item.tab || (item === MORE && isInMore(tab)) ? styles.barActive : ""
             }`}
             aria-current={tab === item.tab ? "page" : undefined}
           >

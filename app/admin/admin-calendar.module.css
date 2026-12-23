@@ -4,7 +4,7 @@
 .wrap {
   --line: #e5e5ea;
   --line-strong: #d1d1d6;
-  --grey-text: #8e8e93;
+  --grey-text: #6c6c70;
   --accent-red: #ff3b30;
   --label: #1d1d1f;
 
@@ -157,7 +157,8 @@
 
 /* On today, this week or this month: red, like today's date. */
 .relativeCurrent {
-  color: var(--accent-red);
+  /* A darker red than the pills: this one is small text. */
+  color: #d70015;
 }
 
 .periodChevron {
@@ -368,7 +369,7 @@
 /* "9 AM" with the AM small, the way Calendar labels hours. */
 .ampm {
   margin-left: 2px;
-  font-size: 0.5625rem;
+  font-size: 0.625rem;
   font-weight: 500;
 }
 
@@ -426,7 +427,7 @@
   cursor: pointer;
   /* The tint is the colour at low strength; the bar is the colour itself. */
   background: color-mix(in srgb, var(--tone) 16%, #fff);
-  color: color-mix(in srgb, var(--tone) 80%, #000);
+  color: color-mix(in srgb, var(--tone) 60%, #000);
 }
 
 .event::before {
@@ -523,9 +524,7 @@
 }
 
 .detailLabel {
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--grey-text);
 }
 
@@ -616,7 +615,7 @@
   margin: 0;
   padding: var(--sp-3) var(--sp-4);
   border-top: 1px solid var(--line);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   color: var(--grey-text);
   text-align: center;
 }
@@ -653,7 +652,6 @@
   align-items: center;
   gap: 3px;
   flex: none;
-  opacity: 0.85;
   white-space: nowrap;
 }
 
@@ -662,7 +660,6 @@
 }
 
 .eventMeta {
-  opacity: 0.75;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -780,6 +777,12 @@
   text-align: center;
 }
 
+/* After dragging one: offers to let the client know. */
+.moved {
+  padding: 0 var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
 /* ── Weekend ─────────────────────────────── */
 
 /* Applied to the day header, the day/week column and the month cell, so
@@ -852,9 +855,7 @@
 .monthHead span {
   text-align: center;
   padding: var(--sp-2) 0;
-  font-size: 0.625rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--grey-text);
 }
 
@@ -1165,9 +1166,38 @@
     display: none;
   }
 
+  /* First names only: a column fits one, and a tap shows the rest. */
+  .lastName {
+    display: none;
+  }
+
   .eventName {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    letter-spacing: -0.03em;
+    text-overflow: clip;
+  }
+
+  .event {
+    padding: 3px 0 3px 7px;
+    font-size: 0.625rem;
+  }
+
+  /* The buttons look the same but catch a finger all round. */
+  .navBtn,
+  .todayBtn,
+  .addBtn {
+    position: relative;
+  }
+
+  .navBtn::after,
+  .todayBtn::after,
+  .addBtn::after {
+    content: "";
+    position: absolute;
+    inset: -7px -3px;
+  }
+
+  .segBtn {
+    min-height: 36px;
   }
 }
 

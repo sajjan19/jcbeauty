@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./admin.css";
 
 /**
  * Admin pages point at their own manifest and icon, so "Add to Home Screen"

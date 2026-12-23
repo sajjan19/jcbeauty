@@ -1,0 +1,38 @@
+/*
+ * The admin is a tool she reads all day, so its buttons, labels and badges
+ * are in plain lettering at a readable size, where the website uses small
+ * spaced-out capitals. :where() keeps these easy for a component to override.
+ */
+:where(.admin-app) .btn {
+  min-height: 44px;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:where(.admin-app) .btn-sm {
+  min-height: 36px;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+}
+
+:where(.admin-app) .label,
+:where(.admin-app) .eyebrow {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:where(.admin-app) .badge {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: capitalize;
+}
+
+/* A finger needs more room than a mouse. */
+@media (max-width: 899px) {
+  :where(.admin-app) .btn-sm {
+    min-height: 44px;
+  }
+}

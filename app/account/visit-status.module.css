@@ -1,0 +1,13 @@
+.status {
+  position: relative;
+  display: inline-flex;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--success);
+  border-radius: var(--radius);
+  opacity: 0;
+  pointer-events: none;
+}

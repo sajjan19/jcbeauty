@@ -64,6 +64,7 @@ export function OffersTab() {
                   </span>
                 </span>
                 <OfferActions id={p.id} title={p.title} live={state !== "over"}
+                  starts={p.starts} ends={p.ends} today={today}
                   notifyCount={state !== "over" && !p.announced_at ? notifiable : 0}
                 />
               </li>
@@ -75,19 +76,18 @@ export function OffersTab() {
 
   return (
     <div className={styles.tab}>
+      {list("Running now", live, "live")}
+      {list("Coming up", soon, "soon")}
+
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>New offer</h2>
         <p className={styles.cardIntro}>
-          Clients see it when they pick a service to book and on their
-          account, and it comes off automatically for appointments between
-          the two dates. A client gets the offer or their 6th visit reward,
-          whichever is more, never both.
+          Comes off automatically for appointments between the two dates. A
+          client gets the offer or their 6th visit reward, whichever is more.
         </p>
         <OfferForm services={options} today={today} />
       </section>
 
-      {list("Running now", live, "live")}
-      {list("Coming up", soon, "soon")}
       {list("Finished", over, "over")}
       {all.length === 0 && <p className="muted">No offers yet.</p>}
     </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { announceOffer, removeOffer, saveOffer, stopOffer, type OfferFormState } from "./promo-actions";
+import { addDays, formatDateLong } from "@/lib/time";
+import { announceOffer, extendOffer, removeOffer, saveOffer, stopOffer, type OfferFormState } from "./promo-actions";
 import styles from "./offers.module.css";
 
 type ServiceOption = { slug: string; name: string; price: number; category: string };
@@ -165,22 +166,122 @@ export function OfferForm({
   );
 }
 
-/** End (from today) or delete, on each offer in the list. */
+/** Extend, end (from today) or delete, on each offer in the list. */
 export function OfferActions({
   id,
   title,
   live,
+  starts,
+  ends,
+  today,
   notifyCount,
 }: {
   id: number;
   title: string;
   live: boolean;
+  starts: string;
+  ends: string;
+  today: string;
   /** Clients who would be notified; 0 hides the button. */
   notifyCount: number;
 }) {
   const [pending, start] = useTransition();
+  const [extending, setExtending] = useState(false);
+  const [newEnd, setNewEnd] = useState(ends);
+  const [error, setError] = useState<string | null>(null);
+  // Extra days count on from the last day, or from today once it's over.
+  const from = ends < today ? today : ends;
+  const earliest = starts > today ? starts : today;
+
+  function openExtend() {
+    setNewEnd(addDays(from, 7));
+    setError(null);
+    setExtending(true);
+  }
+
+  if (extending) {
+    return (
+      <form
+        className={styles.extend}
+        onSubmit={(e) => {
+          e.preventDefault();
+          start(async () => {
+            const problem = await extendOffer(id, newEnd);
+            setError(problem);
+            if (!problem) setExtending(false);
+          });
+        }}
+      >
+        <div className={styles.extendQuick} role="group" aria-label="Add time">
+          {[
+            [7, "1 more week"],
+            [14, "2 more weeks"],
+            [28, "4 more weeks"],
+          ].map(([days, label]) => {
+            const day = addDays(from, Number(days));
+            return (
+              <button
+                key={days}
+                type="button"
+                className={styles.quick}
+                aria-pressed={newEnd === day}
+                onClick={() => setNewEnd(day)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <label className="field">
+          <span className="label">New last day</span>
+          <input
+            className="input"
+            type="date"
+            value={newEnd}
+            min={earliest}
+            onChange={(e) => setNewEnd(e.target.value)}
+            required
+          />
+        </label>
+        {newEnd && (
+          <p className={styles.extendNote}>
+            For appointments up to {formatDateLong(newEnd)}. Appointments
+            already booked keep their price.
+          </p>
+        )}
+        {error && (
+          <div className="notice notice-error" role="alert">
+            {error}
+          </div>
+        )}
+        <div className={styles.extendFoot}>
+          <button type="submit" className="btn btn-sm" disabled={pending || newEnd === ends}>
+            {pending ? "Saving…" : "Save"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={pending}
+            onClick={() => setExtending(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <div className={styles.rowActions}>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled={pending}
+        aria-label={`${live ? "Extend" : "Bring back"} “${title}”`}
+        onClick={openExtend}
+      >
+        {live ? "Extend" : "Bring back"}
+      </button>
       {notifyCount > 0 && (
         <button
           type="button"

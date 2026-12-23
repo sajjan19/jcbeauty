@@ -34,7 +34,6 @@ export function PhoneCalendar({ feedUrl }: { feedUrl: string }) {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Your calendar on your phone</h2>
       <p className={styles.phoneCalIntro}>
         See every appointment and your time off in the Calendar app on your
         iPhone, iPad or Mac. Open this page on that device and tap the button,

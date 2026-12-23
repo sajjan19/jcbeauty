@@ -29,11 +29,12 @@ import { AdminCalendar } from "./admin-calendar";
 import { AddClientButton } from "./add-client-form";
 import { BlockTimeButton, EditBlockTimeButton } from "./block-time-form";
 import { EditHoursButton } from "./hours-form";
+import { BookingList } from "./booking-list";
 import { CancelBookingButton } from "./cancel-button";
 import { EditBookingButton } from "./edit-booking-form";
 import { ContactsList } from "./contacts-list";
 import { SampleDataPanel } from "./sample-data-panel";
-import { AdminNav, type AdminTab } from "./admin-nav";
+import { AdminNav, MoreMenu, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
 import { InsightsTab } from "./insights";
 import { OffersTab } from "./offers";
@@ -62,7 +63,17 @@ const TAB_TITLES: Record<Tab, string> = {
   timeoff: "Time off",
   insights: "Insights",
   offers: "Offers",
+  history: "History",
+  sync: "Phone calendar",
+  more: "More",
 };
+
+/** On a phone these are opened from More, so they lead back to it. */
+const UNDER_MORE: Tab[] = ["timeoff", "insights", "offers", "cancelled", "history", "sync"];
+
+/** How many past appointments History shows at a time. */
+const HISTORY_STEP = 30;
+
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (!(await isAdmin())) {
@@ -72,15 +83,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const params = await searchParams;
   const raw = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const tab: Tab =
-    raw === "pending" ||
-    raw === "contacts" ||
-    raw === "upcoming" ||
-    raw === "cancelled" ||
-    raw === "timeoff" ||
-    raw === "insights" ||
-    raw === "offers"
-      ? raw
-      : "bookings";
+    raw && Object.hasOwn(TAB_TITLES, raw) ? (raw as Tab) : "bookings";
 
   const today = studioNow().date;
   const stats = getStats();
@@ -98,10 +101,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         a.date.localeCompare(b.date) || a.start_minutes - b.start_minutes,
     );
   const cancelledPast = cancelled.filter((b) => b.date < today);
-  const past = listBookings({ to: addDays(today, -1), order: "desc" }).slice(
-    0,
-    20,
-  );
+  // Cancelled ones are left to their own tab.
+  const allPast =
+    tab === "history"
+      ? listBookings({ to: addDays(today, -1), order: "desc" }).filter(
+          (b) => b.status !== "cancelled",
+        )
+      : [];
+  const historyShown = Math.max(HISTORY_STEP, Number(first(params.show)) || 0);
+  const past = allPast.slice(0, historyShown);
   // A holiday is stored a day at a time, but reads better as one line.
   const blockedGroups = groupBlockedPeriods(listBlockedPeriods(today));
   // The calendar can be paged back through past months, so it gets everything.
@@ -151,16 +159,18 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         }))
       : [];
 
+  const counts = {
+        upcoming: upcoming.length,
+        pending: stats.pending,
+        cancelled: cancelled.length,
+        timeoff: blockedGroups.length,
+  };
+
   return (
     <div className={styles.shell}>
       <AdminNav
         tab={tab}
-        counts={{
-          upcoming: upcoming.length,
-          pending: stats.pending,
-          cancelled: cancelled.length,
-          timeoff: blockedGroups.length,
-        }}
+        counts={counts}
         signOut={
           <form action={logout}>
             <button type="submit" className="btn btn-outline btn-sm">
@@ -172,33 +182,32 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <div className={`container ${styles.wrap}`}>
         <header className={styles.header}>
+          {UNDER_MORE.includes(tab) && (
+            <Link href="/admin?tab=more" className={styles.backToMore}>
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+              More
+            </Link>
+          )}
           <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
-          {/* On a phone the sidebar's sign-out isn't there, so it sits here. */}
-          <div className={styles.phoneSignOut}>
-            {/* The phone's tab bar is full, so these are reached from here. */}
-            {tab !== "insights" && (
-              <Link href="/admin?tab=insights" className="btn btn-ghost btn-sm">
-                Insights
-              </Link>
-            )}
-            {tab !== "offers" && (
-              <Link href="/admin?tab=offers" className="btn btn-ghost btn-sm">
-                Offers
-              </Link>
-            )}
-            <form action={logout}>
-              <button type="submit" className="btn btn-ghost btn-sm">
-                Sign out
-              </button>
-            </form>
-          </div>
         </header>
 
         {/* ── Upcoming ──────────────────────── */}
         {tab === "upcoming" && (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
-              Everything booked from today onwards, confirmed and unconfirmed.
+              Everything booked from today onwards.
               {cancelled.length > 0 && (
                 <>
                   {" "}
@@ -211,15 +220,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 </>
               )}
             </p>
-            {upcoming.length === 0 ? (
-              <p className="muted">No upcoming appointments yet.</p>
-            ) : (
-              <div className={styles.bookingList}>
-                {upcoming.map((booking) => (
-                  <BookingCard key={booking.id} booking={booking} />
-                ))}
-              </div>
-            )}
+            <BookingList
+              signature={signatureOf(upcoming)}
+              empty="No upcoming appointments yet."
+            >
+              {upcoming.map((booking) => (
+                <BookingCard key={booking.id} booking={booking} />
+              ))}
+            </BookingList>
           </section>
         )}
 
@@ -229,15 +237,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <p className={styles.sectionHint}>
               Requests from the website that you haven&apos;t confirmed yet.
             </p>
-            {pending.length === 0 ? (
-              <p className="muted">Nothing waiting. All caught up.</p>
-            ) : (
-              <div className={styles.bookingList}>
-                {pending.map((booking) => (
-                  <BookingCard key={booking.id} booking={booking} />
-                ))}
-              </div>
-            )}
+            <BookingList
+              signature={signatureOf(pending)}
+              empty="Nothing waiting. All caught up."
+            >
+              {pending.map((booking) => (
+                <BookingCard key={booking.id} booking={booking} />
+              ))}
+            </BookingList>
           </section>
         )}
 
@@ -245,8 +252,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         {tab === "cancelled" && (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
-              Appointments that were called off. The time they held is free
-              again and reinstating one puts it back as unconfirmed.
+              The time these held is free again. Reinstating one puts it back
+              as unconfirmed.
             </p>
             {cancelled.length === 0 ? (
               <p className="muted">Nothing cancelled.</p>
@@ -255,16 +262,18 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 {cancelledToCome.length > 0 && (
                   <>
                     <h2 className={styles.sectionTitle}>Still to come</h2>
-                    <div className={styles.bookingList}>
+                    <BookingList signature={signatureOf(cancelledToCome)}>
                       {cancelledToCome.map((booking) => (
                         <BookingCard key={booking.id} booking={booking} />
                       ))}
-                    </div>
+                    </BookingList>
                   </>
                 )}
                 {cancelledPast.length > 0 && (
                   <>
-                    <h2 className={styles.sectionTitle}>Already passed</h2>
+                    <h2 className={`${styles.sectionTitle} ${styles.sectionLater}`}>
+                      Already passed
+                    </h2>
                     <div className={styles.bookingList}>
                       {cancelledPast.map((booking) => (
                         <BookingCard key={booking.id} booking={booking} past />
@@ -281,9 +290,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         {tab === "contacts" && (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
-              Your address book. Anyone who books through the website is added
-              automatically and you can save someone here before they book.
-              Removing a contact keeps their past appointments.
+              Anyone who books online is added here automatically. Removing a
+              contact keeps their past appointments.
             </p>
 
             <div className={styles.contactsHeader}>
@@ -305,9 +313,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           return (
           <section className={styles.section}>
             <p className={styles.sectionHint}>
-              Block a whole day, or just part of one when you can work the rest.
-              Blocked time disappears from the booking calendar straight away
-              and is shaded on your own calendar.
+              Block a whole day or just part of one. Clients stop seeing that
+              time straight away.
             </p>
 
             <div className={styles.contactsHeader}>
@@ -392,6 +399,52 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           />
         )}
 
+        {/* ── History ───────────────────────── */}
+        {tab === "history" && (
+          <section className={styles.section}>
+            {past.length === 0 ? (
+              <p className="muted">No past appointments yet.</p>
+            ) : (
+              byMonth(past).map((group) => (
+                <div key={group.month} className={styles.historyMonth}>
+                  <h2 className={styles.sectionTitle}>{group.month}</h2>
+                  <div className={styles.bookingList}>
+                    {group.bookings.map((booking) => (
+                      <BookingCard key={booking.id} booking={booking} past />
+                    ))}
+                  </div>
+                </div>
+              ))
+            )}
+            {allPast.length > past.length && (
+              <Link
+                href={`/admin?tab=history&show=${historyShown + HISTORY_STEP}`}
+                className="btn btn-outline"
+                scroll={false}
+              >
+                Show older
+              </Link>
+            )}
+          </section>
+        )}
+
+        {/* ── Phone calendar ────────────────── */}
+        {tab === "sync" && <PhoneCalendar feedUrl={await calendarFeedUrl()} />}
+
+        {/* ── More (phones) ─────────────────── */}
+        {tab === "more" && (
+          <MoreMenu
+            counts={counts}
+            signOut={
+              <form action={logout}>
+                <button type="submit" className="btn btn-outline btn-block">
+                  Sign out
+                </button>
+              </form>
+            }
+          />
+        )}
+
         {/* ── Calendar ──────────────────────── */}
         {tab === "bookings" && (
           <>
@@ -417,19 +470,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   : null
               }
             />
-
-            <PhoneCalendar feedUrl={await calendarFeedUrl()} />
-
-            {past.length > 0 && (
-              <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Recent history</h2>
-                <div className={styles.bookingList}>
-                  {past.map((booking) => (
-                    <BookingCard key={booking.id} booking={booking} past />
-                  ))}
-                </div>
-              </section>
-            )}
           </>
         )}
       </div>
@@ -460,6 +500,34 @@ async function calendarFeedUrl(): Promise<string> {
   return `${proto}://${host}/api/calendar/${getFeedToken()}.ics`;
 }
 
+/** Past appointments under the month they were in, newest first. */
+function byMonth(bookings: Booking[]): { month: string; bookings: Booking[] }[] {
+  const groups: { month: string; bookings: Booking[] }[] = [];
+  for (const b of bookings) {
+    const month = new Date(`${b.date}T12:00:00Z`).toLocaleDateString("en-CA", {
+      timeZone: "UTC",
+      month: "long",
+      year: "numeric",
+    });
+    const last = groups[groups.length - 1];
+    if (last?.month === month) last.bookings.push(b);
+    else groups.push({ month, bookings: [b] });
+  }
+  return groups;
+}
+
+/** "Today", "Tomorrow", or the date. */
+function dayLabel(date: string): string {
+  const today = studioNow().date;
+  if (date === today) return "Today";
+  if (date === addDays(today, 1)) return "Tomorrow";
+  return formatDateShort(date);
+}
+
+/** Which appointments a list holds and their status, to tell when it changes. */
+const signatureOf = (bookings: Booking[]) =>
+  bookings.map((b) => `${b.id}:${b.status}`).join(",");
+
 function BookingCard({
   booking,
   past = false,
@@ -469,13 +537,15 @@ function BookingCard({
 }) {
   return (
     <article
+      data-booking={booking.id}
+      data-status={booking.status}
       className={`${styles.booking} ${past ? styles.bookingPast : ""} ${
         booking.status === "cancelled" ? styles.bookingCancelled : ""
       }`}
     >
       <div className={styles.bookingWhen}>
         <span className={styles.bookingDate}>
-          {formatDateShort(booking.date)}
+          {dayLabel(booking.date)}
         </span>
         <span className={styles.bookingTime}>
           {formatTime12(booking.start_minutes)}
@@ -496,7 +566,7 @@ function BookingCard({
               <span className={styles.comingFlag}>✓ Coming</span>
             )}
           </h3>
-          <span className={`badge badge-${booking.status}`}>
+          <span data-badge className={`badge badge-${booking.status}`}>
             {booking.status}
           </span>
         </div>

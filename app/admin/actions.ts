@@ -35,7 +35,12 @@ import {
   loadSampleData,
   sampleDataLoaded,
 } from "@/lib/sample-data";
-import { formatDateLong, formatTime12, parseTime } from "@/lib/time";
+import { formatDateLong, formatTime12, parseTime, studioNow } from "@/lib/time";
+import {
+  changeMessage,
+  clientWouldNotice,
+  type ChangeMessage,
+} from "@/lib/change-message";
 import { sendBookingEmail } from "@/lib/booking-emails";
 import { rotateFeedToken } from "@/lib/calendar-feed";
 
@@ -164,7 +169,7 @@ export async function moveAppointment(
   id: number,
   date: string,
   time: string,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; tell?: ChangeMessage }> {
   await requireAdmin();
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -174,18 +179,29 @@ export async function moveAppointment(
     return { ok: false, error: "That isn't a valid slot." };
   }
 
+  const before = getBookingById(id);
   const result = moveBooking(id, date, time);
   if (!result.ok) return { ok: false, error: result.error };
 
   revalidatePath("/admin");
-  return { ok: true };
+  const after = getBookingById(id);
+  const changed = before && after && clientWouldNotice(before, after);
+  return {
+    ok: true,
+    tell: (changed && changeMessage(after, studioNow())) || undefined,
+  };
 }
 
-export type EditBookingState = { error?: string; saved?: string };
+export type EditBookingState = {
+  error?: string;
+  saved?: string;
+  /** A message for the client, when it's something they'd notice. */
+  tell?: ChangeMessage;
+};
 
 /** Changes an appointment's date, start time, price and notes. */
 export async function editAppointment(
-  _prev: EditBookingState,
+  prev: EditBookingState,
   formData: FormData,
 ): Promise<EditBookingState> {
   await requireAdmin();
@@ -212,11 +228,18 @@ export async function editAppointment(
   if (price > 10000) return { error: "That price looks too high." };
   if (notes.length > 1000) return { error: "That note is too long." };
 
+  const before = getBookingById(id);
   const result = updateBooking(id, date, time, duration, price, notes || null);
-  if (!result.ok) return { error: result.error };
+  // Keeps the offer to tell them about an earlier save.
+  if (!result.ok) return { error: result.error, tell: prev.tell };
 
   revalidatePath("/admin");
+  const after = getBookingById(id);
+  // Still offered after a second save, in case the first wasn't sent.
+  const changed =
+    before && after && (prev.tell || clientWouldNotice(before, after));
   return {
+    tell: (changed && changeMessage(after, studioNow())) || undefined,
     saved: `Saved. ${formatDateLong(date)} at ${formatTime12(parseTime(time))}, ${duration} min, $${price}.`,
   };
 }

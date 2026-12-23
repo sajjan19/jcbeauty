@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import type { Booking } from "@/lib/bookings";
 import { formatDateLong, formatTime12, formatTime24 } from "@/lib/time";
 import { editAppointment, type EditBookingState } from "./actions";
+import { TellClient } from "./tell-client";
 import styles from "./page.module.css";
 
 /**
@@ -162,7 +163,7 @@ function EditBookingDialog({
                 {state.error}
               </div>
             )}
-            {state.saved && (
+            {state.saved && !state.tell && (
               <div className="notice notice-success" role="status">
                 {state.saved}
               </div>
@@ -174,6 +175,10 @@ function EditBookingDialog({
               Keeps the same service. Give a client more or less time than
               usual by changing the length and the finish time follows.
             </p>
+
+            {state.tell && !state.error && !pending && (
+              <TellClient message={state.tell} />
+            )}
 
             <div className={styles.dialogFoot}>
               <button

@@ -54,9 +54,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--text-muted);
 }
 
@@ -65,12 +63,11 @@
   padding: 0 8px;
   font: inherit;
   font-size: 0.875rem;
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--ink);
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 6px;
+  min-width: 0;
 }
 
 .rangeTitle {
@@ -119,9 +116,7 @@
 }
 
 .heroLabel {
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--accent-soft);
 }
 
@@ -139,8 +134,8 @@
 }
 
 .heroSub {
-  font-size: 0.8125rem;
-  color: rgba(255, 253, 251, 0.6);
+  font-size: 0.875rem;
+  color: rgba(255, 253, 251, 0.72);
 }
 
 @media (max-width: 640px) {
@@ -323,7 +318,7 @@
 .barLabel {
   height: 18px;
   padding-top: 4px;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: visible;
@@ -523,8 +518,8 @@
 }
 
 .textLink {
-  font-size: 0.8125rem;
-  color: var(--accent);
+  font-size: 0.875rem;
+  color: var(--accent-text);
   text-decoration: none;
   padding: 4px 10px;
   border: 1px solid var(--accent-soft);
@@ -571,10 +566,31 @@
 }
 
 .statLink {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
 .statLink:hover {
   text-decoration: underline;
+}
+
+/* Phones: the two dates and Show share one line, big enough to tap. */
+@media (max-width: 640px) {
+  .custom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    width: 100%;
+  }
+
+  .dateField input {
+    width: 100%;
+    height: 44px;
+    /* Below 16px, iPhone zooms the page when a field is tapped. */
+    font-size: 1rem;
+  }
+
+  .textLink {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
 }

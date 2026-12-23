@@ -7,6 +7,7 @@ import {
   type RangePreset,
 } from "@/lib/insights";
 import { formatTime12 } from "@/lib/time";
+import { GrowBars } from "./grow-bars";
 import { RangeSelect } from "./range-select";
 import styles from "./insights.module.css";
 
@@ -48,6 +49,7 @@ export function InsightsTab({
   const labelEvery = data.periodUnit === "day" ? 5 : data.periods.length > 18 ? 3 : 1;
 
   return (
+    <GrowBars range={`${range.from} ${range.to}`}>
     <div className={styles.wrap}>
       {/* ── Which dates ── */}
       <div className={styles.rangeBar}>
@@ -185,7 +187,7 @@ export function InsightsTab({
               className={styles.barCol}
               title={`${p.label}: ${money(p.earned)} made${p.booked ? `, ${money(p.booked)} to come` : ""} · ${p.appointments} appts`}
             >
-              <div className={styles.barStack}>
+              <div data-column className={styles.barStack}>
                 <span className={styles.barBooked} style={{ height: `${(p.booked / peak) * 100}%` }} />
                 <span className={styles.barEarned} style={{ height: `${(p.earned / peak) * 100}%` }} />
               </div>
@@ -238,7 +240,7 @@ export function InsightsTab({
                     <span className={styles.rankValue}>{money(s.earned)}</span>
                   </div>
                   <div className={styles.rankTrack}>
-                    <span style={{ width: `${(s.earned / topService) * 100}%` }} />
+                    <span data-line style={{ width: `${(s.earned / topService) * 100}%` }} />
                   </div>
                   <span className={styles.rankSub}>
                     {s.appointments} {s.appointments === 1 ? "appointment" : "appointments"}
@@ -284,7 +286,7 @@ export function InsightsTab({
                   <li key={w.day} className={styles.dayRow}>
                     <span className={styles.dayName}>{w.day}</span>
                     <div className={styles.rankTrack}>
-                      <span style={{ width: `${(w.appointments / most) * 100}%` }} />
+                      <span data-line style={{ width: `${(w.appointments / most) * 100}%` }} />
                     </div>
                     <span className={styles.rankSub}>
                       {w.appointments} · {money(w.earned)}
@@ -411,6 +413,7 @@ export function InsightsTab({
         the calendar here, aren&apos;t included.
       </p>
     </div>
+    </GrowBars>
   );
 }
 

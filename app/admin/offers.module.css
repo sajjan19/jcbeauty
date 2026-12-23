@@ -36,6 +36,11 @@
   gap: var(--sp-4) var(--sp-5);
 }
 
+/* The grid spaces the fields; their own margin would double it. */
+.form :global(.field) {
+  margin: 0;
+}
+
 .valueRow {
   display: flex;
   gap: var(--sp-2);
@@ -90,9 +95,7 @@
 }
 
 .hint {
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--taupe);
+  color: var(--stone);
 }
 
 .serviceGrid {
@@ -171,7 +174,7 @@
   border-top: 1px solid var(--border);
 }
 
-.rowOver {
+.rowOver:not(:has(.extend)) {
   opacity: 0.65;
 }
 
@@ -218,6 +221,77 @@
   flex: none;
 }
 
+/* Picking a new last day: a full line under the offer. */
+.row:has(.extend) {
+  flex-wrap: wrap;
+}
+
+/* Leaves the offer's text its own line beside the badge. */
+.row:has(.extend) .rowMain {
+  flex-basis: calc(100% - 120px);
+}
+
+.extend {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.extend :global(.field) {
+  margin: 0;
+}
+
+.extend :global(.input) {
+  max-width: 260px;
+}
+
+.extendQuick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.quick {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--char);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.quick[aria-pressed="true"] {
+  border-color: var(--char);
+  background: var(--shell);
+}
+
+.quick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.extendNote {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.extendFoot {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.extendFoot :global(.btn),
+.rowActions :global(.btn) {
+  min-height: 44px;
+}
+
 @media (max-width: 640px) {
   .card {
     padding: var(--sp-4);
@@ -234,6 +308,7 @@
 
   .rowActions {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-end;
   }
 }

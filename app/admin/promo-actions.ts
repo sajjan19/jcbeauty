@@ -7,6 +7,7 @@ import {
   claimAnnouncement,
   createPromotion,
   deletePromotion,
+  changePromotionEnd,
   endPromotion,
   listPromotions,
   promoServices,
@@ -79,6 +80,18 @@ export async function stopOffer(id: number): Promise<void> {
   endPromotion(id, addDays(studioNow().date, -1));
   revalidatePath("/admin");
   revalidatePath("/services");
+}
+
+/** Gives an offer a new last day. Returns what's wrong, or null when saved. */
+export async function extendOffer(id: number, ends: string): Promise<string | null> {
+  await requireAdmin();
+  if (!Number.isInteger(id) || typeof ends !== "string") return "That offer wasn't found.";
+  const error = changePromotionEnd(id, ends, studioNow().date);
+  if (error) return error;
+  revalidatePath("/admin");
+  revalidatePath("/services");
+  revalidatePath("/book");
+  return null;
 }
 
 /** Removes an offer from the list. Bookings that used it keep their price. */
