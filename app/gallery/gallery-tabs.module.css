@@ -1,0 +1,70 @@
+/* The same sliding tabs as the Info page's care guide. */
+
+.tabs {
+  --gap: var(--sp-2);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: var(--gap);
+  max-width: 480px;
+  margin-bottom: var(--sp-5);
+}
+
+/* One tab wide, moved along by whole tabs plus the gaps between them. */
+.indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - (var(--count) - 1) * var(--gap)) / var(--count));
+  transform: translateX(calc(var(--index) * (100% + var(--gap))));
+  background: var(--char);
+  border-radius: var(--radius);
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--char);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    border-color: var(--taupe);
+  }
+}
+
+/* The highlight behind supplies the black. */
+.tab[aria-pressed="true"] {
+  border-color: transparent;
+  color: var(--white);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .indicator {
+    transition: none;
+  }
+}

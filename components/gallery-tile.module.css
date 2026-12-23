@@ -8,6 +8,11 @@
   background: var(--shell);
 }
 
+/* Filtered out by the gallery tabs. */
+.tile[data-out] {
+  display: none;
+}
+
 .image {
   object-fit: cover;
   transition: transform 0.4s ease;

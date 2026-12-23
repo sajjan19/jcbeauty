@@ -470,6 +470,8 @@ export type GalleryItem = {
   src: string;
   alt: string;
   caption: string;
+  /** Its tab on the gallery page. */
+  category: ServiceCategory;
   /**
    * Which part of the image the square tile keeps, as a CSS
    * object-position ("23% 50%"). Defaults to the centre, which on a wide
@@ -508,6 +510,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/brow-shaping-after.jpg",
     alt: "A client's brow after shaping, with a clean arch and a defined edge",
     caption: "Brow Sculpt",
+    category: "brows",
     pair: {
       aspect: 929 / 700,
       before: {
@@ -523,6 +526,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/korean-lash-lift-v4-after.jpg",
     alt: "A client's lashes after a Korean lash lift, curled upward and separated",
     caption: "Korean Lash Lift",
+    category: "lashes",
     pair: {
       aspect: 560 / 440,
       before: {
@@ -539,6 +543,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/brow-sculpt-tint-after.jpg",
     alt: "A client's brow after sculpting and tinting, darker and cleanly shaped",
     caption: "Brow Sculpt + Tint",
+    category: "brows",
     pair: {
       aspect: 1058 / 750,
       before: {
@@ -555,6 +560,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/brow-lamination-after.jpg",
     alt: "A client's brow after lamination, brushed up, glossy and set in a lifted shape",
     caption: "Brow Lamination",
+    category: "brows",
     pair: {
       // The two shots were taken at different distances with her head
       // slightly turned, so the after is warped onto the before and both are
@@ -574,6 +580,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/mens-brow-sculpt-v2-after.jpg",
     alt: "A client's brow after a men's sculpt, cleaned up and defined while staying natural",
     caption: "Men's Brow Sculpt",
+    category: "brows",
     pair: {
       aspect: 870 / 600,
       before: {
@@ -590,6 +597,7 @@ export const gallery: GalleryItem[] = [
     src: "/gallery/brow-lamination-tint-close-after.jpg",
     alt: "A client's brows after lamination and tint, darker, fuller and brushed into a lifted shape",
     caption: "Brow Lamination + Tint",
+    category: "brows",
     pair: {
       aspect: 410 / 310,
       before: {

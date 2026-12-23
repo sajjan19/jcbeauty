@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, gallery } from "@/lib/content";
+import { business, gallery, serviceCategories } from "@/lib/content";
 import { PageHeader } from "@/components/page-header";
-import { GalleryGrid } from "@/components/gallery-grid";
 import { InstagramIcon } from "@/components/icons";
+import { GalleryTabs } from "./gallery-tabs";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -37,7 +37,12 @@ export default function GalleryPage() {
 
       <section className="section-sm">
         <div className="container">
-          <GalleryGrid items={gallery} />
+          <GalleryTabs
+            items={gallery}
+            categories={serviceCategories.filter((c) =>
+              gallery.some((item) => item.category === c.id),
+            )}
+          />
         </div>
       </section>
     </>

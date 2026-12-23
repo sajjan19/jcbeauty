@@ -102,6 +102,17 @@
   right: var(--sp-3);
 }
 
+/* Only the after shot, for now: nothing to drag. */
+.divider,
+.tag {
+  transition: opacity 0.2s ease;
+}
+
+.compare[data-plain] .divider,
+.compare[data-plain] .tag {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .compare * {
     transition: none;

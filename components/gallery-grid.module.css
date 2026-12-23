@@ -25,9 +25,11 @@
 
 /* Only the paired tiles lift: the plain ones aren't clickable, and a lift
    would promise something that doesn't happen. */
-.tileButton:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+@media (hover: hover) {
+  .tileButton:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
 }
 
 .viewHint {
@@ -51,13 +53,6 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-5);
-  animation: fade 0.18s ease;
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
 }
 
 .dialog {
@@ -70,6 +65,13 @@
   background: var(--bone);
   border-radius: var(--radius-lg);
   padding: var(--sp-5);
+}
+
+/* The photo, flown in from its tile by gallery-lightbox.tsx: above the
+   title and hint while it passes them. */
+.stage {
+  position: relative;
+  z-index: 1;
 }
 
 .dialogHead {

@@ -1,7 +1,7 @@
 "use client";
 
 import { offerValue, priceVisit, type ClientOffer } from "@/lib/offer-math";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
 import {
@@ -870,8 +870,17 @@ function Confirmation({
     .map((i) => ({ ...i, service: chosen.find((s) => s.slug === i.slug) }))
     .filter((i) => i.service);
   const changed = needing.some((i) => i.reason === "changed");
+
+  // The form it replaces was long, so the top may be off screen. Focus
+  // moves too, so a screen reader starts from here.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    root.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    root.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div className={styles.confirmation}>
+    <div ref={root} tabIndex={-1} className={styles.confirmation}>
       <LineIcon name="booked" size={72} className={styles.confirmIcon} />
       <p className="eyebrow">Request received</p>
       <FitHeading className={styles.confirmTitle}>

@@ -1,47 +1,36 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
-import type { GalleryItem } from "@/lib/content";
-import { BeforeAfter } from "./before-after";
+import { useCallback, useState } from "react";
+import type { GalleryItem, ServiceCategory } from "@/lib/content";
+import { GalleryLightbox } from "./gallery-lightbox";
 import styles from "./gallery-grid.module.css";
 import tileStyles from "./gallery-tile.module.css";
 
 export function GalleryGrid({
   items,
   className,
+  show,
 }: {
   items: GalleryItem[];
   /** Lets the home page lay the same tiles out as a tighter strip. */
   className?: string;
+  /** Only this kind of service; the rest stay in the page, hidden. */
+  show?: ServiceCategory;
 }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const open = openIndex === null ? null : items[openIndex];
+  const [open, setOpen] = useState<{ item: GalleryItem; tile: HTMLElement } | null>(null);
 
-  const close = useCallback(() => setOpenIndex(null), []);
-
-  // Close on Escape, and stop the page behind the overlay from scrolling.
-  useEffect(() => {
-    if (open === null) return;
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [open, close]);
+  // Back to the tile it came from, for anyone using a keyboard.
+  const closed = useCallback(() => {
+    setOpen(null);
+    open?.tile.focus({ preventScroll: true });
+  }, [open]);
 
   return (
     <>
       <div className={className ?? styles.grid}>
         {items.map((item, i) => {
+          const out = show !== undefined && item.category !== show;
           // Only paired items have anything more to show, so only those
           // become buttons — the rest stay plain figures.
           if (!item.pair) {
@@ -49,6 +38,8 @@ export function GalleryGrid({
               <figure
                 key={item.src}
                 className={tileStyles.tile}
+                data-tile
+                data-out={out || undefined}
               >
                 <Image
                   src={item.src}
@@ -70,7 +61,9 @@ export function GalleryGrid({
               key={item.src}
               type="button"
               className={`${tileStyles.tile} ${styles.tileButton}`}
-              onClick={() => setOpenIndex(i)}
+              data-tile
+              data-out={out || undefined}
+              onClick={(e) => setOpen({ item, tile: e.currentTarget })}
               aria-label={`${item.caption}: view before and after`}
             >
               <Image
@@ -91,43 +84,13 @@ export function GalleryGrid({
         })}
       </div>
 
-      {open?.pair && (
-        <div
-          className={styles.overlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${open.caption}, before and after`}
-          onClick={close}
-        >
-          {/* Clicks inside the panel shouldn't dismiss it. */}
-          <div
-            className={styles.dialog}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.dialogHead}>
-              <p className={styles.dialogTitle}>{open.caption}</p>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={close}
-                aria-label="Close"
-                autoFocus
-              >
-                ✕
-              </button>
-            </div>
-
-            <BeforeAfter
-              before={open.pair.before}
-              after={open.pair.after}
-              aspect={open.pair.aspect}
-              label={open.caption}
-            />
-            <p className={styles.compareHint}>
-              Drag the handle across the photo to compare.
-            </p>
-          </div>
-        </div>
+      {open?.item.pair && (
+        <GalleryLightbox
+          item={open.item}
+          pair={open.item.pair}
+          tile={open.tile}
+          onClosed={closed}
+        />
       )}
     </>
   );
