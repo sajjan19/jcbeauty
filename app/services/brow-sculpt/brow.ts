@@ -51,7 +51,7 @@ export const strays: Stray[] = (() => {
   return Array.from({ length: count }, (_, i) => {
     const along = 0.05 + (0.88 * (i + random() * 0.6)) / count;
     const below = i % 3 !== 0;
-    const { x, y, angle } = place(along, below ? 1.35 + random() * 0.9 : -1.35 - random() * 0.5);
+    const { x, y, angle } = place(along, below ? 1.35 + random() * 0.9 : -1.8 - random() * 0.5);
     return {
       d: hairShape(22 + random() * 14, 3, 1.3),
       transform: `translate(${x} ${y}) rotate(${round(angle + 10 + (random() - 0.5) * 70)})`,
@@ -61,7 +61,7 @@ export const strays: Stray[] = (() => {
   });
 })();
 
-/** The shape being aimed for. */
+/** The shape being aimed for. Higher above, as the hairs lean that way. */
 export const outline = (() => {
   const steps = Array.from({ length: 21 }, (_, i) => i / 20);
   const edge = (side: number) =>
@@ -69,7 +69,7 @@ export const outline = (() => {
       const { x, y } = place(u, side);
       return `${x},${y}`;
     });
-  return `M${edge(-1.25).join(" L")} L${edge(1.25).reverse().join(" L")}Z`;
+  return `M${edge(-1.65).join(" L")} L${edge(1.12).reverse().join(" L")}Z`;
 })();
 
 /** Where the brow starts, arches and ends, measured from beside the nose. */
@@ -82,7 +82,7 @@ export const guides = [
 /** Where the thread passes: under the brow to its tail, then back above. */
 export const threadPath = [
   ...[0, 0.33, 0.66, 1].map((u) => place(u, 1.7)),
-  ...[1, 0.66, 0.33, 0].map((u) => place(u, -1.6)),
+  ...[1, 0.66, 0.33, 0].map((u) => place(u, -2)),
 ].map(({ x, y }) => `translate(${x} ${y})`);
 
 /** Lashes along the closed eye, each a line from the lid. */
