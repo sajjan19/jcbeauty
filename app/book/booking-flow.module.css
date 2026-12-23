@@ -1,8 +1,10 @@
 .wrap {
   display: grid;
-  grid-template-columns: 200px 1fr;
+  /* minmax(0, …), or a long service name stretches the page sideways. */
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: var(--sp-7);
   align-items: start;
+  scroll-margin-top: calc(76px + var(--sp-5));
 }
 
 /* Asked of returning clients only, in place of making them re-sign an
@@ -152,12 +154,13 @@
   border-radius: var(--radius);
   cursor: pointer;
   text-align: left;
+  font-family: inherit;
   color: var(--stone);
   transition: color 0.18s ease, background 0.18s ease;
 }
 
 .railBtn:disabled {
-  opacity: 0.45;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
@@ -178,9 +181,7 @@
 }
 
 .railLabel {
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 
 .railActive {
@@ -194,7 +195,7 @@
 }
 
 .railDone {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ── Panel ───────────────────────────────── */
@@ -205,6 +206,7 @@
   border-radius: var(--radius-lg);
   padding: var(--sp-7);
   min-height: 420px;
+  outline: none;
 }
 
 .stepTitle {
@@ -223,7 +225,25 @@
   border-top: 1px solid var(--border);
 }
 
+/* Tall enough to tap comfortably. */
+.stepNav :global(.btn),
+.submitRow :global(.btn) {
+  min-height: 44px;
+}
+
 /* ── Service picker ──────────────────────── */
+
+.serviceGroup + .serviceGroup {
+  margin-top: var(--sp-6);
+}
+
+.serviceGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-3);
+  font-size: 1.375rem;
+}
 
 .serviceList {
   display: flex;
@@ -243,6 +263,7 @@
   border-radius: var(--radius-lg);
   cursor: pointer;
   text-align: left;
+  font-family: inherit;
   transition: border-color 0.18s ease, background 0.18s ease,
     transform 0.18s ease;
 }
@@ -252,7 +273,7 @@
   transform: translateY(-2px);
 }
 
-/* The service name with its category icon in front. */
+/* The service name, then any offer on it. */
 .serviceNameRow {
   display: flex;
   align-items: center;
@@ -266,6 +287,8 @@
 }
 
 .serviceMain {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
@@ -278,7 +301,8 @@
 }
 
 .serviceSummary {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--text-muted);
   max-width: 52ch;
 }
@@ -298,10 +322,13 @@
   line-height: 1;
 }
 
+/* Darker, to stay readable on the selected card's tint. */
+.serviceSelected .servicePrice {
+  color: var(--accent-text);
+}
+
 .serviceDuration {
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--stone);
 }
 
@@ -358,9 +385,7 @@
 }
 
 .summaryLabel {
-  font-size: 0.625rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
 }
 
@@ -396,9 +421,9 @@
 }
 
 .check input {
-  margin-top: 0.3em;
-  width: 16px;
-  height: 16px;
+  margin-top: 0.15em;
+  width: 20px;
+  height: 20px;
   accent-color: var(--char);
   flex-shrink: 0;
 }
@@ -412,9 +437,7 @@
 }
 
 .policyHead {
-  font-size: 0.625rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
   margin: 0 0 var(--sp-3);
 }
@@ -446,6 +469,8 @@
 }
 
 .policyLink {
+  display: inline-block;
+  padding: var(--sp-2) 0;
   font-size: 0.8125rem;
   color: var(--accent-text);
   text-decoration: none;
@@ -608,14 +633,15 @@
 
 @media (max-width: 900px) {
   .wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-5);
   }
 
   .rail {
     position: static;
     flex-direction: row;
-    gap: var(--sp-2);
+    justify-content: space-between;
+    gap: var(--sp-1);
     overflow-x: auto;
   }
 
@@ -628,7 +654,7 @@
   }
 
   .railLabel {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
 
   .panel {
@@ -637,10 +663,20 @@
 }
 
 @media (max-width: 560px) {
+  .panel {
+    padding: var(--sp-5) var(--sp-4);
+  }
+
   .serviceOption {
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--sp-4);
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+
+  /* Clear of the tick in the corner. */
+  .serviceNameRow {
+    padding-right: var(--sp-6);
   }
 
   .serviceMeta {
@@ -666,7 +702,7 @@
 
 /* The loyalty reward on a signed-in client's 6th visit. */
 .wasPrice {
-  color: var(--taupe);
+  color: var(--stone);
 }
 
 .rewardNote {
@@ -767,9 +803,7 @@
 }
 
 .serviceTick {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+  flex: none;
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -790,6 +824,15 @@
 .serviceOption:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Phones stack the card, so the tick moves to its corner. */
+@media (max-width: 560px) {
+  .serviceTick {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
 }
 
 /* What's picked so far, and the way on. Stays in view while scrolling. */
@@ -817,14 +860,40 @@
 
 .pickedText strong {
   font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.pickedBar :global(.btn) {
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .pickedBar {
+    padding-left: var(--sp-4);
+  }
+
+  .pickedBar :global(.btn) {
+    padding-left: var(--sp-5);
+    padding-right: var(--sp-5);
+  }
 }
 
 .pickedText span {
   color: var(--text-muted);
   font-size: 0.8125rem;
+}
+
+@media (max-width: 360px) {
+  .pickedBar {
+    gap: var(--sp-3);
+    padding-left: var(--sp-3);
+  }
+
+  .pickedBar :global(.btn) {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+    letter-spacing: 0.08em;
+  }
 }
 
 .visitList {

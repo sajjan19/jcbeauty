@@ -20,8 +20,8 @@
 }
 
 .navBtn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -54,9 +54,7 @@
 
 .weekdays span {
   text-align: center;
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
 }
 
@@ -133,4 +131,17 @@
   background: var(--bone);
   border: 1px solid var(--border);
   flex-shrink: 0;
+}
+
+/* Phones: no box of its own, so the days get the room and are easier to tap. */
+@media (max-width: 560px) {
+  .calendar {
+    padding: 0;
+    border: 0;
+  }
+
+  .weekdays,
+  .grid {
+    gap: 2px;
+  }
 }

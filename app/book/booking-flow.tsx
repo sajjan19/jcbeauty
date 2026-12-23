@@ -1,13 +1,21 @@
 "use client";
 
 import { offerValue, priceVisit, type ClientOffer } from "@/lib/offer-math";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
 import {
   deposit,
   policies,
   careGuideFor,
+  serviceCategories,
   services,
   type Service,
 } from "@/lib/content";
@@ -136,6 +144,19 @@ export function BookingFlow({
     });
   }, [slugKey, date]);
 
+  // Each step starts at its top. The steps are very different lengths, so
+  // staying put could leave someone in the footer. Focus moves too: the
+  // button that was pressed has gone.
+  const wrap = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(step);
+  useLayoutEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    panel.current?.focus({ preventScroll: true });
+    wrap.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [step]);
+
   /* ── Confirmation ─────────────────────── */
   if (state.status === "success") {
     return (
@@ -246,7 +267,7 @@ export function BookingFlow({
   };
 
   return (
-    <div className={styles.wrap}>
+    <div ref={wrap} className={styles.wrap}>
       {/* ── Step rail ───────────────────── */}
       <ol className={styles.rail}>
         {STEPS.map((label, i) => {
@@ -270,7 +291,7 @@ export function BookingFlow({
         })}
       </ol>
 
-      <div className={styles.panel}>
+      <div ref={panel} tabIndex={-1} className={styles.panel}>
         {/* ── Step 1 — new or returning ── */}
         {step === 0 && (
           <section>
@@ -324,7 +345,7 @@ export function BookingFlow({
                           inputMode="email"
                           value={signInEmail}
                           onChange={(e) => setSignInEmail(e.target.value)}
-                          placeholder="you@example.com or 604 555 0123"
+                          placeholder="Email or 604 555 0123"
                           autoComplete="username"
                           autoCapitalize="none"
                           autoCorrect="off"
@@ -443,50 +464,63 @@ export function BookingFlow({
               Pick one, or a few to have done back to back in one visit (up to{" "}
               {MAX_SERVICES}).
             </p>
-            <div className={styles.serviceList}>
-              {services.map((s) => {
-                const picked = chosen.findIndex((c) => c.slug === s.slug);
-                const full = picked < 0 && chosen.length >= MAX_SERVICES;
-                return (
-                <button
-                  key={s.slug}
-                  type="button"
-                  className={`${styles.serviceOption} ${
-                    picked >= 0 ? styles.serviceSelected : ""
-                  }`}
-                  onClick={() => toggleService(s)}
-                  aria-pressed={picked >= 0}
-                  disabled={full}
-                >
-                  <span className={styles.serviceTick} aria-hidden="true">
-                    {picked >= 0 ? (
-                      chosen.length > 1 ? (
-                        picked + 1
-                      ) : (
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="m5 12 5 5 9-10" />
-                        </svg>
-                      )
-                    ) : null}
-                  </span>
-                  <span className={styles.serviceMain}>
-                    <span className={styles.serviceNameRow}>
-                      <CategoryIcon category={s.category} size={24} />
-                      <span className={styles.serviceName}>{s.name}</span>
-                      <OfferTag slug={s.slug} offers={offers} today={minDate} />
-                    </span>
-                    <span className={styles.serviceSummary}>{s.summary}</span>
-                  </span>
-                  <span className={styles.serviceMeta}>
-                    <span className={styles.servicePrice}>${s.price}</span>
-                    <span className={styles.serviceDuration}>
-                      {formatDuration(s.durationMinutes)}
-                    </span>
-                  </span>
-                </button>
-                );
-              })}
-            </div>
+            {/* Grouped and ordered as on the services page. */}
+            {serviceCategories.map((category) => (
+              <div
+                key={category.id}
+                className={styles.serviceGroup}
+                role="group"
+                aria-labelledby={`pick-${category.id}`}
+              >
+                <h3 id={`pick-${category.id}`} className={styles.serviceGroupTitle}>
+                  <CategoryIcon category={category.id} size={26} />
+                  {category.label}
+                </h3>
+                <div className={styles.serviceList}>
+                    {services.filter((s) => s.category === category.id).map((s) => {
+                      const picked = chosen.findIndex((c) => c.slug === s.slug);
+                      const full = picked < 0 && chosen.length >= MAX_SERVICES;
+                      return (
+                      <button
+                        key={s.slug}
+                        type="button"
+                        className={`${styles.serviceOption} ${
+                          picked >= 0 ? styles.serviceSelected : ""
+                        }`}
+                        onClick={() => toggleService(s)}
+                        aria-pressed={picked >= 0}
+                        disabled={full}
+                      >
+                        <span className={styles.serviceTick} aria-hidden="true">
+                          {picked >= 0 ? (
+                            chosen.length > 1 ? (
+                              picked + 1
+                            ) : (
+                              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="m5 12 5 5 9-10" />
+                              </svg>
+                            )
+                          ) : null}
+                        </span>
+                        <span className={styles.serviceMain}>
+                          <span className={styles.serviceNameRow}>
+                            <span className={styles.serviceName}>{s.name}</span>
+                            <OfferTag slug={s.slug} offers={offers} today={minDate} />
+                          </span>
+                          <span className={styles.serviceSummary}>{s.summary}</span>
+                        </span>
+                        <span className={styles.serviceMeta}>
+                          <span className={styles.servicePrice}>${s.price}</span>
+                          <span className={styles.serviceDuration}>
+                            {formatDuration(s.durationMinutes)}
+                          </span>
+                        </span>
+                      </button>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
 
             {service && (
               <div className={styles.pickedBar}>
@@ -802,8 +836,13 @@ export function BookingFlow({
                   </li>
                   <li>{policies[2].body}</li>
                 </ul>
-                <Link href="/info" className={styles.policyLink}>
-                  Read the full policies →
+                {/* A new tab, so what they've typed here isn't lost. */}
+                <Link
+                  href="/info#policies"
+                  target="_blank"
+                  className={styles.policyLink}
+                >
+                  Read the full policies (opens in a new tab)
                 </Link>
               </div>
 
