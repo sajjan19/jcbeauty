@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <PageHeader eyebrow="Services" title="Services & price list.">
+      <PageHeader title="Services & price list.">
         <Link href="/book" className="btn">
           Book an Appointment
         </Link>

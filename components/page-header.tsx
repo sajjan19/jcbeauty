@@ -7,7 +7,8 @@ export function PageHeader({
   lede,
   children,
 }: {
-  eyebrow: string;
+  /** Only when the title alone doesn't say what the page is. */
+  eyebrow?: string;
   title: string;
   lede?: string;
   children?: React.ReactNode;
@@ -15,7 +16,7 @@ export function PageHeader({
   return (
     <header className={styles.header}>
       <div className="container">
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <FitHeading as="h1" className={styles.title}>
           {title}
         </FitHeading>

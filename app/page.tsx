@@ -58,7 +58,6 @@ export default function HomePage() {
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <div className={styles.heroTop}>
-                <p className="eyebrow">{business.tagline}</p>
                 <HeroTitle className={styles.heroTitle} />
                 <p className={`lede ${styles.heroLede}`}>{business.intro}</p>
               </div>
@@ -146,7 +145,6 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
-              <p className="eyebrow">Services</p>
               <FitHeading>Skin, brows & lashes.</FitHeading>
             </div>
           </div>
@@ -176,10 +174,7 @@ export default function HomePage() {
                     and stays on one line. */}
                 <div className={styles.serviceFoot}>
                   <span className={styles.servicePrice}>${service.price}</span>
-                  <span>
-                    {formatDuration(service.durationMinutes)}
-                    <span aria-hidden> · Details →</span>
-                  </span>
+                  <span>{formatDuration(service.durationMinutes)}</span>
                 </div>
               </Link>
             ))}
@@ -198,7 +193,6 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
-              <p className="eyebrow">What to expect</p>
               <FitHeading>Every appointment, start to finish.</FitHeading>
             </div>
           </div>
@@ -245,7 +239,6 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.sectionHead}>
             <div className={styles.sectionHeadText}>
-              <p className="eyebrow">Recent work</p>
               <FitHeading>Before & after.</FitHeading>
             </div>
           </div>

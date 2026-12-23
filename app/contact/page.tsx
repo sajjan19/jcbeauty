@@ -26,7 +26,6 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
         title="Get in touch."
       >
         <Link href="/book" className="btn">

@@ -8,7 +8,7 @@
   --shell: #efe9e2;
   --sand: #e2d9cf;
   --taupe: #b7a99a;
-  --stone: #8a7d70;
+  --stone: #72665a;
   --slate: #5c534b;
   --ink: #2a2522;
   --char: #16130f;
@@ -16,12 +16,14 @@
 
   /* Accents */
   --accent: #a68763;
+  /* The accent, dark enough for small text on the light backgrounds. */
+  --accent-text: #7f623a;
   --accent-soft: #d9c7ae;
   --success: #4a6b52;
   --success-bg: #e8efe8;
   --danger: #8c4a42;
   --danger-bg: #f5e7e5;
-  --warn: #8a6d3b;
+  --warn: #7a5f30;
   --warn-bg: #f6efe2;
 
   /* Semantic */

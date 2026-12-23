@@ -77,7 +77,7 @@ export function GalleryGrid({
               />
               <span className={tileStyles.caption}>
                 {item.caption}
-                <span className={styles.viewHint}>Tap to compare</span>
+                <span className={styles.viewHint}>Compare</span>
               </span>
             </button>
           );

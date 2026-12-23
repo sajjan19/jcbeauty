@@ -45,7 +45,6 @@ export default function InfoPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Good to know"
         title="Before, after & booking information."
       />
 

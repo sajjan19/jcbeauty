@@ -20,7 +20,7 @@ export default async function AccountPage() {
   if (!email) {
     return (
       <>
-        <PageHeader eyebrow="Your account" title="Your visits & rewards." />
+        <PageHeader title="Your visits & rewards." />
         <section className="section-sm">
           <div className={`container ${styles.signedOut}`}>
             <SignInForm />

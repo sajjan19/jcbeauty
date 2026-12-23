@@ -36,7 +36,7 @@
 }
 
 .flagSoon {
-  background: var(--accent);
+  background: var(--accent-text);
   color: var(--white);
 }
 
@@ -65,8 +65,8 @@
 .flag {
   background: var(--char);
   color: var(--white);
-  font-size: 0.5625rem;
-  letter-spacing: 0.16em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 3px var(--sp-3);
   border-radius: var(--radius);
@@ -88,10 +88,8 @@
   min-height: 44px;
   list-style: none;
   cursor: pointer;
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-size: 0.9375rem;
+  color: var(--accent-text);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -168,10 +166,14 @@
 }
 
 .duration {
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--stone);
+}
+
+/* Tall enough to tap comfortably. "btn" is a global class, so it needs
+   :global here or the rule never matches. */
+.aside :global(.btn) {
+  min-height: 44px;
 }
 
 .note {
@@ -179,14 +181,14 @@
 }
 
 /* Tablets and computers: the price column runs the card's full height and
-   the Book button sits at the bottom, level with "More details", whether
-   the description takes one line or two. */
+   the Book button sits at the bottom, level with "See how it works",
+   whether the description takes one line or two. */
 @media (min-width: 721px) {
   .aside {
     align-self: stretch;
   }
 
-  .aside .btn {
+  .aside :global(.btn) {
     margin-top: auto;
   }
 }
@@ -206,10 +208,6 @@
     padding-top: var(--sp-4);
     border-top: 1px solid var(--border);
     order: 2;
-  }
-
-  .aside .btn {
-    width: auto;
   }
 }
 

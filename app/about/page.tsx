@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHeader eyebrow="About" title={about.title} />
+      <PageHeader title={about.title} />
 
       <section className="section-sm">
         <div className="container">

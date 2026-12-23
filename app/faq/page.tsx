@@ -36,7 +36,7 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <PageHeader eyebrow="Questions" title="Frequently asked." />
+      <PageHeader title="Frequently asked." />
 
       <section className="section-sm">
         <div className="container">

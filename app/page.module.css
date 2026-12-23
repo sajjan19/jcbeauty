@@ -140,9 +140,7 @@
 }
 
 .metaLabel {
-  font-size: 0.625rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
 }
 
@@ -269,9 +267,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--sp-3);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--stone);
   padding-top: var(--sp-4);
   border-top: 1px solid var(--border);
@@ -283,8 +279,8 @@
   right: var(--sp-5);
   background: var(--char);
   color: var(--white);
-  font-size: 0.5625rem;
-  letter-spacing: 0.16em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 3px var(--sp-3);
   border-radius: var(--radius);
@@ -561,11 +557,6 @@
 
   .hero:has(.heroBg) .heroMeta {
     grid-area: meta;
-  }
-
-  /* The header right above already says "Vancouver Esthetician". */
-  .hero:has(.heroBg) .heroTop > :global(.eyebrow) {
-    display: none;
   }
 
   .heroArt {

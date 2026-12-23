@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageHeader eyebrow="Recent work" title="Before & after.">
+      <PageHeader title="Before & after.">
         <Link href="/book" className="btn">
           <span className="label-long">Book an Appointment</span>
           <span className="label-short">Book Now</span>

@@ -24,7 +24,7 @@ export function TreatmentPage({
 }) {
   return (
     <>
-      <PageHeader eyebrow="Step by step" title={title}>
+      <PageHeader title={title}>
         <Link href={`/book?service=${slugs[0]}`} className="btn">
           Book
         </Link>

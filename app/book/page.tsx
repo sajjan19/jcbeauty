@@ -39,7 +39,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
 
   return (
     <>
-      <PageHeader eyebrow="Booking" title="Book an appointment." />
+      <PageHeader title="Book an appointment." />
 
       <section className="section-sm">
         <div className="container">
