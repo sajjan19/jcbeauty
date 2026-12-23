@@ -7,10 +7,9 @@
  * curves need to follow the new eye.
  */
 
-export const VIEW = { width: 560, height: 440 };
+import { generator, pointOn, round, type Curve, type Point } from "../drawing";
 
-type Point = [x: number, y: number];
-type Curve = [Point, Point, Point, Point];
+export const VIEW = { width: 560, height: 440 };
 
 const UPPER_LID: Curve = [
   [124, 245],
@@ -34,26 +33,6 @@ export const lowerLid = "M124,245 C180,276 290,276 351,242";
 export const opening = `${upperLid} C290,276 180,276 124,245Z`;
 export const crease = "M126,206 C160,150 290,146 342,222";
 export const iris = { cx: 240, cy: 233, r: 40 };
-
-const round = (n: number) => Math.round(n * 10) / 10;
-
-/** Always the same "random" numbers, so server and browser agree. */
-function generator(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function pointOn([a, b, c, d]: Curve, t: number): Point {
-  const v = 1 - t;
-  const at = (i: 0 | 1) =>
-    v ** 3 * a[i] + 3 * v * v * t * b[i] + 3 * v * t * t * c[i] + t ** 3 * d[i];
-  return [at(0), at(1)];
-}
 
 /**
  * A tapered lash from its root, through a bend, to its tip. Always written

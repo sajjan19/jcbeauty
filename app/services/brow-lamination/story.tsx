@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import type { GalleryImage, TreatmentStep } from "@/lib/content";
+import { THREAD } from "../drawing";
 import { TreatmentStory } from "../treatment-story";
 import { VIEW, brow, lashes, strays, threadPath, type Hair } from "./brow-hairs";
 import styles from "./story.module.css";
@@ -68,8 +69,9 @@ export function LaminationStory({
       </g>
       {/* The thread, twisted where it catches the hairs. */}
       <g data-thread className={styles.thread} transform={threadAt(0)}>
-        <path d="M-30 -210C-26 -90 -12 -30 0 0C12 30 60 120 150 190" />
-        <path d="M40 -205C26 -90 12 -30 0 0C-12 30 10 130 70 215" />
+        {THREAD.map((d) => (
+          <path key={d} d={d} />
+        ))}
       </g>
     </TreatmentStory>
   );

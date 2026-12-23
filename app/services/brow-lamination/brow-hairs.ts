@@ -8,6 +8,8 @@
  * is ever swapped, SPINE and thickness() need to follow the new brow.
  */
 
+import { browPlaces, generator, hairShape, round, type Curve } from "../drawing";
+
 export const VIEW = { width: 1000, height: 700 };
 
 export type Hair = {
@@ -22,38 +24,12 @@ export type Hair = {
   along: number;
 };
 
-type Point = [x: number, y: number];
-
-const SPINE: [Point, Point, Point, Point] = [
+const SPINE: Curve = [
   [604, 158],
   [432, 168],
   [192, 250],
   [172, 452],
 ];
-
-const round = (n: number) => Math.round(n * 10) / 10;
-
-/** Always the same "random" numbers, so server and browser agree. */
-function generator(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** A point on the brow's centre line, and the direction it's heading. */
-function spine(u: number) {
-  const v = 1 - u;
-  const [a, b, c, d] = SPINE;
-  const at = (i: 0 | 1) =>
-    v ** 3 * a[i] + 3 * v * v * u * b[i] + 3 * v * u * u * c[i] + u ** 3 * d[i];
-  const slope = (i: 0 | 1) =>
-    3 * v * v * (b[i] - a[i]) + 6 * v * u * (c[i] - b[i]) + 3 * u * u * (d[i] - c[i]);
-  return { x: at(0), y: at(1), angle: Math.atan2(slope(1), slope(0)) };
-}
 
 /** How deep the brow is there: full through the body, fine at the tail. */
 function thickness(u: number) {
@@ -61,23 +37,7 @@ function thickness(u: number) {
   return 8 + 62 * taper;
 }
 
-/** `side` runs from -1 (top edge) to 1 (the edge nearest the eye). */
-function root(u: number, side: number) {
-  const s = spine(u);
-  const off = (side * thickness(u)) / 2;
-  return {
-    x: round(s.x + Math.cos(s.angle - Math.PI / 2) * off),
-    y: round(s.y + Math.sin(s.angle - Math.PI / 2) * off),
-    angle: (s.angle * 180) / Math.PI,
-  };
-}
-
-/** A fine tapered hair with a slight bend. */
-function shape(length: number, bend: number, width: number) {
-  const l = round(length);
-  const m = round(length * 0.5);
-  return `M0 ${-width}Q${m} ${round(bend - width)} ${l} 0Q${m} ${round(bend + width)} 0 ${width}Z`;
-}
+const root = browPlaces(SPINE, thickness);
 
 function growBrow(): Hair[] {
   const random = generator(7);
@@ -89,7 +49,7 @@ function growBrow(): Hair[] {
     // Lifted: up off the line at the head, lying along it by the tail.
     const lift = 46 * (1 - along) ** 1.4 + 9;
     return {
-      d: shape(46 + random() * 30 - along * 14, 3 + random() * 5, round(1.5 + random() * 0.7)),
+      d: hairShape(46 + random() * 30 - along * 14, 3 + random() * 5, round(1.5 + random() * 0.7)),
       x,
       y,
       before: round(angle + lift * 0.3 + (random() - 0.5) * 95),
@@ -109,7 +69,7 @@ function growStrays(): Hair[] {
     const { x, y, angle } = root(along, below ? 1.5 + random() * 0.8 : -1.5 - random() * 0.4);
     const turn = round(angle + (random() - 0.5) * 80);
     return {
-      d: shape(24 + random() * 14, 3, 1.3),
+      d: hairShape(24 + random() * 14, 3, 1.3),
       x,
       y,
       before: turn,

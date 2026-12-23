@@ -1,0 +1,22 @@
+/* The skin and pen are styled with the microneedling story's. */
+.serum {
+  fill: none;
+  stroke: #86b0b3;
+  stroke-width: 14;
+}
+
+.drop {
+  fill: #86b0b3;
+  opacity: 0;
+}
+
+.points {
+  fill: var(--slate);
+}
+
+.glow {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 10;
+  opacity: 0;
+}

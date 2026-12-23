@@ -6,6 +6,7 @@ import { TreatmentStory } from "../treatment-story";
 import {
   NEEDLE_LENGTH,
   VIEW,
+  at,
   channelShape,
   channels,
   deepLayer,
@@ -14,35 +15,19 @@ import {
   newFibres,
   onSurface,
   outerLayer,
-  stamps,
-} from "./skin";
+  penStart,
+  pressAcross,
+} from "../skin";
 import styles from "./story.module.css";
-
-const at = (x: number, y: number) => `translate(${x} ${y})`;
-/** The pen just clear of the skin, and out of the picture. */
-const RAISED = 150;
-const AWAY = 700;
-
-/** When each press lands. The third is held while its step is read. */
-const PRESSES = [0.42, 0.62, 0.82, 1.24, 1.4];
 
 function animate(tl: gsap.core.Timeline) {
   // The numbing cream is wiped off.
   tl.to("[data-cream]", { attr: { "stroke-dashoffset": -1 }, duration: 0.2 }, 0.12);
 
   // The pen presses its way across, leaving channels behind.
-  stamps.forEach(({ x, y }, i) => {
-    const land = PRESSES[i];
-    if (i > 0) {
-      const from = stamps[i - 1];
-      tl.to("[data-pen]", { attr: { transform: at(from.x, from.y - RAISED) }, duration: 0.05 }, land - 0.15);
-      tl.to("[data-pen]", { attr: { transform: at(x, y - RAISED) }, duration: 0.05 }, land - 0.1);
-    }
-    tl.to("[data-pen]", { attr: { transform: at(x, y) }, duration: i ? 0.05 : 0.14 }, land - (i ? 0.05 : 0.14));
-    tl.set(`[data-channel="${i}"]`, { opacity: 1 }, land);
+  pressAcross(tl, (stamp, time) => {
+    tl.set(`[data-channel="${stamp}"]`, { opacity: 1 }, time);
   });
-  const end = stamps[stamps.length - 1];
-  tl.to("[data-pen]", { attr: { transform: at(end.x, end.y - AWAY) }, duration: 0.14 }, 1.45);
   tl.to("[data-flush]", { opacity: 0.34, duration: 0.9 }, 0.5);
 
   // The serum goes on, and down into the channels.
@@ -133,7 +118,7 @@ export function MicroneedlingStory({
         strokeDashoffset={0}
       />
 
-      <g data-pen transform={at(stamps[0].x, stamps[0].y - AWAY)}>
+      <g data-pen transform={penStart}>
         {needleOffsets.map((x) => (
           <path
             key={x}

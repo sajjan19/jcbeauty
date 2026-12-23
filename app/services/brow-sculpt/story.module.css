@@ -1,0 +1,44 @@
+.lid,
+.crease,
+.lash {
+  fill: none;
+  stroke: var(--taupe);
+  stroke-linecap: round;
+}
+
+.lid {
+  stroke-width: 5;
+}
+
+.crease {
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.lash {
+  stroke-width: 3;
+}
+
+/* The map: where the brow starts, arches and ends, and its shape. */
+.outline,
+.guide {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.guide {
+  stroke-dasharray: 10 9;
+}
+
+.thread {
+  opacity: 0;
+}
+
+.thread path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

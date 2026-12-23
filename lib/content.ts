@@ -336,14 +336,58 @@ export const microneedlingSteps: TreatmentStep[] = [
   },
 ];
 
+/** For /services/brow-sculpt. TODO: for Japman to read, like the others. */
+export const browSculptSteps: TreatmentStep[] = [
+  {
+    title: "Mapped to your face",
+    text: "I map your brows to your facial proportions first, so the shape suits you.",
+  },
+  {
+    title: "Shaped by thread",
+    text: "Hairs outside that shape are removed by threading, never wax, which is gentler on sensitive skin.",
+  },
+  {
+    title: "Tinted, if you'd like",
+    text: "Adding a tint is optional. I match the shade to your hair and skin tone, and it typically lasts 2 to 4 weeks.",
+  },
+  {
+    title: "A clean, defined shape",
+    text: "A real client's brow after a Brow Sculpt + Tint.",
+  },
+];
+
+/** For /services/nano-infusion. TODO: for Japman to read, like the others. */
+export const nanoInfusionSteps: TreatmentStep[] = [
+  {
+    title: "Your serum",
+    text: "PDRN is chosen for skin that looks smoother and more even, and exosomes for a brighter, more refreshed look.",
+  },
+  {
+    title: "Pressed in, with no needles",
+    text: "A tip covered in tiny nano-sized points gently presses the serum in. It's comfortable without numbing.",
+  },
+  {
+    title: "Near the surface",
+    text: "It works in the surface of your skin, without breaking it the way microneedling does. That suits more sensitive skin.",
+  },
+  {
+    title: "Little to no downtime",
+    text: "It may help with hydration and glow, dull or tired-looking skin, texture and uneven tone.",
+  },
+];
+
 /** Services with a page showing how they work. */
 export const howItWorks: Record<string, string> = {
+  "brow-sculpt": "/services/brow-sculpt",
+  "brow-sculpt-tint": "/services/brow-sculpt",
   "brow-lamination": "/services/brow-lamination",
   "brow-lamination-tint": "/services/brow-lamination",
   "korean-lash-lift": "/services/korean-lash-lift",
   "korean-lash-lift-tint": "/services/korean-lash-lift",
   "microneedling-pdrn": "/services/microneedling",
   "microneedling-exosomes": "/services/microneedling",
+  "nano-infusion-pdrn": "/services/nano-infusion",
+  "nano-infusion-exosomes": "/services/nano-infusion",
 };
 
 /**
