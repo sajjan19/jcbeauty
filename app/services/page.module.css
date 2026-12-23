@@ -119,6 +119,12 @@
   }
 }
 
+.how {
+  display: inline-block;
+  padding: var(--sp-2) 0;
+  font-size: 0.9375rem;
+}
+
 .details {
   list-style: none;
   padding: 0 0 var(--sp-2);

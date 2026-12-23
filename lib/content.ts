@@ -261,6 +261,41 @@ export const services: Service[] = [
 ];
 
 /**
+ * The steps on /services/brow-lamination, one per picture: as it grows,
+ * lifted, tidied, and the result. The pictures are drawn to match, so
+ * changing the order or number means changing that page too.
+ *
+ * TODO: put together from the service descriptions above, not Japman's own
+ * account of how she does it. Worth her reading.
+ */
+export type TreatmentStep = { title: string; text: string };
+
+export const laminationSteps: TreatmentStep[] = [
+  {
+    title: "Your brows as they grow",
+    text: "Natural brow hairs point in different directions, which can leave gaps and make brows look thinner than they are.",
+  },
+  {
+    title: "Lifted and set",
+    text: "I brush the hairs up into shape and set them there. It suits sparse or unruly brows particularly well.",
+  },
+  {
+    title: "Tidied by thread",
+    text: "Strays around the shape are removed by threading, never wax.",
+  },
+  {
+    title: "Fuller, softer brows",
+    text: "A real client's brow after her lamination. Results typically last 6 to 8 weeks.",
+  },
+];
+
+/** Services with a page showing how they work. */
+export const howItWorks: Record<string, string> = {
+  "brow-lamination": "/services/brow-lamination",
+  "brow-lamination-tint": "/services/brow-lamination",
+};
+
+/**
  * Announced, but not bookable yet. Deliberately separate from `services`:
  * that array feeds the booking engine, so everything in it needs a real
  * price and length. Move an entry across once those are settled.

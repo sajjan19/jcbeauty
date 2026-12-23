@@ -5,6 +5,7 @@ import {
   about,
   comingSoon,
   deposit,
+  howItWorks,
   serviceCategories,
   services,
 } from "@/lib/content";
@@ -126,6 +127,15 @@ export default function ServicesPage() {
                                 ))}
                               </ul>
                             </details>
+                            {howItWorks[service.slug] && (
+                              <Link
+                                href={howItWorks[service.slug]}
+                                className={styles.how}
+                                aria-label={`How it works: ${service.name}`}
+                              >
+                                See how it works
+                              </Link>
+                            )}
                           </div>
 
                           <div className={styles.aside}>

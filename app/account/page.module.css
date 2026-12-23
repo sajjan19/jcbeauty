@@ -475,25 +475,6 @@
   color: var(--taupe);
 }
 
-/* From the last visit (left) to the recommended date (right). */
-.touchTrack {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--shell);
-}
-
-.touchFill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-}
-
-.touchOverdue .touchFill {
-  background: #c2413a;
-}
-
 /* ── Offers ── */
 
 .offerList {

@@ -12,6 +12,7 @@ import { Logo } from "@/components/logo";
 import { pushConfigured, pushPublicKey } from "@/lib/push";
 import { signOut } from "./actions";
 import { LoyaltyStamps } from "./loyalty-stamps";
+import { TouchTrack } from "./touch-track";
 import styles from "./page.module.css";
 
 /** A signed-in client's page: their card, what's next, and what's been. */
@@ -308,13 +309,11 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
         </div>
       </dl>
 
-      <div
-        className={styles.touchTrack}
-        role="img"
-        aria-label={`${span(sinceLast)} since your last visit, of about ${t.weeks} weeks`}
-      >
-        <span className={styles.touchFill} style={{ width: `${progress}%` }} />
-      </div>
+      <TouchTrack
+        progress={progress}
+        overdue={overdue}
+        label={`${span(sinceLast)} since your last visit, of about ${t.weeks} weeks`}
+      />
 
       <Link href={`/book?service=${t.last.service_slug}`} className="btn btn-sm btn-block">
         Book {t.last.service_name}

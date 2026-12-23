@@ -1,0 +1,35 @@
+/* From the last visit (left) to the recommended date (right). */
+.track {
+  --track-fill: #a68763;
+  --track-late: #c2413a;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--shell);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--track-fill);
+  transform-origin: left;
+}
+
+.overdue .fill {
+  background: var(--track-late);
+}
+
+/* Empty until touch-track.tsx fills it, or by itself if that never runs. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .fill {
+    transform: scaleX(0);
+    animation: letThrough 0s 3s forwards;
+  }
+}
+
+@keyframes letThrough {
+  to {
+    transform: scaleX(1);
+  }
+}
