@@ -223,24 +223,23 @@
     line-height: 1.5;
   }
 
-  /* This font's figures sit low in their line; this puts their middle
-     level with the time and button beside them. */
   .price {
-    position: relative;
-    top: -0.08em;
     font-size: 2rem;
   }
 
   .aside {
-    flex-direction: row;
-    align-items: center;
+    /* Equal sides, so the length sits in the middle of the card whatever
+       the price is. */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
     gap: var(--sp-2);
     width: 100%;
     text-align: left;
   }
 
   .aside :global(.btn) {
-    margin-left: auto;
+    justify-self: end;
   }
 }
 
