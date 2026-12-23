@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   gap: var(--gap);
-  max-width: 480px;
+  max-width: 600px;
   margin-bottom: var(--sp-5);
 }
 
@@ -62,7 +62,63 @@
   outline-offset: 2px;
 }
 
+/* Four across on a phone, icons and all. */
+@media (max-width: 480px) {
+  .tabs {
+    --gap: 6px;
+  }
+
+  .tab {
+    gap: 5px;
+    padding: var(--sp-2) 0;
+    font-size: 0.875rem;
+  }
+
+  .tab svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 340px) {
+  .tab {
+    gap: 3px;
+    font-size: 0.8125rem;
+  }
+
+  .tab svg {
+    width: 14px;
+  }
+}
+
+/* A kind with no photos yet. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-4);
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  animation: emptyIn 0.3s ease;
+}
+
+.empty p {
+  margin: 0;
+}
+
+@keyframes emptyIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .empty {
+    animation: none;
+  }
+
   .tab,
   .indicator {
     transition: none;

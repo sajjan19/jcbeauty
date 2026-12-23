@@ -39,9 +39,7 @@ export default function GalleryPage() {
         <div className="container">
           <GalleryTabs
             items={gallery}
-            categories={serviceCategories.filter((c) =>
-              gallery.some((item) => item.category === c.id),
-            )}
+            categories={serviceCategories}
           />
         </div>
       </section>

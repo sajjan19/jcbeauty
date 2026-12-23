@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import type { GalleryItem, ServiceCategory } from "@/lib/content";
@@ -21,7 +22,7 @@ export function GalleryTabs({
   categories,
 }: {
   items: GalleryItem[];
-  /** Only the kinds that have photos. */
+  /** Every kind of service, including any with no photos yet. */
   categories: { id: ServiceCategory; label: string }[];
 }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -34,6 +35,7 @@ export function GalleryTabs({
     ...categories,
   ];
   const tiles = () => gsap.utils.toArray<HTMLElement>("[data-tile]", area.current);
+  const current = categories.find((c) => c.id === filter);
   const count = items.filter((i) => filter === "all" || i.category === filter).length;
 
   function choose(next: Filter) {
@@ -116,6 +118,15 @@ export function GalleryTabs({
       </p>
       <div ref={area}>
         <GalleryGrid items={items} show={filter === "all" ? undefined : filter} />
+        {count === 0 && current && (
+          <div className={styles.empty}>
+            <CategoryIcon category={current.id} size={36} />
+            <p>No {current.label.toLowerCase()} photos here yet.</p>
+            <Link href={`/services#${current.id}`} className="btn btn-outline">
+              See {current.label.toLowerCase()} services
+            </Link>
+          </div>
+        )}
       </div>
     </>
   );
