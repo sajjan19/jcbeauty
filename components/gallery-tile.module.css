@@ -45,3 +45,8 @@
     font-size: 0.875rem;
   }
 }
+
+/* Clear of the header when the pop-up closes back into a tile off screen. */
+.tile {
+  scroll-margin: 92px 0 16px;
+}

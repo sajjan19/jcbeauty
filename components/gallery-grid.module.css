@@ -118,9 +118,82 @@
   color: var(--text-muted);
 }
 
+/* The arrows, and the way to book what's in the photo. */
+.dialogFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.pagerCount {
+  min-width: 3.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.bookThis {
+  min-height: 44px;
+  margin-left: auto;
+  padding-top: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+}
+
+/* The next photo comes in from the side of the arrow that was pressed. */
+.shotIn {
+  animation: shotIn 0.24s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes shotIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
 @media (max-width: 560px) {
   .dialog {
     padding: var(--sp-4);
+  }
+
+  .bookThis {
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+  }
+}
+
+@media (max-width: 360px) {
+  .dialogHead,
+  .dialogFoot {
+    gap: var(--sp-2);
+  }
+
+  .dialogTitle {
+    font-size: 1.0625rem;
+  }
+
+  .pager {
+    gap: 0;
+  }
+
+  .pagerCount {
+    min-width: 2.75rem;
+  }
+
+  .bookThis {
+    padding-left: 10px;
+    padding-right: 10px;
+    letter-spacing: 0.08em;
   }
 }
 
@@ -133,6 +206,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shotIn {
+    animation: none;
+  }
+
   .tileButton:active {
     transform: none;
   }

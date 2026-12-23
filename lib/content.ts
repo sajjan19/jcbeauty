@@ -600,6 +600,8 @@ export type GalleryItem = {
   caption: string;
   /** Its tab on the gallery page. */
   category: ServiceCategory;
+  /** The service "Book this" picks in the booking page. */
+  service: Service["slug"];
   /**
    * Which part of the image the square tile keeps, as a CSS
    * object-position ("23% 50%"). Defaults to the centre, which on a wide
@@ -639,6 +641,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's brow after shaping, with a clean arch and a defined edge",
     caption: "Brow Sculpt",
     category: "brows",
+    service: "brow-sculpt",
     pair: {
       aspect: 929 / 700,
       before: {
@@ -655,6 +658,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's lashes after a Korean lash lift, curled upward and separated",
     caption: "Korean Lash Lift",
     category: "lashes",
+    service: "korean-lash-lift",
     pair: {
       aspect: 560 / 440,
       before: {
@@ -672,6 +676,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's brow after sculpting and tinting, darker and cleanly shaped",
     caption: "Brow Sculpt + Tint",
     category: "brows",
+    service: "brow-sculpt-tint",
     pair: {
       aspect: 1058 / 750,
       before: {
@@ -689,6 +694,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's brow after lamination, brushed up, glossy and set in a lifted shape",
     caption: "Brow Lamination",
     category: "brows",
+    service: "brow-lamination",
     pair: {
       // The two shots were taken at different distances with her head
       // slightly turned, so the after is warped onto the before and both are
@@ -709,6 +715,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's brow after a men's sculpt, cleaned up and defined while staying natural",
     caption: "Men's Brow Sculpt",
     category: "brows",
+    service: "brow-sculpt",
     pair: {
       aspect: 870 / 600,
       before: {
@@ -726,6 +733,7 @@ export const gallery: GalleryItem[] = [
     alt: "A client's brows after lamination and tint, darker, fuller and brushed into a lifted shape",
     caption: "Brow Lamination + Tint",
     category: "brows",
+    service: "brow-lamination-tint",
     pair: {
       aspect: 410 / 310,
       before: {

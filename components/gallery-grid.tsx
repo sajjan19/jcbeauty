@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { GalleryItem, ServiceCategory } from "@/lib/content";
-import { GalleryLightbox } from "./gallery-lightbox";
+import { GalleryLightbox, type Shot } from "./gallery-lightbox";
 import styles from "./gallery-grid.module.css";
 import tileStyles from "./gallery-tile.module.css";
 
@@ -18,13 +18,24 @@ export function GalleryGrid({
   /** Only this kind of service; the rest stay in the page, hidden. */
   show?: ServiceCategory;
 }) {
-  const [open, setOpen] = useState<{ item: GalleryItem; tile: HTMLElement } | null>(null);
+  const [open, setOpen] = useState<{ shots: Shot[]; start: number } | null>(null);
+  const tiles = useRef(new Map<string, HTMLElement>());
 
-  // Back to the tile it came from, for anyone using a keyboard.
-  const closed = useCallback(() => {
+  // Back to the photo last looked at, for anyone using a keyboard.
+  const closed = useCallback((tile: HTMLElement) => {
     setOpen(null);
-    open?.tile.focus({ preventScroll: true });
-  }, [open]);
+    tile.focus({ preventScroll: true });
+  }, []);
+
+  /** Opens one photo, with the others on show either side of it. */
+  function view(src: string) {
+    const shots = items.flatMap((item) => {
+      const tile = tiles.current.get(item.src);
+      const out = show !== undefined && item.category !== show;
+      return item.pair && tile && !out ? [{ item, pair: item.pair, tile }] : [];
+    });
+    setOpen({ shots, start: shots.findIndex((s) => s.item.src === src) });
+  }
 
   return (
     <>
@@ -59,11 +70,15 @@ export function GalleryGrid({
           return (
             <button
               key={item.src}
+              ref={(el) => {
+                if (el) tiles.current.set(item.src, el);
+                else tiles.current.delete(item.src);
+              }}
               type="button"
               className={`${tileStyles.tile} ${styles.tileButton}`}
               data-tile
               data-out={out || undefined}
-              onClick={(e) => setOpen({ item, tile: e.currentTarget })}
+              onClick={() => view(item.src)}
               aria-label={`${item.caption}: view before and after`}
             >
               <Image
@@ -84,13 +99,8 @@ export function GalleryGrid({
         })}
       </div>
 
-      {open?.item.pair && (
-        <GalleryLightbox
-          item={open.item}
-          pair={open.item.pair}
-          tile={open.tile}
-          onClosed={closed}
-        />
+      {open && (
+        <GalleryLightbox shots={open.shots} start={open.start} onClosed={closed} />
       )}
     </>
   );
