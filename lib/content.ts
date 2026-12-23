@@ -289,10 +289,35 @@ export const laminationSteps: TreatmentStep[] = [
   },
 ];
 
+/**
+ * The same for /services/korean-lash-lift: as they grow, lifted, tinted, and
+ * the result. TODO: also from the service descriptions, for Japman to read.
+ */
+export const lashLiftSteps: TreatmentStep[] = [
+  {
+    title: "Your lashes as they grow",
+    text: "Straight lashes often point down, so even long ones can be hard to see from the front.",
+  },
+  {
+    title: "Lifted and set",
+    text: "I curl your own lashes upward and set them there. No extensions involved.",
+  },
+  {
+    title: "Tinted, if you'd like",
+    text: "Adding a tint is optional. It makes your lashes read darker and fuller without mascara.",
+  },
+  {
+    title: "Eyes that look more open",
+    text: "A real client's lashes after a Korean lash lift. Results typically last 6 to 8 weeks.",
+  },
+];
+
 /** Services with a page showing how they work. */
 export const howItWorks: Record<string, string> = {
   "brow-lamination": "/services/brow-lamination",
   "brow-lamination-tint": "/services/brow-lamination",
+  "korean-lash-lift": "/services/korean-lash-lift",
+  "korean-lash-lift-tint": "/services/korean-lash-lift",
 };
 
 /**
