@@ -11,6 +11,7 @@ import { NotifyToggle } from "@/components/notify-toggle";
 import { Logo } from "@/components/logo";
 import { pushConfigured, pushPublicKey } from "@/lib/push";
 import { signOut } from "./actions";
+import { LoyaltyStamps } from "./loyalty-stamps";
 import styles from "./page.module.css";
 
 /** A signed-in client's page: their card, what's next, and what's been. */
@@ -83,26 +84,12 @@ export function SignedIn({
                 <span className={styles.cardTitle}>Loyalty card</span>
               </div>
 
-              <ol className={styles.stamps}>
-                {Array.from({ length: loyalty.stampsNeeded }, (_, i) => (
-                  <li
-                    key={i}
-                    className={`${styles.stamp} ${i < status.stamps ? styles.stampDone : ""}`}
-                  >
-                    <span className="sr-only">
-                      Visit {i + 1}
-                      {i < status.stamps ? ", stamped" : ""}
-                    </span>
-                  </li>
-                ))}
-                <li
-                  className={`${styles.stamp} ${styles.stampReward} ${
-                    status.rewardReady ? styles.stampDone : ""
-                  }`}
-                >
-                  ${loyalty.reward}
-                </li>
-              </ol>
+              <LoyaltyStamps
+                stamps={status.stamps}
+                needed={loyalty.stampsNeeded}
+                reward={loyalty.reward}
+                rewardReady={status.rewardReady}
+              />
 
               <p className={styles.cardStatus}>
                 {status.rewardReady

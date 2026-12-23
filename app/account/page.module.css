@@ -150,41 +150,6 @@
   color: var(--accent-soft);
 }
 
-.stamps {
-  list-style: none;
-  margin: auto 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--sp-2);
-}
-
-.stamp {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(217, 199, 174, 0.45);
-  border-radius: 50%;
-  font-size: 0.75rem;
-  color: var(--accent-soft);
-}
-
-.stampDone {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--char);
-}
-
-.stampReward {
-  border-style: dashed;
-  font-family: var(--font-display);
-}
-
-.stampReward.stampDone {
-  border-style: solid;
-}
-
 .cardStatus {
   margin: var(--sp-4) 0 0;
   font-family: var(--font-display);
