@@ -202,32 +202,31 @@ export default function HomePage() {
               <span className={styles.stepNumber}>01</span>
               <h3 className={styles.stepTitle}>Consultation</h3>
               <p className={styles.stepBody}>
-                We talk through what you want and what your skin, brows or
-                lashes can take, so there are no surprises later.
+                We talk about what you want and what your skin, brows or lashes
+                can take.
               </p>
             </div>
             <div>
               <span className={styles.stepNumber}>02</span>
               <h3 className={styles.stepTitle}>A plan for you</h3>
               <p className={styles.stepBody}>
-                Brows are mapped to your facial proportions and skin is assessed
-                before anything begins.
+                I map your brows to your face, or assess your skin, before we
+                start.
               </p>
             </div>
             <div>
               <span className={styles.stepNumber}>03</span>
               <h3 className={styles.stepTitle}>The service</h3>
               <p className={styles.stepBody}>
-                Skin, brows or lashes. Whichever you booked, it&apos;s done
-                unhurried in a private studio.
+                You&apos;re the only client in the studio, so there&apos;s no
+                rush.
               </p>
             </div>
             <div>
               <span className={styles.stepNumber}>04</span>
               <h3 className={styles.stepTitle}>Aftercare</h3>
               <p className={styles.stepBody}>
-                You leave knowing exactly how to look after your results, so
-                they last as long as they should.
+                I&apos;ll tell you how to look after your results so they last.
               </p>
             </div>
           </div>

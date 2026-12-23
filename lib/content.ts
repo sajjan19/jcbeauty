@@ -121,7 +121,7 @@ export const services: Service[] = [
     details: [
       "Brows mapped to your facial proportions",
       "Threaded rather than waxed, which suits more sensitive skin",
-      "Great as a standalone maintenance visit",
+      "Good on its own as a regular tidy-up",
     ],
   },
   {
@@ -145,7 +145,7 @@ export const services: Service[] = [
     price: 70,
     durationMinutes: 90,
     summary:
-      "The lifted, brushed-up effect, for brows that sit fuller and softer.",
+      "Brow hairs lifted and set in place, so your brows look fuller and softer.",
     details: [
       "Brows set in a lifted, brushed-up shape",
       "Strays tidied by threading, never wax",
@@ -160,7 +160,7 @@ export const services: Service[] = [
     price: 80,
     durationMinutes: 105,
     summary:
-      "Lamination with a tint, for the lifted effect with a little more definition.",
+      "A brow lamination plus a tint, for a little more definition.",
     details: [
       "The lift of a lamination, plus a custom tint",
       "Strays tidied by threading, never wax",
@@ -175,7 +175,7 @@ export const services: Service[] = [
     price: 70,
     durationMinutes: 90,
     summary:
-      "A lift and set for your natural lashes, curling them upward so your eyes look more open. No extensions involved.",
+      "Your natural lashes, curled upward and set so your eyes look more open. No extensions.",
     details: [
       "Works with your own lashes",
       "No extensions and no daily upkeep",
@@ -190,7 +190,7 @@ export const services: Service[] = [
     price: 80,
     durationMinutes: 105,
     summary:
-      "A lash lift finished with a tint, so the lashes read darker and fuller without mascara.",
+      "A lash lift finished with a tint, so your lashes look darker and fuller without mascara.",
     details: [
       "Everything in the lash lift, plus a tint",
       "Darker lashes without daily mascara",
@@ -237,10 +237,9 @@ export const services: Service[] = [
     price: 150,
     durationMinutes: 90,
     summary:
-      "A gentler, needle-free alternative to microneedling, pressing a PDRN serum into the skin's surface.",
+      "A gentler option than microneedling. A PDRN serum is pressed into the surface of your skin, with no needles.",
     details: [
       "No needles, so little to no downtime",
-      "PDRN serum worked into the skin's surface",
       "Suits more sensitive skin",
     ],
   },
@@ -251,10 +250,9 @@ export const services: Service[] = [
     price: 175,
     durationMinutes: 90,
     summary:
-      "A gentler, needle-free alternative to microneedling, pressing an exosome serum into the skin's surface.",
+      "A gentler option than microneedling. An exosome serum is pressed into the surface of your skin, with no needles.",
     details: [
       "No needles, so little to no downtime",
-      "Exosome serum worked into the skin's surface",
       "Suits more sensitive skin",
     ],
   },
@@ -281,7 +279,7 @@ export const laminationSteps: TreatmentStep[] = [
   },
   {
     title: "Tidied by thread",
-    text: "Strays around the shape are removed by threading, never wax.",
+    text: "I tidy the strays around the shape with thread, never wax.",
   },
   {
     title: "Fuller, softer brows",
@@ -300,11 +298,11 @@ export const lashLiftSteps: TreatmentStep[] = [
   },
   {
     title: "Lifted and set",
-    text: "I curl your own lashes upward and set them there. No extensions involved.",
+    text: "I curl your own lashes upward and set them in place, with no extensions.",
   },
   {
     title: "Tinted, if you'd like",
-    text: "Adding a tint is optional. It makes your lashes read darker and fuller without mascara.",
+    text: "A tint makes your lashes look darker and fuller without mascara.",
   },
   {
     title: "Eyes that look more open",
@@ -324,11 +322,11 @@ export const microneedlingSteps: TreatmentStep[] = [
   },
   {
     title: "Tiny, controlled channels",
-    text: "Fine needles create microchannels in the skin. You may feel mild discomfort, warmth or a prickling sensation.",
+    text: "I use fine needles to make tiny channels in your skin. You may feel mild discomfort, warmth or prickling.",
   },
   {
     title: "Serum while they're open",
-    text: "I apply PDRN, chosen for skin that looks smoother and more even, or exosomes, for a brighter, more refreshed look.",
+    text: "I apply your serum: PDRN for smoother, more even-looking skin, or exosomes for a brighter, fresher look.",
   },
   {
     title: "Your skin repairs itself",
@@ -344,7 +342,7 @@ export const browSculptSteps: TreatmentStep[] = [
   },
   {
     title: "Shaped by thread",
-    text: "Hairs outside that shape are removed by threading, never wax, which is gentler on sensitive skin.",
+    text: "I thread away the hairs outside that shape. It's gentler on sensitive skin than wax.",
   },
   {
     title: "Tinted, if you'd like",
@@ -371,8 +369,8 @@ export const nanoInfusionSteps: TreatmentStep[] = [
     text: "It works in the surface of your skin, without breaking it the way microneedling does. That suits more sensitive skin.",
   },
   {
-    title: "Little to no downtime",
-    text: "It may help with hydration and glow, dull or tired-looking skin, texture and uneven tone.",
+    title: "What it may help with",
+    text: "Hydration, glow, dull or tired-looking skin, texture and uneven tone. There's little to no downtime.",
   },
 ];
 
