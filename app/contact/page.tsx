@@ -4,12 +4,11 @@ import { LineIcon, PolicyIcon } from "@/components/motifs";
 import { EmailIcon, InstagramIcon, LocationIcon, PhoneIcon } from "@/components/icons";
 import {
   business,
-  dayNames,
   mapEmbedUrl,
   mapsUrl,
   phoneHref,
 } from "@/lib/content";
-import { getHours } from "@/lib/hours";
+import { groupedHours } from "@/lib/hours";
 import { formatTime12, parseTime } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import styles from "./page.module.css";
@@ -45,7 +44,7 @@ export default function ContactPage() {
                     rel="noopener noreferrer"
                     className={styles.card}
                   >
-                    <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon}`}>
+                    <span className={`${styles.cardLabel} ${styles.labelWithIcon}`}>
                         <InstagramIcon size={13} brand gradientId="contact-instagram-gradient" />
                         Instagram
                       </span>
@@ -66,14 +65,12 @@ export default function ContactPage() {
                       href={`mailto:${business.email}`}
                       className={styles.card}
                     >
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.email}`}>
+                      <span className={`${styles.cardLabel} ${styles.labelWithIcon} ${styles.email}`}>
                           <EmailIcon size={13} />
                           Email
                         </span>
                       <span className={styles.cardBody}>
-                        <span
-                          className={`${styles.cardValue} ${styles.cardValueAddress}`}
-                        >
+                        <span className={styles.cardValue}>
                           {business.email}
                         </span>
                       </span>
@@ -87,7 +84,7 @@ export default function ContactPage() {
                 {business.phone && telHref && (
                   <li>
                     <a href={telHref} className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.phone}`}>
+                      <span className={`${styles.cardLabel} ${styles.labelWithIcon} ${styles.phone}`}>
                           <PhoneIcon size={13} />
                           Phone
                         </span>
@@ -108,7 +105,7 @@ export default function ContactPage() {
                 {!business.showAddress && (
                   <li>
                     <div className={styles.card}>
-                      <span className={`eyebrow ${styles.cardLabel} ${styles.labelWithIcon} ${styles.location}`}>
+                      <span className={`${styles.cardLabel} ${styles.labelWithIcon} ${styles.location}`}>
                           <LocationIcon size={13} />
                           Studio
                         </span>
@@ -130,7 +127,7 @@ export default function ContactPage() {
                 <div className={styles.mapBlock}>
                   <div className={styles.mapHead}>
                     <div>
-                      <span className={`eyebrow ${styles.labelWithIcon}`}>
+                      <span className={styles.labelWithIcon}>
                         <LineIcon name="pin" size={22} />
                         Studio
                       </span>
@@ -161,27 +158,24 @@ export default function ContactPage() {
             </div>
 
             <aside className={styles.hoursPanel}>
-              <p className={`eyebrow ${styles.labelWithIcon}`}>
+              <h2 className={`${styles.labelWithIcon} ${styles.hoursTitle}`}>
                 <PolicyIcon kind="late" size={22} />
                 Studio hours
-              </p>
+              </h2>
               <ul className={styles.hoursList}>
-                {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                  const h = getHours()[day];
-                  return (
-                    <li key={day} className={styles.hoursRow}>
-                      <span className={styles.dayName}>{dayNames[day]}</span>
-                      {h ? (
-                        <span>
-                          {formatTime12(parseTime(h.open))} to{" "}
-                          {formatTime12(parseTime(h.close))}
-                        </span>
-                      ) : (
-                        <span className={styles.closed}>Closed</span>
-                      )}
-                    </li>
-                  );
-                })}
+                {groupedHours().map(({ label, hours: h }) => (
+                  <li key={label} className={styles.hoursRow}>
+                    <span className={styles.dayName}>{label}</span>
+                    {h ? (
+                      <span>
+                        {formatTime12(parseTime(h.open))} to{" "}
+                        {formatTime12(parseTime(h.close))}
+                      </span>
+                    ) : (
+                      <span className={styles.closed}>Closed</span>
+                    )}
+                  </li>
+                ))}
               </ul>
               <p className={`hint ${styles.hoursNote}`}>
                 Appointments are by booking only.

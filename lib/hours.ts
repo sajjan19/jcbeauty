@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "./db";
-import { hours as defaultHours, type DayHours } from "./content";
+import { dayNames, hours as defaultHours, type DayHours } from "./content";
 
 /**
  * Japman's regular weekly hours, as she set them in the admin.
@@ -53,6 +53,37 @@ export function getHours(): WeeklyHours {
   } catch {
     return defaultHours;
   }
+}
+
+/**
+ * The week with days in a row that share the same hours put together:
+ * "Every day", "Monday to Friday", "Saturday".
+ */
+export function groupedHours(): { label: string; hours: DayHours }[] {
+  const week = getHours();
+  const runs: { from: number; to: number; hours: DayHours }[] = [];
+  for (let day = 0; day < 7; day++) {
+    const hours = week[day];
+    const last = runs[runs.length - 1];
+    if (
+      last &&
+      last.hours?.open === hours?.open &&
+      last.hours?.close === hours?.close
+    ) {
+      last.to = day;
+    } else {
+      runs.push({ from: day, to: day, hours });
+    }
+  }
+  return runs.map(({ from, to, hours }) => ({
+    label:
+      from === 0 && to === 6
+        ? "Every day"
+        : from === to
+          ? dayNames[from]
+          : `${dayNames[from]} ${to - from === 1 ? "and" : "to"} ${dayNames[to]}`,
+    hours,
+  }));
 }
 
 export function saveHours(hours: WeeklyHours): void {

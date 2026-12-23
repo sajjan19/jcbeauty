@@ -50,20 +50,18 @@ a.card:hover .cardGo {
   min-width: 0;
 }
 
+/* All in the body face: the email is too long for the display one on a
+   phone, and one odd row out looked like a mistake. */
 .cardValue {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  line-height: 1.3;
   color: var(--char);
+  overflow-wrap: anywhere;
 }
 
-/* An address is machine text, not a name: the body face keeps it on one
-   line at a size the Didone can't manage. */
-.cardValueAddress {
-  font-family: var(--font-body);
-  font-size: 1.0625rem;
-  letter-spacing: 0.005em;
-  overflow-wrap: anywhere;
+.cardLabel {
+  font-size: 0.9375rem;
+  color: var(--stone);
 }
 
 .cardNote {
@@ -72,7 +70,7 @@ a.card:hover .cardGo {
 }
 
 .cardGo {
-  color: var(--taupe);
+  color: var(--stone);
   font-size: 1.125rem;
   line-height: 1;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -124,16 +122,19 @@ a.card:hover .cardGo {
 }
 
 .closed {
-  color: var(--taupe);
+  color: var(--stone);
 }
 
-/* Typed as a tag plus class so it beats the global .hint colour. A brighter
-   red than the muted --danger used for form errors, since this one has to
-   catch the eye of someone about to turn up unannounced. */
+/* Typed as a tag plus class so it beats the global .hint. */
 p.hoursNote {
   margin-top: var(--sp-4);
-  color: #c62f22;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  color: var(--slate);
+}
+
+.hoursTitle {
+  margin: 0 0 var(--sp-3);
+  font-size: 1.375rem;
 }
 
 /* ── Map ─────────────────────────────────── */
@@ -202,7 +203,7 @@ p.hoursNote {
   }
 }
 
-/* An eyebrow label with its drawn icon in front. */
+/* A label with its drawn icon in front. */
 .labelWithIcon {
   display: flex;
   align-items: center;

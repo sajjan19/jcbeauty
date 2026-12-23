@@ -18,10 +18,13 @@ import styles from "./section-nav.module.css";
 export function SectionNav({
   groups,
   label,
+  fill = false,
 }: {
   /** icon: shown beside the section you're on, in the sidebar. */
   groups: { id: string; label: string; icon?: ReactNode }[];
   label: string;
+  /** Phones: share the width equally. For a few short labels that all fit. */
+  fill?: boolean;
 }) {
   const [active, setActive] = useState(groups[0]?.id);
   const barRef = useRef<HTMLElement>(null);
@@ -116,7 +119,7 @@ export function SectionNav({
   return (
     <nav
       ref={barRef}
-      className={styles.jump}
+      className={`${styles.jump} ${fill ? styles.fill : ""}`}
       aria-label={label}
       data-ready={ready || undefined}
       style={

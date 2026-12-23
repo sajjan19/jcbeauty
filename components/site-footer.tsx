@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { business, dayNames, mapsUrl, phoneHref } from "@/lib/content";
-import { getHours } from "@/lib/hours";
+import { business, mapsUrl, phoneHref } from "@/lib/content";
+import { groupedHours } from "@/lib/hours";
 import { formatTime12, parseTime } from "@/lib/time";
 import {
   EmailIcon,
@@ -12,7 +12,6 @@ import { Logo } from "./logo";
 import styles from "./site-footer.module.css";
 
 export function SiteFooter() {
-  const hours = getHours();
   const year = new Date().getFullYear();
   const telHref = phoneHref();
   const hasEmail = !business.email.startsWith("TODO");
@@ -113,22 +112,19 @@ export function SiteFooter() {
           <div>
             <p className={styles.colTitle}>Hours</p>
             <ul className={styles.list}>
-              {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                const h = hours[day];
-                return (
-                  <li key={day} className={styles.hoursRow}>
-                    <strong>{dayNames[day]}</strong>
-                    {h ? (
-                      <span>
-                        {formatTime12(parseTime(h.open))} to{" "}
-                        {formatTime12(parseTime(h.close))}
-                      </span>
-                    ) : (
-                      <span className={styles.closed}>Closed</span>
-                    )}
-                  </li>
-                );
-              })}
+              {groupedHours().map(({ label, hours: h }) => (
+                <li key={label} className={styles.hoursRow}>
+                  <strong>{label}</strong>
+                  {h ? (
+                    <span>
+                      {formatTime12(parseTime(h.open))} to{" "}
+                      {formatTime12(parseTime(h.close))}
+                    </span>
+                  ) : (
+                    <span className={styles.closed}>Closed</span>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

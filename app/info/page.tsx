@@ -26,12 +26,12 @@ const categoryLabel = (id: string) =>
 const sections = [
   {
     id: "care",
-    label: "Before & after",
+    label: "Care guide",
     icon: <LineIcon name="browAndEye" size={20} />,
   },
   {
     id: "policies",
-    label: "Booking policies",
+    label: "Policies",
     icon: <LineIcon name="calendar" size={20} />,
   },
   {
@@ -44,14 +44,12 @@ const sections = [
 export default function InfoPage() {
   return (
     <>
-      <PageHeader
-        title="Before, after & booking information."
-      />
+      <PageHeader title="Before & aftercare." />
 
       <section className="section-sm">
         <div className="container">
           <div className={styles.layout}>
-            <SectionNav label="Info sections" groups={sections} />
+            <SectionNav label="Info sections" groups={sections} fill />
 
             <div>
               <CareTabs
@@ -63,20 +61,11 @@ export default function InfoPage() {
                 }))}
               />
 
-              <div className={styles.questions}>
-                <h3 className={styles.questionsTitle}>Have questions?</h3>
-                <p>
-                  Not sure if any of these guidelines apply to you? Send me a
-                  message before booking and I&apos;ll be happy to help.
-                </p>
-              </div>
-
               <hr className="rule" />
 
               {/* ── Policies ────────────────────── */}
               <section id="policies" className={styles.policies}>
-                <p className="eyebrow">Booking policies</p>
-                <h2 className={styles.blockTitle}>A few things to know</h2>
+                <h2 className={styles.blockTitle}>Booking policies</h2>
                 <div className={styles.policyGrid}>
                   {policies.map((policy) => {
                     const kind = policyKind(policy.title);
@@ -106,24 +95,25 @@ export default function InfoPage() {
 
               {/* ── FAQs live on their own page ─── */}
               <section id="faq" className={styles.faqSection}>
-                <p className="eyebrow">Questions</p>
                 <h2 className={styles.blockTitle}>Still have questions?</h2>
                 <p className={styles.faqA}>
-                  Visit the FAQ page for more information about services,
-                  treatment downtime, results, deposits and cancellations.
+                  The FAQ covers services, treatment downtime, results,
+                  deposits and cancellations. Not sure if one of the guidelines
+                  applies to you?{" "}
+                  <Link href="/contact">Send me a message</Link> before booking
+                  and I&apos;ll be happy to help.
                 </p>
+                <div className={`${styles.cta} btn-pair`}>
+                  <Link href="/faq" className="btn btn-outline">
+                    Read the FAQ
+                  </Link>
+                  <Link href="/book" className="btn">
+                    <span className="label-long">Book an Appointment</span>
+                    <span className="label-short">Book Now</span>
+                  </Link>
+                </div>
               </section>
             </div>
-          </div>
-
-          <div className={`${styles.cta} btn-pair`}>
-            <Link href="/faq" className="btn btn-outline">
-              Read the FAQ
-            </Link>
-            <Link href="/book" className="btn">
-              <span className="label-long">Book an Appointment</span>
-              <span className="label-short">Book Now</span>
-            </Link>
           </div>
         </div>
       </section>
