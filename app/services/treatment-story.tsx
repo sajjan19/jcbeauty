@@ -12,7 +12,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
  * A treatment told by scrolling. The drawing stays put while the steps go
- * past, and at the last one it becomes the photo of a real result.
+ * past, and at the last one it becomes the photo of a real result, if
+ * there is one.
  *
  * Tied to the scroll, so it runs backwards too and never makes anyone wait.
  * With Reduce Motion on, each step simply shows its finished picture.
@@ -25,8 +26,8 @@ export function TreatmentStory({
   children,
 }: {
   steps: TreatmentStep[];
-  photo: GalleryImage;
-  /** The photo's own size, which the drawing is made to. */
+  photo?: GalleryImage;
+  /** The drawing's size: the photo's own, where there is one. */
   view: { width: number; height: number };
   /**
    * Adds the drawing's changes to the timeline. One unit of time per step:
@@ -34,7 +35,7 @@ export function TreatmentStory({
    * there's a rest on either side to read in.
    */
   animate: (tl: gsap.core.Timeline, root: HTMLElement) => void;
-  /** The drawing: SVG in the photo's pixels, as it looks at the first step. */
+  /** The drawing: SVG at that size, as it looks at the first step. */
   children: React.ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -47,7 +48,7 @@ export function TreatmentStory({
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
       animate(tl, root.current!);
-      tl.to("[data-photo]", { autoAlpha: 1, duration: 0.5 }, last - 0.75);
+      if (photo) tl.to("[data-photo]", { autoAlpha: 1, duration: 0.5 }, last - 0.75);
       tl.set({}, {}, last);
 
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,14 +89,16 @@ export function TreatmentStory({
           >
             {children}
           </svg>
-          <div data-photo className={styles.photo}>
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="(max-width: 899px) 100vw, 620px"
-            />
-          </div>
+          {photo && (
+            <div data-photo className={styles.photo}>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(max-width: 899px) 100vw, 620px"
+              />
+            </div>
+          )}
         </div>
       </div>
 

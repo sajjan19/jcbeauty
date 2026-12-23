@@ -1,0 +1,79 @@
+/* The serum is the one cool colour, so it's easy to follow down. */
+.outer {
+  fill: #e6c9b3;
+}
+
+.deep {
+  fill: #f1dccd;
+}
+
+.flush {
+  fill: #cf6f60;
+  opacity: 0;
+}
+
+.fibre,
+.newFibre {
+  fill: none;
+  stroke: #dcbba4;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.newFibre {
+  stroke: var(--accent);
+  opacity: 0;
+}
+
+.channel {
+  opacity: 0;
+}
+
+.opening {
+  fill: var(--shell);
+}
+
+.fill {
+  fill: #86b0b3;
+}
+
+.serum,
+.cream {
+  fill: none;
+}
+
+.serum {
+  stroke: #86b0b3;
+  stroke-width: 14;
+  opacity: 0;
+}
+
+.cream {
+  stroke: var(--white);
+  stroke-width: 36;
+}
+
+.needle {
+  fill: var(--slate);
+}
+
+.tip {
+  fill: var(--taupe);
+}
+
+.body {
+  fill: var(--ink);
+}
+
+.note {
+  fill: var(--slate);
+  font-family: var(--font-body);
+  font-size: 30px;
+  text-anchor: end;
+}
+
+@media (min-width: 900px) {
+  .note {
+    font-size: 22px;
+  }
+}

@@ -312,12 +312,38 @@ export const lashLiftSteps: TreatmentStep[] = [
   },
 ];
 
+/**
+ * The same for /services/microneedling: numbing, the needles, the serum, and
+ * the skin repairing. Kept to what the FAQ and service descriptions already
+ * say. TODO: for Japman to read.
+ */
+export const microneedlingSteps: TreatmentStep[] = [
+  {
+    title: "Numbing cream first",
+    text: "It goes on before anything else, to keep you comfortable.",
+  },
+  {
+    title: "Tiny, controlled channels",
+    text: "Fine needles create microchannels in the skin. You may feel mild discomfort, warmth or a prickling sensation.",
+  },
+  {
+    title: "Serum while they're open",
+    text: "I apply PDRN, chosen for skin that looks smoother and more even, or exosomes, for a brighter, more refreshed look.",
+  },
+  {
+    title: "Your skin repairs itself",
+    text: "That natural repair supports collagen production. Expect some redness, sensitivity and mild swelling for a day or two.",
+  },
+];
+
 /** Services with a page showing how they work. */
 export const howItWorks: Record<string, string> = {
   "brow-lamination": "/services/brow-lamination",
   "brow-lamination-tint": "/services/brow-lamination",
   "korean-lash-lift": "/services/korean-lash-lift",
   "korean-lash-lift-tint": "/services/korean-lash-lift",
+  "microneedling-pdrn": "/services/microneedling",
+  "microneedling-exosomes": "/services/microneedling",
 };
 
 /**

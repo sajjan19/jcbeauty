@@ -10,6 +10,7 @@ export function TreatmentPage({
   category,
   pricesLabel,
   slugs,
+  more = { href: "/gallery", label: "See more before and afters" },
   children,
 }: {
   title: string;
@@ -17,6 +18,8 @@ export function TreatmentPage({
   pricesLabel: string;
   /** The services it covers. The heading's Book button takes the first. */
   slugs: string[];
+  /** Where to read or see more. */
+  more?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   return (
@@ -56,7 +59,7 @@ export function TreatmentPage({
             })}
           </div>
           <p className={styles.links}>
-            <Link href="/gallery">See more before and afters</Link>
+            <Link href={more.href}>{more.label}</Link>
             <Link href={`/info#${category}`}>How to prepare</Link>
           </p>
         </div>
