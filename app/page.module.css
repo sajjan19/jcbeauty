@@ -253,7 +253,11 @@
   text-overflow: ellipsis;
 }
 
+/* This font's figures sit low in their line; this puts their middle level
+   with the time beside them. */
 .servicePrice {
+  position: relative;
+  top: -0.08em;
   font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1;
@@ -272,7 +276,7 @@
 /* Price then length, as on the services page. */
 .serviceFoot {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--sp-2);
   font-size: 0.875rem;
   color: var(--stone);

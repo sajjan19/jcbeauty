@@ -223,13 +223,17 @@
     line-height: 1.5;
   }
 
+  /* This font's figures sit low in their line; this puts their middle
+     level with the time and button beside them. */
   .price {
+    position: relative;
+    top: -0.08em;
     font-size: 2rem;
   }
 
   .aside {
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
     gap: var(--sp-2);
     width: 100%;
     text-align: left;
