@@ -14,29 +14,23 @@
  *   live data, filled in for whoever is signed in), non-GET requests
  *   and Next's in-app navigation requests.
  *
- * - The admin app (app.jcbeautylounge.ca) is left alone entirely: there "/"
- *   is the admin, and her bookings must never be saved on the device.
- *
  * Bump VERSION to throw away every saved copy on the next visit.
  */
-const IS_ADMIN_APP = self.location.hostname.startsWith("app.");
 const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
 // Saved on install so the main pages open even before they've been visited.
-const PRECACHE = ["/", "/services", "/faq", "/info", "/about", "/contact"];
+// On the app's address "/" is the client's own page, which is never saved.
+const FALLBACK = self.location.hostname.startsWith("app.") ? "/services" : "/";
+const PRECACHE = [FALLBACK, "/services", "/faq", "/info", "/about", "/contact"];
 
 self.addEventListener("install", (event) => {
-  if (IS_ADMIN_APP) {
-    self.skipWaiting();
-    return;
-  }
   event.waitUntil(
     caches
       .open(PAGES)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => cache.addAll([...new Set(PRECACHE)]))
       .catch(() => {})
       .then(() => self.skipWaiting()),
   );
@@ -59,7 +53,6 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (IS_ADMIN_APP) return;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
@@ -103,7 +96,7 @@ async function networkFirst(request) {
     // Offline: fall through to the saved copy.
   }
 
-  const saved = (await cache.match(request)) || (await cache.match("/"));
+  const saved = (await cache.match(request)) || (await cache.match(FALLBACK));
   return saved || network;
 }
 

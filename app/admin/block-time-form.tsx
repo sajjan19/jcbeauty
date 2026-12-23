@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import type { BlockedGroup } from "@/lib/bookings";
 import { formatTime24 } from "@/lib/time";
 import { blockTime, editBlockedTime, type BlockTimeState } from "./actions";
@@ -81,11 +82,10 @@ function BlockTimeDialog({
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [onClose]);
 

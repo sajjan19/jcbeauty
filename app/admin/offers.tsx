@@ -1,4 +1,4 @@
-import { services } from "@/lib/content";
+import { offeredServices } from "@/lib/site-content";
 import { db } from "@/lib/db";
 import {
   listPromotions,
@@ -8,7 +8,9 @@ import {
 } from "@/lib/promotions";
 import { formatDateShort, studioNow } from "@/lib/time";
 import { pushClientCount, pushConfigured } from "@/lib/push";
+import { referralAmount, referralCounts } from "@/lib/referrals";
 import { OfferActions, OfferForm } from "./offer-form";
+import { ReferralForm } from "./referral-form";
 import styles from "./offers.module.css";
 
 /** The Offers tab: make an offer, and see the ones running and done. */
@@ -31,12 +33,15 @@ export function OffersTab() {
     ).map((r) => [r.id, r]),
   );
 
-  const options = services.map((s) => ({
+  const options = offeredServices().map((s) => ({
     slug: s.slug,
     name: s.name,
     price: s.price,
     category: s.category,
   }));
+
+  const referral = referralAmount();
+  const friends = referralCounts();
 
   const notifiable = pushConfigured() ? pushClientCount() : 0;
 
@@ -86,6 +91,18 @@ export function OffersTab() {
           client gets the offer or their 6th visit reward, whichever is more.
         </p>
         <OfferForm services={options} today={today} />
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Refer a friend</h2>
+        <p className={styles.cardIntro}>
+          {referral
+            ? `On. A friend gets $${referral} off their first visit, and the client who sent them gets $${referral} off their next one once the friend has been.`
+            : "Off. Pick an amount and each client gets a link to send. The friend gets it off their first visit, and the client gets the same off their next one once the friend has been."}
+          {friends.booked > 0 &&
+            ` So far ${friends.booked} ${friends.booked === 1 ? "friend has" : "friends have"} booked and ${friends.visited} ${friends.visited === 1 ? "has" : "have"} been in.`}
+        </p>
+        <ReferralForm key={referral} amount={referral} />
       </section>
 
       {list("Finished", over, "over")}

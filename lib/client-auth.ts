@@ -133,14 +133,14 @@ export async function requestLoginCode(
     : { ok: false, error: "The code couldn't be sent. Please try again later." };
 }
 
+type Checked = { ok: true; email: string } | { ok: false; error: string };
+
 /**
- * Checks a code. On success signs them in, and says which account (email)
- * that is, since a phone number signs them in to the email on file.
+ * Checks a code and uses it up, without signing anyone in. Says which
+ * account (email) it's for, since a phone number stands for the email it's
+ * on file with.
  */
-export async function verifyLoginCode(
-  identifier: string,
-  rawCode: string,
-): Promise<{ ok: true; email: string } | { ok: false; error: string }> {
+export function checkLoginCode(identifier: string, rawCode: string): Checked {
   const key = codeKey(identifier);
   const code = rawCode.replace(/\D/g, "");
   const now = Date.now();
@@ -183,6 +183,18 @@ export async function verifyLoginCode(
   }
 
   db.prepare(`UPDATE login_codes SET used = 1 WHERE id = ?`).run(row.id);
+  return { ok: true, email };
+}
+
+/** Checks a code and, if it's right, signs them in on this device. */
+export async function verifyLoginCode(
+  identifier: string,
+  rawCode: string,
+): Promise<Checked> {
+  const checked = checkLoginCode(identifier, rawCode);
+  if (!checked.ok) return checked;
+  const { email } = checked;
+  const now = Date.now();
 
   const token = crypto.randomBytes(32).toString("base64url");
   db.prepare(

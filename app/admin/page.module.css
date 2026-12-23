@@ -811,6 +811,7 @@
 .dialogBody {
   padding: var(--sp-5);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dialogSection {
@@ -983,6 +984,12 @@
   font-size: 1.25rem;
   color: var(--char);
   margin: 0 0 2px;
+}
+
+.contactReward {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--accent-text);
 }
 
 .contactSince {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import Link from "next/link";
 import {
   formatDateLong,
@@ -16,7 +17,12 @@ import {
   type SaveClientState,
   type SaveNotesState,
 } from "./actions";
+import type { ClientCare as Care } from "@/lib/client-details";
 import { Avatar, ContactPhoto } from "./avatar";
+import { ClientCare } from "./client-care";
+import type { ClientLoyalty } from "@/lib/loyalty";
+import { LoyaltyForm } from "./loyalty-form";
+import { ContactActions } from "./contact-actions";
 import { SORTS, SORT_COOKIE, type SortKey } from "./contact-sort";
 import styles from "./page.module.css";
 
@@ -58,6 +64,10 @@ export type Contact = {
   photoUrl: string | null;
   created_at: string;
   history: ContactBooking[];
+  /** What they wrote about themselves on their Account page. */
+  care?: Care;
+  /** Their loyalty card, with what she changed by hand. */
+  loyalty: ClientLoyalty;
   intake: ContactIntake[];
 };
 
@@ -87,11 +97,10 @@ export function ContactsList({
       setEditing(null);
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [anyDialogOpen]);
 
@@ -192,6 +201,13 @@ export function ContactsList({
                   ? `${client.firstVisit > today ? "First visit" : "Since"} ${formatDatePlain(client.firstVisit)}`
                   : "No bookings yet"}
               </span>
+              {client.loyalty.ready > 0 && (
+                <span className={styles.contactReward}>
+                  {client.loyalty.ready === 1
+                    ? `$${client.loyalty.amount} reward ready`
+                    : `${client.loyalty.ready} rewards ready`}
+                </span>
+              )}
               </div>
             </div>
 
@@ -300,6 +316,7 @@ function ContactDialog({
             name={client.name}
             photoUrl={client.photoUrl}
           />
+          <ContactActions name={client.name} phone={client.phone} />
           <h3 className={styles.dialogSection}>About</h3>
           <div className={styles.aboutGrid}>
             <div className={styles.detailRow}>
@@ -364,6 +381,21 @@ function ContactDialog({
               </span>
             </div>
           </div>
+
+          {client.care && (
+            <>
+              <h3 className={styles.dialogSection}>From them</h3>
+              <ClientCare care={client.care} />
+            </>
+          )}
+
+          <h3 className={styles.dialogSection}>Loyalty card</h3>
+          <LoyaltyForm
+            clientId={client.id}
+            firstName={client.name.split(" ")[0]}
+            hasEmail={Boolean(client.email)}
+            loyalty={client.loyalty}
+          />
 
           <h3 className={styles.dialogSection}>Notes</h3>
           <ClientNotesForm client={client} />

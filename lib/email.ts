@@ -1,5 +1,9 @@
 import "server-only";
 
+/** Whether the mail service is connected. */
+export const emailConfigured = () =>
+  Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
 /**
  * Sends email through Resend (resend.com), using its HTTP API so there's
  * no package to install.

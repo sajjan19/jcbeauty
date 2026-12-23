@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getBookingByReference } from "@/lib/bookings";
-import { business } from "@/lib/content";
+import { getBusiness } from "@/lib/site-content";
 import { formatDateLong, formatTime12 } from "@/lib/time";
 import { isValidVisitSignature } from "@/lib/visit-link";
 import { PageHeader } from "@/components/page-header";
@@ -30,6 +30,7 @@ export default async function VisitPage({
   const booking = getBookingByReference(reference);
   const valid = Boolean(booking) && isValidVisitSignature(reference, s);
 
+  const business = getBusiness();
   const contact = business.phone
     ? `Call or text ${business.phone}`
     : `Message @${business.instagram} on Instagram`;

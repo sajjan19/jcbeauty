@@ -3,6 +3,7 @@ import "server-only";
 import type { Booking } from "./bookings";
 import { careGuides, getService, type ServiceCategory } from "./content";
 import { db } from "./db";
+import { offeredServices } from "./site-content";
 import { addDays } from "./time";
 
 /**
@@ -30,6 +31,7 @@ const categoryOf = (b: Booking) => getService(b.service_slug)?.category;
 /** Each kind of service a client has had, and when it's due again. */
 export function touchUpsFromBookings(bookings: Booking[], today: string): TouchUp[] {
   const result: TouchUp[] = [];
+  const offered = new Set(offeredServices().map((s) => s.slug));
   for (const guide of careGuides) {
     const ofKind = bookings.filter((b) => categoryOf(b) === guide.category);
     const booked = ofKind.some((b) => b.date >= today && b.status !== "cancelled");
@@ -37,7 +39,8 @@ export function touchUpsFromBookings(bookings: Booking[], today: string): TouchU
     const last = ofKind
       .filter((b) => b.date < today && b.status === "confirmed")
       .sort((a, b) => b.date.localeCompare(a.date) || b.start_minutes - a.start_minutes)[0];
-    if (!last) continue;
+    // Nothing to book again if she has stopped offering it.
+    if (!last || !offered.has(last.service_slug)) continue;
     result.push({
       category: guide.category,
       name: guide.touchUpName,

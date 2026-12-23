@@ -3,11 +3,12 @@ import Link from "next/link";
 import { LineIcon, PolicyIcon } from "@/components/motifs";
 import { EmailIcon, InstagramIcon, LocationIcon, PhoneIcon } from "@/components/icons";
 import {
-  business,
+  business as details,
   mapEmbedUrl,
   mapsUrl,
   phoneHref,
 } from "@/lib/content";
+import { getBusiness } from "@/lib/site-content";
 import { groupedHours } from "@/lib/hours";
 import { formatTime12, parseTime } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
@@ -15,13 +16,14 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Get in touch with ${business.artist}, an esthetician in ${business.city}.`,
+  description: `Get in touch with ${details.artist}, an esthetician in ${details.city}.`,
 };
 
-const hasEmail = !business.email.startsWith("TODO");
-const telHref = phoneHref();
-
 export default function ContactPage() {
+  const business = getBusiness();
+  const hasEmail = !business.email.startsWith("TODO");
+  const telHref = phoneHref(business.phone);
+
   return (
     <>
       <PageHeader

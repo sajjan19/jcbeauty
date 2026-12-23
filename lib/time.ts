@@ -57,6 +57,15 @@ export function studioNow(): { date: string; minutes: number } {
   return studioMoment(Date.now());
 }
 
+/** The time now, in whole seconds since the epoch. */
+export const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
+/** Seconds from `now` (seconds since the epoch) until a time at the studio. */
+export function secondsUntil(date: string, minutes: number, now: number): number {
+  const at = (momentIndex(date, minutes) - momentIndex("1970-01-01", 0)) * 60;
+  return at - scheduling.utcOffsetMinutes * 60 - now;
+}
+
 /** "10:30" → 630 */
 export function parseTime(time: string): number {
   const [h, m] = time.split(":").map(Number);

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryIcon, LineIcon } from "@/components/motifs";
-import { faqGroups } from "@/lib/content";
+import { faqGroupsFor, type FaqGroup } from "@/lib/content";
+import { getBusiness } from "@/lib/site-content";
 import { PageHeader } from "@/components/page-header";
 import { SectionNav } from "@/components/section-nav";
 import styles from "./page.module.css";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Lets Google show the questions directly in search results.
-const structuredData = {
+const structuredData = (faqGroups: FaqGroup[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqGroups.flatMap((group) =>
@@ -26,14 +27,16 @@ const structuredData = {
       },
     })),
   ),
-};
+});
 
 export default function FaqPage() {
+  const faqGroups = faqGroupsFor(getBusiness().payTo);
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(faqGroups)) }}
       />
 
       <PageHeader title="Frequently asked." />

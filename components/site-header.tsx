@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import { Logo } from "./logo";
 import { business } from "@/lib/content";
 import styles from "./site-header.module.css";
@@ -26,28 +27,19 @@ export function SiteHeader() {
 
   /*
    * While the menu covers the screen, the page behind it shouldn't scroll.
-   * Locked on <html> as well as <body>: iOS Safari keeps scrolling a page
-   * whose body alone is set to hidden. Escape closes it, as a menu should.
+   * Escape closes it, as a menu should.
    */
   useEffect(() => {
     if (!open) return;
 
-    const root = document.documentElement;
-    const previous = {
-      html: root.style.overflow,
-      body: document.body.style.overflow,
-    };
-    root.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-
+    const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
 
     return () => {
-      root.style.overflow = previous.html;
-      document.body.style.overflow = previous.body;
+      unlock();
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);

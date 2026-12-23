@@ -13,10 +13,9 @@ import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
 import {
   deposit,
-  policies,
+  policiesFor,
   careGuideFor,
   serviceCategories,
-  services,
   type Service,
 } from "@/lib/content";
 import {
@@ -29,6 +28,7 @@ import {
 import { Calendar } from "@/components/calendar";
 import { CategoryIcon, LineIcon } from "@/components/motifs";
 import { AddToCalendar } from "@/components/add-to-calendar";
+import type { Contact } from "@/lib/appointment-notes";
 import {
   fetchMonthAvailability,
   fetchSlots,
@@ -61,13 +61,22 @@ function combine(chosen: Service[]): Service {
 type Account = VerifiedClient;
 
 export function BookingFlow({
-  initialService,
+  services,
+  contact,
+  initialServices,
+  friend,
   account,
   minDate,
   maxDate,
   offers = [],
 }: {
-  initialService: string | null;
+  /** The ones on offer, at her current prices. */
+  services: Service[];
+  contact: Contact;
+  /** Picked already: from a service link, or the same as last time. */
+  initialServices: string[];
+  /** Set when they came through a friend's link. */
+  friend: { code: string; amount: number } | null;
   account: Account | null;
   minDate: string;
   maxDate: string;
@@ -77,13 +86,12 @@ export function BookingFlow({
   // Opens on the new-or-returning question, even when a service link picked
   // the service already. Signed-in clients have answered it already.
   const [step, setStep] = useState(
-    account ? (initialService ? 2 : 1) : 0,
+    account ? (initialServices.length ? 2 : 1) : 0,
   );
   // The services picked, in the order they'll be done.
-  const [chosen, setChosen] = useState<Service[]>(() => {
-    const first = services.find((s) => s.slug === initialService);
-    return first ? [first] : [];
-  });
+  const [chosen, setChosen] = useState<Service[]>(() =>
+    initialServices.flatMap((slug) => services.find((s) => s.slug === slug) ?? []),
+  );
   // All of them as one appointment: names, length and price added up.
   const service: Service | null = chosen.length ? combine(chosen) : null;
   const slugKey = chosen.map((s) => s.slug).join(",");
@@ -163,11 +171,13 @@ export function BookingFlow({
       <Confirmation
         reference={state.reference!}
         chosen={chosen}
+        contact={contact}
         date={date}
         time={time}
         intakes={state.intakes ?? []}
         off={state.off ?? 0}
         offNotes={state.offNotes ?? []}
+        friendAmount={state.friendAmount ?? 0}
       />
     );
   }
@@ -292,6 +302,12 @@ export function BookingFlow({
       </ol>
 
       <div ref={panel} tabIndex={-1} className={styles.panel}>
+        {friend && !verified && (step === 0 || step === 4) && (
+          <div className={`notice notice-success ${styles.friendNotice}`}>
+            A friend sent you ${friend.amount} off your first visit. It comes off
+            when Japman gets your request.
+          </div>
+        )}
         {/* ── Step 1 — new or returning ── */}
         {step === 0 && (
           <section>
@@ -465,7 +481,9 @@ export function BookingFlow({
               {MAX_SERVICES}).
             </p>
             {/* Grouped and ordered as on the services page. */}
-            {serviceCategories.map((category) => (
+            {serviceCategories
+              .filter((c) => services.some((s) => s.category === c.id))
+              .map((category) => (
               <div
                 key={category.id}
                 className={styles.serviceGroup}
@@ -659,7 +677,7 @@ export function BookingFlow({
                 <span className={styles.summaryLabel}>Price</span>
                 <span className={styles.summaryValue}>
                   <PriceWithOffers
-                    priced={priceVisit(chosen, date, verified?.reward ?? 0, offers)}
+                    priced={priceVisit(chosen, date, verified?.rewards ?? [], offers)}
                   />
                 </span>
               </div>
@@ -680,6 +698,9 @@ export function BookingFlow({
               ))}
               <input type="hidden" name="date" value={date} />
               <input type="hidden" name="time" value={time} />
+              {friend && !verified && (
+                <input type="hidden" name="friend" value={friend.code} />
+              )}
 
               {showCard && verified ? (
                 <div className={styles.bookingAs}>
@@ -834,7 +855,7 @@ export function BookingFlow({
                       ? `A non-refundable $${deposit.amount * chosen.length} deposit ($${deposit.amount} per service) secures your appointment.`
                       : `A non-refundable $${deposit.amount} deposit secures your appointment.`}
                   </li>
-                  <li>{policies[2].body}</li>
+                  <li>{policiesFor(contact.payTo)[2].body}</li>
                 </ul>
                 {/* A new tab, so what they've typed here isn't lost. */}
                 <Link
@@ -888,14 +909,17 @@ export function BookingFlow({
 function Confirmation({
   reference,
   chosen,
+  contact,
   date,
   time,
   intakes,
   off,
   offNotes,
+  friendAmount,
 }: {
   reference: string;
   chosen: Service[];
+  contact: Contact;
   date: string | null;
   time: string | null;
   /** Services in this visit with no usable form on file, and why. */
@@ -903,6 +927,7 @@ function Confirmation({
   /** What came off, as booked. */
   off: number;
   offNotes: string[];
+  friendAmount: number;
 }) {
   const service = chosen.length ? combine(chosen) : null;
   const needing = intakes
@@ -966,8 +991,16 @@ function Confirmation({
         The ${deposit.amount * Math.max(1, chosen.length)} deposit
         {chosen.length > 1 ? ` ($${deposit.amount} per service)` : ""} goes by
         e-transfer to{" "}
-        <strong>{deposit.etransferEmail}</strong>.
+        <strong>{contact.payTo}</strong>.
       </p>
+
+      {friendAmount > 0 && (
+        <p className={styles.confirmBody}>
+          Your friend&apos;s ${friendAmount} off (or any offer that&apos;s worth
+          more) comes off if this is your first visit. The email I&apos;ve sent
+          you has your final price.
+        </p>
+      )}
 
       <div className={styles.confirmCard}>
         <div className={styles.refRow}>
@@ -1009,6 +1042,7 @@ function Confirmation({
       {service && date && time && (
         <div className={styles.calendarBlock}>
           <AddToCalendar
+            contact={contact}
             service={service}
             date={date}
             time={time}

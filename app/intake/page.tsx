@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getService, services } from "@/lib/content";
+import { findService, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import { IntakeForm } from "./intake-form";
@@ -20,7 +20,7 @@ export default async function IntakePage({
   const requested = Array.isArray(params.service)
     ? params.service[0]
     : params.service;
-  const service = requested ? getService(requested) : undefined;
+  const service = requested ? findService(requested) : undefined;
 
   return (
     <>
@@ -46,7 +46,7 @@ export default async function IntakePage({
             </>
           ) : (
             <ul className={styles.picker}>
-              {services.map((s) => (
+              {offeredServices().map((s) => (
                 <li key={s.slug}>
                   <Link href={`/intake?service=${s.slug}`} className={styles.pick}>
                     <span className={styles.pickName}>{s.name}</span>

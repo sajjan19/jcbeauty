@@ -43,6 +43,7 @@ import {
 } from "@/lib/change-message";
 import { sendBookingEmail } from "@/lib/booking-emails";
 import { rotateFeedToken } from "@/lib/calendar-feed";
+import { loyalty, setClientLoyalty, type ClientLoyalty } from "@/lib/loyalty";
 
 export type LoginState = { error?: string };
 
@@ -291,6 +292,28 @@ export async function saveClientNotes(
 
   revalidatePath("/admin");
   return { saved: "Notes saved." };
+}
+
+export type SaveLoyaltyState = { error?: string; loyalty?: ClientLoyalty };
+
+/** Her changes to a client's loyalty card: rewards waiting, and stamps. */
+export async function saveClientLoyalty(
+  prev: SaveLoyaltyState,
+  formData: FormData,
+): Promise<SaveLoyaltyState> {
+  await requireAdmin();
+
+  const [id, ready, stamps] = ["id", "ready", "stamps"].map((k) => Number(formData.get(k)));
+  const whole = (n: number, max: number) => Number.isInteger(n) && n >= 0 && n <= max;
+  if (!Number.isInteger(id) || !whole(ready, 9) || !whole(stamps, loyalty.stampsNeeded - 1)) {
+    return { ...prev, error: "Those numbers can't be saved. Close this and try again." };
+  }
+
+  const saved = setClientLoyalty(id, ready, stamps);
+  if (!saved) return { ...prev, error: "That contact no longer exists, or has no email." };
+
+  revalidatePath("/admin");
+  return { loyalty: saved };
 }
 
 export type SaveClientState = { error?: string; saved?: string };

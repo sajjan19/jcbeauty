@@ -3,6 +3,9 @@
  * (reminders the day before, aftercare after): every 10 minutes the server
  * calls its own /api/cron/emails, which works out what's due.
  *
+ * It also refreshes every page once, right after starting: they're built
+ * without her saved prices, hours and photos, which only the live server has.
+ *
  * Calling over HTTP rather than directly keeps the email code inside the
  * app, where it can use its database and settings as normal.
  *
@@ -36,6 +39,21 @@ export function register() {
         }
       })
       .catch((err) => console.error("Scheduled emails failed:", err));
+
+  // Tried until the server is up, so visitors see the built copy only briefly.
+  const refresh = (triesLeft: number) =>
+    fetch(`http://127.0.0.1:${port}/api/cron/refresh`, {
+      method: "POST",
+      headers: { "x-cron-key": secret },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+      })
+      .catch((err) => {
+        if (triesLeft > 0) setTimeout(() => refresh(triesLeft - 1), 1000);
+        else console.error("Refreshing the pages failed:", err);
+      });
+  setTimeout(() => refresh(30), 500);
 
   // First run shortly after start, once the server is accepting requests.
   setTimeout(run, 60_000);

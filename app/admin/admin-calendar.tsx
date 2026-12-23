@@ -8,8 +8,10 @@ import {
   useState,
   useTransition,
 } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import type { BlockedPeriod, Booking } from "@/lib/bookings";
-import { scheduling, type DayHours } from "@/lib/content";
+import { deposit, scheduling, type DayHours } from "@/lib/content";
+import type { SiteService } from "@/lib/site-content";
 import {
   addDays,
   dateToIndex,
@@ -33,7 +35,10 @@ import {
   updateBookingStatus,
   type EditBookingState,
 } from "./actions";
+import type { ClientCare as Care } from "@/lib/client-details";
 import { Avatar } from "./avatar";
+import { ClientCare } from "./client-care";
+import { DepositToggle } from "./deposit-toggle";
 import styles from "./admin-calendar.module.css";
 
 type View = "day" | "week" | "month";
@@ -356,6 +361,8 @@ export function AdminCalendar({
   nowMinutes,
   clients,
   clientNotes,
+  clientCare,
+  services,
   clientPhotos = {},
   prefillClient,
   hours,
@@ -371,6 +378,9 @@ export function AdminCalendar({
   clients: KnownClient[];
   /** Her notes about each client, keyed by lowercased email. */
   clientNotes: Record<string, string>;
+  /** What clients wrote about themselves, keyed the same way. */
+  clientCare: Record<string, Care>;
+  services: SiteService[];
   /** Contact photos by lower-case email, for the appointment details. */
   clientPhotos?: Record<string, string>;
   /** Set when arriving from a contact's Book button: opens the form filled in. */
@@ -448,11 +458,10 @@ export function AdminCalendar({
       setCreating(null);
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [anyDialogOpen]);
 
@@ -800,7 +809,24 @@ export function AdminCalendar({
         <BookingDialog
           booking={selected}
           clientNote={clientNotes[selected.email.toLowerCase()] ?? null}
+          care={clientCare[selected.email.trim().toLowerCase()]}
           photoUrl={clientPhotos[selected.email.toLowerCase()] ?? null}
+          depositPaid={
+            // From the live list: the pop-up holds a copy from when it opened.
+            (bookings.find((b) => b.id === selected.id) ?? selected).deposit_paid_at !== null
+          }
+          depositAmount={
+            deposit.amount *
+            Math.max(
+              1,
+              bookings.filter(
+                (b) =>
+                  b.visit_id !== null &&
+                  b.visit_id === selected.visit_id &&
+                  b.status !== "cancelled",
+              ).length,
+            )
+          }
           onClose={() => setSelected(null)}
         />
       )}
@@ -811,6 +837,7 @@ export function AdminCalendar({
           time={creating.time}
           today={today}
           clients={clients}
+          services={services}
           prefill={creating.client ?? null}
           onClose={() => setCreating(null)}
         />
@@ -826,6 +853,7 @@ function CreateDialog({
   time,
   today,
   clients,
+  services,
   prefill,
   onClose,
 }: {
@@ -833,6 +861,7 @@ function CreateDialog({
   time: string;
   today: string;
   clients: KnownClient[];
+  services: SiteService[];
   prefill: KnownClient | null;
   onClose: () => void;
 }) {
@@ -870,6 +899,7 @@ function CreateDialog({
           <AddBookingForm
             today={today}
             clients={clients}
+            services={services}
             prefill={prefill}
             defaultDate={date}
             defaultTime={time}
@@ -885,13 +915,20 @@ function CreateDialog({
 function BookingDialog({
   booking,
   clientNote,
+  care,
   photoUrl,
+  depositPaid,
+  depositAmount,
   onClose,
 }: {
   booking: Booking;
   /** Her own note about this client, if she's written one. */
   clientNote: string | null;
+  care: Care | undefined;
   photoUrl: string | null;
+  depositPaid: boolean;
+  /** For the whole visit. */
+  depositAmount: number;
   onClose: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -956,6 +993,14 @@ function BookingDialog({
             <span className={styles.detailLabel}>Price</span>
             <span className={styles.detailValue}>${booking.price}</span>
           </div>
+          {booking.status !== "cancelled" && (
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Deposit</span>
+              <span className={styles.detailValue}>
+                <DepositToggle id={booking.id} amount={depositAmount} paid={depositPaid} />
+              </span>
+            </div>
+          )}
           <div className={styles.detailRow}>
             <span className={styles.detailLabel}>Email</span>
             <span className={styles.detailValue}>
@@ -989,6 +1034,8 @@ function BookingDialog({
               </span>
             </div>
           )}
+
+          <ClientCare care={care} />
 
           {/* What she's written about this client, which is where the useful
               detail lives after a few visits. Bulleted so there's no mistaking

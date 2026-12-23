@@ -1,0 +1,471 @@
+/* Shared by the Services, Deposits, Profile, Gallery and Messages tabs. */
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  max-width: 760px;
+}
+
+.intro {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--stone);
+  font-size: 0.9375rem;
+}
+
+.introRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-5);
+}
+
+.introRow :global(.btn) {
+  flex: none;
+}
+
+.heading {
+  margin: 0 0 var(--sp-3);
+  font-size: 1.25rem;
+}
+
+.note {
+  display: block;
+  margin: 0;
+  color: var(--stone);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* ── Lists ── */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.rowMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rowTitle {
+  color: var(--char);
+  font-size: 1.0625rem;
+}
+
+.rowSub {
+  color: var(--stone);
+  font-size: 0.875rem;
+}
+
+.off {
+  color: var(--warn);
+  font-size: 0.875rem;
+}
+
+.sent,
+.failed {
+  flex: none;
+  color: var(--success);
+  font-size: 0.875rem;
+}
+
+.failed {
+  color: var(--danger);
+}
+
+/* ── Forms ── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* The form spaces its fields; their own margin would double it. */
+.form :global(.field) {
+  margin: 0;
+}
+
+.form .heading {
+  margin: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+
+.pair .note {
+  margin-top: var(--sp-2);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  cursor: pointer;
+}
+
+.check input,
+.deposit input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--char);
+}
+
+.bio {
+  min-height: 340px;
+}
+
+/* ── Deposits ── */
+
+.deposit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  color: var(--slate);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.deposit input {
+  margin: 0;
+}
+
+.depositPaid {
+  color: var(--success);
+}
+
+.depositPaid input {
+  accent-color: var(--success);
+}
+
+/* ── Message and Call ── */
+
+.contactActions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.contactAction {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--char);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.contactAction svg {
+  color: var(--accent-text);
+}
+
+.contactAction:active {
+  background: var(--shell);
+}
+
+@media (hover: hover) {
+  .contactAction:hover {
+    background: var(--shell);
+  }
+}
+
+/* ── Photos ── */
+
+.portrait {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 280px;
+}
+
+.portraitNow {
+  width: 180px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: var(--sp-2);
+  background: var(--shell);
+  border-radius: 10px;
+}
+
+.photoName {
+  color: var(--char);
+  line-height: 1.3;
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-1);
+  margin-top: auto;
+  padding-top: var(--sp-2);
+}
+
+/* Lines its words up with the photo. */
+.photoActions :global(.btn-ghost) {
+  padding-inline: 0;
+}
+
+.pickHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.pickHead :global(.label) {
+  margin: 0;
+}
+
+.pick {
+  width: 100%;
+  min-height: 96px;
+  background: var(--white);
+  border: 1px dashed var(--taupe);
+  border-radius: 10px;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cropper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--shell);
+  border-radius: 10px;
+  cursor: grab;
+  /* A drag moves the photo, not the page. */
+  touch-action: none;
+  user-select: none;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.frame:focus-visible,
+.pick:focus-visible,
+.fill:focus-visible,
+.contactAction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.frame img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  color: var(--slate);
+  font-size: 0.875rem;
+}
+
+.zoom input {
+  flex: 1;
+  height: 44px;
+  accent-color: var(--char);
+}
+
+/* ── Message wording ── */
+
+.wording summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.wording summary::-webkit-details-marker {
+  display: none;
+}
+
+.wording summary svg {
+  flex: none;
+  color: var(--taupe);
+}
+
+.wording[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.wording summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.wordingForm {
+  padding: 0 var(--sp-4) var(--sp-5);
+}
+
+.fills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.fill {
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--char);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--bone);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.preview strong {
+  font-weight: 500;
+}
+
+.preview p {
+  margin: 0;
+  color: var(--slate);
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .introRow {
+    flex-direction: column;
+  }
+
+  .photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fill {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 460px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Clients asking for a change ── */
+
+.requests {
+  max-width: 760px;
+  margin-bottom: var(--sp-7);
+}
+
+.requests .list {
+  margin-top: var(--sp-4);
+}
+
+.request {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.requestAnswer p {
+  max-width: 48ch;
+}
+
+/* What a client wrote about themselves on their Account page. */
+.care {
+  margin: var(--sp-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--slate);
+  overflow-wrap: anywhere;
+}
+
+.care strong {
+  font-weight: 500;
+  color: var(--char);
+}
+
+.request .contactActions {
+  width: 100%;
+  max-width: 280px;
+  margin: 0;
+}

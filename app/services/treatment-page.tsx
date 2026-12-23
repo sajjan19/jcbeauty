@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getService, type ServiceCategory } from "@/lib/content";
+import { notFound } from "next/navigation";
+import type { ServiceCategory } from "@/lib/content";
+import { offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import styles from "./treatment-page.module.css";
@@ -22,10 +24,13 @@ export function TreatmentPage({
   more?: { href: string; label: string };
   children: React.ReactNode;
 }) {
+  const options = offeredServices().filter((s) => slugs.includes(s.slug));
+  if (options.length === 0) notFound();
+
   return (
     <>
       <PageHeader title={title}>
-        <Link href={`/book?service=${slugs[0]}`} className="btn">
+        <Link href={`/book?service=${options[0].slug}`} className="btn">
           Book
         </Link>
         <Link href={`/services#${category}`} className="btn btn-outline">
@@ -38,17 +43,16 @@ export function TreatmentPage({
           {children}
 
           <div className={styles.end}>
-            {slugs.map((slug) => {
-              const s = getService(slug)!;
+            {options.map((s) => {
               return (
-                <div key={slug} className={styles.option}>
+                <div key={s.slug} className={styles.option}>
                   <h2 className={styles.optionName}>{s.name}</h2>
                   <p className={styles.optionMeta}>
                     {`$${s.price}, ${formatDuration(s.durationMinutes)}`}
                   </p>
                   <p className={styles.optionText}>{s.summary}</p>
                   <Link
-                    href={`/book?service=${slug}`}
+                    href={`/book?service=${s.slug}`}
                     className="btn btn-sm"
                     aria-label={`Book ${s.name}`}
                   >

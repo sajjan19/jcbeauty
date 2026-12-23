@@ -1,0 +1,92 @@
+.card {
+  padding: var(--sp-2) var(--sp-5) var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.label {
+  display: block;
+  color: var(--char);
+}
+
+.hint {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--stone);
+}
+
+.stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--char);
+  background: var(--shell);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 2.75rem;
+  text-align: center;
+  font-size: 1.25rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--char);
+}
+
+.used {
+  margin: var(--sp-4) 0;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--sp-1) var(--sp-4) var(--sp-4);
+  }
+
+  .row {
+    gap: var(--sp-3);
+  }
+
+  .stepper output {
+    min-width: 2.25rem;
+  }
+}

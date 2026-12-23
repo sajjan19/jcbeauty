@@ -1,5 +1,8 @@
 import { business } from "./content";
 
+/** How to reach and pay her, from her profile. */
+export type Contact = { phone: string | null; payTo: string };
+
 /**
  * The notes in a calendar invite: only what a client needs on the day,
  * short enough to read at a glance. The title already names the service, the
@@ -14,6 +17,7 @@ export function appointmentNotes(a: {
   discount: number;
   reference: string;
   confirmed: boolean;
+  contact: Contact;
 }): string {
   const price = a.discount
     ? `$${a.price - a.discount} ($${a.discount} off)`
@@ -24,9 +28,9 @@ export function appointmentNotes(a: {
       ? business.arrival
       : "Not confirmed yet. The address comes by email once it is.",
     "",
-    ...(business.phone ? [`Call or text: ${business.phone}`] : []),
+    ...(a.contact.phone ? [`Call or text: ${a.contact.phone}`] : []),
     `Price: ${price}`,
-    `Pay: cash or e-transfer to ${business.email}`,
+    `Pay: cash or e-transfer to ${a.contact.payTo}`,
     `Ref: ${a.reference}`,
     "",
     "Cancel or reschedule 24 hours ahead.",

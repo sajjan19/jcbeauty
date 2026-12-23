@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import type { DayHours } from "@/lib/content";
 import { updateHours, type HoursState } from "./actions";
 import styles from "./page.module.css";
@@ -61,11 +62,10 @@ function HoursDialog({
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [onClose]);
 

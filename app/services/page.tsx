@@ -6,9 +6,9 @@ import {
   comingSoon,
   deposit,
   howItWorks,
-  serviceCategories,
-  services,
+  serviceCategories as allCategories,
 } from "@/lib/content";
+import { getBusiness, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import { SectionNav } from "@/components/section-nav";
@@ -21,6 +21,12 @@ export const metadata: Metadata = {
 };
 
 export default function ServicesPage() {
+  const services = offeredServices();
+  // A kind of service she has hidden all of drops out altogether.
+  const serviceCategories = allCategories.filter((c) =>
+    services.some((s) => s.category === c.id),
+  );
+
   return (
     <>
       <PageHeader title="Services & price list.">
@@ -184,7 +190,7 @@ export default function ServicesPage() {
           <div className={`notice notice-warn ${styles.note}`}>
             <strong>Booking a deposit:</strong> a non-refundable $
             {deposit.amount} deposit secures your appointment. Pay by e-transfer
-            to <strong>{deposit.etransferEmail}</strong>, or by cash before you
+            to <strong>{getBusiness().payTo}</strong>, or by cash before you
             leave. Full <Link href="/info#policies">booking policies</Link> are
             worth a read before you book.
           </div>

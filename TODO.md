@@ -3,7 +3,7 @@
 Things that are known and deliberately not done yet. Each one says what it
 needs, so none of it has to be worked out again from scratch.
 
-## Switch on: app.jcbeautylounge.ca (Japman's admin app)
+## Switch on: app.jcbeautylounge.ca (the clients' app)
 
 The code is live; only the address is missing. Needs someone signed in to
 Railway (Japman's Google account):
@@ -13,7 +13,10 @@ Railway (Japman's Google account):
 2. Namecheap → jcbeautylounge.ca → Advanced DNS → add the records Railway
    shows: a CNAME with host `app`, and the TXT record it asks for.
 3. Wait for Railway to show the domain as active (minutes to an hour), then
-   open https://app.jcbeautylounge.ca, sign in, and Add to Home Screen.
+   open https://app.jcbeautylounge.ca on a phone and Add to Home Screen.
+   It opens on the client sign-in, which needs email (below) to work.
+
+Japman's admin stays at https://jcbeautylounge.ca/admin.
 
 ## Switch on: email (Resend)
 
@@ -45,6 +48,12 @@ Steps:
 
 Replies to booking emails go to Japman's hotmail (Reply-To), so
 hello@jcbeautylounge.ca doesn't need a mailbox for that.
+
+## Decide: the refer-a-friend amount
+
+Built, and off until Japman picks an amount (admin → Offers → Refer a
+friend). The friend gets it off their first visit; the client who sent them
+gets the same off their next one once the friend has been.
 
 ## Apple Wallet loyalty card
 

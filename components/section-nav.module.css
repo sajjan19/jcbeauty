@@ -7,7 +7,7 @@
 /* Pinned just under the 76px site header (plus its 1px border). */
 .jump {
   position: sticky;
-  top: 77px;
+  top: calc(77px + env(safe-area-inset-top));
   z-index: 50;
   display: flex;
   gap: var(--sp-3);
@@ -164,8 +164,8 @@
   }
 }
 
-@media (display-mode: standalone) and (max-width: 899px) {
-  .bar {
-    top: 52px;
+@media (max-width: 899px) {
+  :global(html[data-app]) .jump {
+    top: calc(52px + env(safe-area-inset-top));
   }
 }

@@ -2,7 +2,13 @@ import "server-only";
 
 import { db } from "./db";
 import { services } from "./content";
-import { offerAmount, offerValue, type ClientOffer } from "./offer-math";
+import {
+  bestReward,
+  offerAmount,
+  offerValue,
+  type ClientOffer,
+  type Reward,
+} from "./offer-math";
 import { dateToIndex, indexToDate } from "./time";
 
 /**
@@ -113,21 +119,37 @@ export function bestPromotion(
   return best;
 }
 
+export type Discount = {
+  discount: number;
+  promoId: number | null;
+  /** What it's called; null for the loyalty reward or none. */
+  note: string | null;
+  /** Set for a refer-a-friend discount, so it isn't taken for the reward. */
+  kind: "friend" | "thanks" | null;
+};
+
 /**
- * The discount for one booked service: the loyalty reward or the best
+ * The discount for one booked service: the client's best reward or the best
  * offer, whichever is more. Ties go to the offer, so the reward is saved.
  */
 export function chooseDiscount(
-  loyaltyReward: number,
+  rewards: Reward[],
   slug: string,
   date: string,
   price: number,
-): { discount: number; promoId: number | null; note: string | null } {
+): Discount {
   const offer = bestPromotion(slug, date, price);
-  if (offer && offer.amount >= loyaltyReward) {
-    return { discount: offer.amount, promoId: offer.promo.id, note: offer.promo.title };
+  const reward = bestReward(rewards);
+  if (offer && offer.amount >= (reward?.amount ?? 0)) {
+    return { discount: offer.amount, promoId: offer.promo.id, note: offer.promo.title, kind: null };
   }
-  return { discount: Math.min(loyaltyReward, price), promoId: null, note: null };
+  if (!reward) return { discount: 0, promoId: null, note: null, kind: null };
+  return {
+    discount: Math.min(reward.amount, price),
+    promoId: null,
+    note: reward.kind === "loyalty" ? null : reward.note,
+    kind: reward.kind === "loyalty" ? null : reward.kind,
+  };
 }
 
 export type PromotionInput = {

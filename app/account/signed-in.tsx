@@ -1,40 +1,41 @@
 import Link from "next/link";
 import { findClientByContact, listBookingsForClient } from "@/lib/bookings";
-import { loyalty, loyaltyFor } from "@/lib/loyalty";
-import { formatDateLong, formatDateShort, formatTime12, studioNow } from "@/lib/time";
-import { offerValue } from "@/lib/offer-math";
+import { loyalty, loyaltyFor, rewardsFor } from "@/lib/loyalty";
+import { formatDateShort, studioNow } from "@/lib/time";
+import { bestReward, offerValue } from "@/lib/offer-math";
 import { clientOffers } from "@/lib/promotions";
+import { referralAmount, referralCodeFor, thankYousFor } from "@/lib/referrals";
 import { touchUpsToShow, type TouchUp } from "@/lib/touch-ups";
+import { mergeVisit } from "@/lib/visits";
 import { CategoryIcon } from "@/components/motifs";
 import { InstallApp } from "@/components/install-app";
 import { NotifyToggle } from "@/components/notify-toggle";
-import { Logo } from "@/components/logo";
 import { pushConfigured, pushPublicKey } from "@/lib/push";
 import { signOut } from "./actions";
+import { againHref, daysBetween, monthYear } from "./bits";
 import { LoyaltyStamps } from "./loyalty-stamps";
+import dash from "./dashboard.module.css";
+import { DashboardOpening } from "./dashboard-opening";
+import { CareList, NextVisit } from "./next-visit";
+import { ReferFriend } from "./refer-friend";
 import { TouchTrack } from "./touch-track";
-import { VisitStatus } from "./visit-status";
+import { ComingUp, PastVisits, splitVisits } from "./visit-lists";
 import styles from "./page.module.css";
+
+const AFTERCARE_DAYS = 7;
 
 /** A signed-in client's page: their card, what's next, and what's been. */
 export function SignedIn({
   email,
-  more,
 }: {
   email: string;
-  /** The footer's links, for the app (which has no footer). */
-  more: React.ReactNode;
 }) {
   const today = studioNow().date;
   const client = findClientByContact(email);
   const firstName = client?.name.split(" ")[0];
   const status = loyaltyFor(email, today);
   const bookings = listBookingsForClient(email);
-  const upcoming = bookings
-    .filter((b) => b.date >= today && b.status !== "cancelled")
-    .reverse();
-  const done = bookings.filter((b) => b.date < today && b.status === "confirmed");
-  const past = done.slice(0, 10);
+  const { upcoming, done } = splitVisits(bookings);
   const first = done[done.length - 1];
   const last = done[0];
 
@@ -42,224 +43,190 @@ export function SignedIn({
   const [next, ...later] = upcoming;
   const touchUps = touchUpsToShow(bookings, today);
   const offers = clientOffers(today);
-  const bookLabel = status.rewardReady
-    ? `Book with $${loyalty.reward} off`
-    : "Book an appointment";
+  const reward = bestReward(rewardsFor(email));
+  const bookLabel = reward ? `Book with $${reward.amount} off` : "Book an appointment";
+
+  // Aftercare for the week after a visit, unless they're back that same day.
+  const recent =
+    last && daysBetween(last[0].date, today) <= AFTERCARE_DAYS && next?.[0].date !== today
+      ? last
+      : null;
+  const again = last ? againHref(last) : null;
+  const lastName = last && mergeVisit(last).service_name;
+  const since =
+    first && `${done.length} ${done.length === 1 ? "visit" : "visits"} since ${monthYear(first[0].date)}`;
+  const referral = client ? referralAmount() : 0;
 
   return (
     <section className={styles.page}>
       <div className="container">
-        {/* ── Greeting ─────────────────────── */}
-        <header className={styles.head}>
-          <div>
-            <h1 className={styles.hello}>
-              {firstName ? `Hi, ${firstName}.` : "Your account."}
-            </h1>
-            <p className={styles.since}>
-              {first
-                ? `${done.length} ${done.length === 1 ? "visit" : "visits"} since ${monthYear(first.date)}`
-                : next
-                  ? "Your first visit is coming up."
-                  : "Welcome to JC Beauty."}
-            </p>
-          </div>
-          <div className={styles.headActions}>
-            <Link href="/book" className="btn">
-              {bookLabel}
-            </Link>
-            <form action={signOut}>
-              <button type="submit" className={styles.signOutButton}>
-                Sign out
-              </button>
-            </form>
-          </div>
-        </header>
-
-        <div className={styles.layout}>
-          {/* ── Loyalty card ─────────────────── */}
-          <div className={styles.cardColumn}>
-            <article className={styles.loyaltyCard} aria-label="Loyalty card">
-              <div className={styles.cardTop}>
-                <span className={styles.cardLogo}>
-                  <Logo size={40} />
-                </span>
-                <span className={styles.cardTitle}>Loyalty card</span>
-              </div>
-
-              <LoyaltyStamps
-                stamps={status.stamps}
-                needed={loyalty.stampsNeeded}
-                reward={loyalty.reward}
-                rewardReady={status.rewardReady}
-              />
-
-              <p className={styles.cardStatus}>
-                {status.rewardReady
-                  ? `Your next appointment is $${loyalty.reward} off.`
-                  : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off.`}
+        <DashboardOpening>
+          <header className={dash.head}>
+            <div>
+              <h1 className={dash.hello}>
+                {firstName ? `Hi, ${firstName}.` : "Your account."}
+              </h1>
+              <p className={dash.sub} data-show>
+                {since ?? (next ? "Your first visit is coming up." : "Welcome to JC Beauty.")}
               </p>
-              <p className={styles.cardEmail}>{email}</p>
-            </article>
+            </div>
+            <div className={dash.headActions}>
+              <Link href="/book" className="btn btn-outline">
+                {bookLabel}
+              </Link>
+              <Link
+                href="/account/details"
+                className={`${styles.signOutButton} ${styles.siteOnly}`}
+              >
+                Your details
+              </Link>
+              <form action={signOut} className={styles.siteOnly}>
+                <button type="submit" className={styles.signOutButton}>
+                  Sign out
+                </button>
+              </form>
+            </div>
+          </header>
 
-            <p className={styles.cardHint}>
-              {`Every 6th visit is $${loyalty.reward} off. Visits count once they’ve happened, and the reward comes off automatically when you book.`}
-            </p>
-
-            <InstallApp />
-            <NotifyToggle publicKey={pushConfigured() ? pushPublicKey() : ""} />
-          </div>
-
-          {/* ── Appointments ─────────────────── */}
-          <div className={styles.visits}>
-            <div className={styles.block}>
-              <h2 className={styles.sectionTitle}>
-                {upcoming.length > 1 ? "Coming up" : "Next appointment"}
+          {next ? (
+            <NextVisit visit={next} />
+          ) : (
+            <div className={`${dash.lead} ${dash.empty}`}>
+              <h2 className={dash.date}>
+                <span className={dash.window}>
+                  <span data-rise>Nothing booked yet</span>
+                </span>
               </h2>
-
-              {next ? (
-                <div className={styles.nextCard}>
-                  <DateTile date={next.date} large />
-                  <div className={styles.nextMain}>
-                    <span className={styles.nextService}>{next.service_name}</span>
-                    <span className={styles.nextWhen}>
-                      {weekday(next.date)}, {formatTime12(next.start_minutes)} to{" "}
-                      {formatTime12(next.end_minutes)}
-                    </span>
-                    <span className={styles.nextMeta}>
-                      <VisitStatus
-                        id={next.id}
-                        status={next.status === "pending" ? "pending" : "confirmed"}
-                      />
-                      <Price price={next.price} discount={next.discount} />
-                    </span>
-                    <CalendarLink reference={next.reference} />
-                  </div>
-                </div>
-              ) : touchUps.length > 0 ? (
-                <p className={styles.nothingYet}>Nothing booked yet.</p>
-              ) : (
-                <div className={styles.emptyCard}>
-                  <p className={styles.emptyTitle}>Nothing booked yet.</p>
-                  {last && (
-                    <p className={styles.emptyText}>
-                      Your last visit was {last.service_name} on{" "}
-                      {formatDateShort(last.date)}.
-                    </p>
-                  )}
-                  <div className={styles.emptyActions}>
-                    {last ? (
-                      <Link
-                        href={`/book?service=${last.service_slug}`}
-                        className="btn btn-sm"
-                      >
-                        Book it again
-                      </Link>
-                    ) : (
-                      <Link href="/book" className="btn btn-sm">
-                        {bookLabel}
-                      </Link>
-                    )}
-                    <Link href="/services" className={styles.quietLink}>
-                      See all services
-                    </Link>
-                  </div>
-                </div>
+              {last && (
+                <p className={dash.emptyText} data-show>
+                  Your last visit was {lastName} on {formatDateShort(last[0].date)}.
+                </p>
               )}
+              {again && reward && (
+                <p className={dash.emptyText} data-show>
+                  You have ${reward.amount} off waiting. It comes off when you book.
+                </p>
+              )}
+              <div className={dash.emptyActions} data-show>
+                <Link href={again ?? "/book"} className={`btn ${dash.light}`}>
+                  {again ? "Book the same again" : bookLabel}
+                </Link>
+                {again ? (
+                  <Link href="/book">Book something else</Link>
+                ) : (
+                  <Link href="/services">See all services</Link>
+                )}
+              </div>
+            </div>
+          )}
 
-              {later.length > 0 && (
-                <ul className={styles.visitList}>
-                  {later.map((b) => (
-                    <li key={b.id} className={styles.visit}>
-                      <DateTile date={b.date} />
-                      <span className={styles.visitMain}>
-                        <span className={styles.visitService}>{b.service_name}</span>
-                        <span className={styles.visitWhen}>
-                          {weekday(b.date)}, {formatTime12(b.start_minutes)}
-                          {b.status === "pending" && " · waiting for Japman"}
-                        </span>
-                        <CalendarLink reference={b.reference} />
-                      </span>
-                      <Price price={b.price} discount={b.discount} />
-                    </li>
-                  ))}
-                </ul>
+          <div className={dash.rest}>
+            <div className={dash.side}>
+              <section className={dash.loyalty} aria-labelledby="loyalty" data-show>
+                <h2 id="loyalty" className={dash.loyaltyTitle}>
+                  Loyalty card
+                </h2>
+                <LoyaltyStamps
+                  stamps={status.stamps}
+                  needed={loyalty.stampsNeeded}
+                  reward={loyalty.reward}
+                  rewardReady={status.rewardReady}
+                />
+                <p className={dash.loyaltyStatus}>
+                  {status.rewardsReady > 1
+                    ? `You have ${status.rewardsReady} rewards: $${loyalty.reward} off each of your next ${status.rewardsReady} appointments.`
+                    : status.rewardReady
+                    ? `Your next appointment is $${loyalty.reward} off.`
+                    : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off.`}
+                </p>
+                <p className={dash.loyaltyHint}>
+                  {`Every 6th visit is $${loyalty.reward} off. Visits count once they’ve happened, and the reward comes off automatically when you book.`}
+                </p>
+              </section>
+
+              {next && again && (
+                <div className={dash.again} data-show>
+                  <span className={dash.againText}>
+                    <span>Same as last time</span>
+                    <span>{lastName}</span>
+                  </span>
+                  <Link href={again} className="btn btn-outline btn-sm">
+                    Book again
+                  </Link>
+                </div>
               )}
             </div>
 
-            {touchUps.length > 0 && (
-              <div className={styles.block}>
-                <h2 className={styles.sectionTitle}>Due for a touch-up</h2>
-                <div className={styles.touchList}>
-                  {touchUps.map((t) => (
-                    <TouchUpCard key={t.category} touchUp={t} today={today} />
-                  ))}
+            <div className={dash.main}>
+              {later.length > 0 && <ComingUp title="Also coming up" visits={later} />}
+
+              {recent && <CareList visit={recent} when="after" />}
+              {next && <CareList visit={next} when="before" />}
+
+              {touchUps.length > 0 && (
+                <div className={styles.block} data-show>
+                  <h2 className={styles.sectionTitle}>Due for a touch-up</h2>
+                  <div className={styles.touchList}>
+                    {touchUps.map((t) => (
+                      <TouchUpCard key={t.category} touchUp={t} today={today} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {offers.length > 0 && (
-              <div className={styles.block}>
-                <h2 className={styles.sectionTitle}>Offers</h2>
-                <ul className={styles.offerList}>
-                  {offers.map((o) => (
-                    <li key={o.title + o.starts} className={styles.offer}>
-                      <span className={styles.offerValue}>{offerValue(o)}</span>
-                      <span className={styles.offerMain}>
-                        <span className={styles.offerTitle}>{o.title}</span>
-                        <span className={styles.offerWhen}>
-                          {o.starts > today
-                            ? `Appointments from ${formatDateShort(o.starts)} to ${formatDateShort(o.ends)}`
-                            : `Appointments until ${formatDateShort(o.ends)}`}
-                          . Comes off automatically when you book.
+              {offers.length > 0 && (
+                <div className={styles.block} data-show>
+                  <h2 className={styles.sectionTitle}>Offers</h2>
+                  <ul className={styles.offerList}>
+                    {offers.map((o) => (
+                      <li key={o.title + o.starts} className={styles.offer}>
+                        <span className={styles.offerValue}>{offerValue(o)}</span>
+                        <span className={styles.offerMain}>
+                          <span className={styles.offerTitle}>{o.title}</span>
+                          <span className={styles.offerWhen}>
+                            {o.starts > today
+                              ? `Appointments from ${formatDateShort(o.starts)} to ${formatDateShort(o.ends)}`
+                              : `Appointments until ${formatDateShort(o.ends)}`}
+                            . Comes off automatically when you book.
+                          </span>
+                          {o.details && (
+                            <span className={styles.offerDetails}>{o.details}</span>
+                          )}
                         </span>
-                        {o.details && (
-                          <span className={styles.offerDetails}>{o.details}</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            {past.length > 0 && (
-              <div className={styles.block}>
-                <h2 className={styles.sectionTitle}>Past visits</h2>
-                <ul className={styles.visitList}>
-                  {past.map((b) => (
-                    <li key={b.id} className={styles.visit}>
-                      <DateTile date={b.date} />
-                      <span className={styles.visitMain}>
-                        <span className={styles.visitService}>{b.service_name}</span>
-                        <Link
-                          href={`/book?service=${b.service_slug}`}
-                          className={styles.againLink}
-                        >
-                          Book again
-                        </Link>
-                      </span>
-                      <Price price={b.price} discount={b.discount} />
-                    </li>
-                  ))}
-                </ul>
+              {/* In the app these are under Visits. */}
+              <div className={styles.siteOnly}>
+                <PastVisits visits={done.slice(0, 10)} />
               </div>
-            )}
+            </div>
 
-            <div className={styles.moreBlock}>
-              <h2 className={styles.sectionTitle}>More</h2>
-              {more}
+            <div className={dash.side}>
+              {/* In the app this is under More. */}
+              {referral > 0 && (
+                <div className={styles.siteOnly}>
+                  <ReferFriend
+                    link={`https://jcbeautylounge.ca/book?friend=${referralCodeFor(client!.id)}`}
+                    amount={referral}
+                    waiting={thankYousFor(email).length}
+                  />
+                </div>
+              )}
+              <InstallApp />
+              <NotifyToggle publicKey={pushConfigured() ? pushPublicKey() : ""} />
             </div>
           </div>
-        </div>
+        </DashboardOpening>
       </div>
     </section>
   );
 }
 
 /* ── Touch-ups ─────────────────────────────────────────────────────── */
-
-const daysBetween = (from: string, to: string) =>
-  Math.round((asDate(to).getTime() - asDate(from).getTime()) / 86_400_000);
 
 /** "3 days", "2 weeks": rounded the way people say it. */
 function span(days: number): string {
@@ -321,59 +288,5 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
         Book {t.last.service_name}
       </Link>
     </article>
-  );
-}
-
-/* ── Bits ──────────────────────────────────────────────────────────── */
-
-const asDate = (date: string) => new Date(`${date}T12:00:00Z`);
-const fmt = (date: string, options: Intl.DateTimeFormatOptions) =>
-  asDate(date).toLocaleDateString("en-CA", { timeZone: "UTC", ...options });
-
-const weekday = (date: string) => fmt(date, { weekday: "long" });
-const monthYear = (date: string) => fmt(date, { month: "long", year: "numeric" });
-
-/** A little calendar page: the month over the day. */
-function DateTile({ date, large = false }: { date: string; large?: boolean }) {
-  return (
-    <span
-      className={`${styles.dateTile} ${large ? styles.dateTileLarge : ""}`}
-      role="img"
-      aria-label={formatDateLong(date)}
-    >
-      <span className={styles.dateMonth}>
-        {fmt(date, { month: "short" }).replace(".", "")}
-      </span>
-      <span className={styles.dateDay}>{Number(date.slice(8, 10))}</span>
-    </span>
-  );
-}
-
-function CalendarLink({ reference }: { reference: string }) {
-  return (
-    <a href={`/account/calendar/${reference}`} className={styles.calendarLink}>
-      <svg
-        viewBox="0 0 16 16"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        aria-hidden="true"
-      >
-        <rect x="1.75" y="3" width="12.5" height="11.25" rx="1.5" />
-        <path d="M1.75 6.5h12.5M5.25 1.75v2.5M10.75 1.75v2.5M8 8.5v3.5M6.25 10.25h3.5" />
-      </svg>
-      Add to calendar
-    </a>
-  );
-}
-
-function Price({ price, discount }: { price: number; discount: number }) {
-  if (!discount) return <span className={styles.visitPrice}>${price}</span>;
-  return (
-    <span className={styles.visitPrice}>
-      <s className={styles.wasPrice}>${price}</s> ${price - discount}
-    </span>
   );
 }

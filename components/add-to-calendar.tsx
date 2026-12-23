@@ -3,7 +3,7 @@
 import { business, scheduling, type Service } from "@/lib/content";
 import { buildIcs, googleCalendarUrl, type CalendarEvent } from "@/lib/calendar";
 import { parseTime } from "@/lib/time";
-import { appointmentNotes } from "@/lib/appointment-notes";
+import { appointmentNotes, type Contact } from "@/lib/appointment-notes";
 import styles from "./add-to-calendar.module.css";
 
 export function AddToCalendar({
@@ -12,6 +12,7 @@ export function AddToCalendar({
   time,
   reference,
   discount = 0,
+  contact,
 }: {
   service: Service;
   date: string;
@@ -20,6 +21,7 @@ export function AddToCalendar({
   reference: string;
   /** The loyalty reward, in dollars, if this booking has it. */
   discount?: number;
+  contact: Contact;
 }) {
   const event: CalendarEvent = {
     title: `${service.name} at ${business.name}`,
@@ -30,6 +32,7 @@ export function AddToCalendar({
       discount,
       reference,
       confirmed: false,
+      contact,
     }),
     location: business.showAddress ? business.address : business.area,
     date,

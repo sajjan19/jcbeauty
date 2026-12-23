@@ -83,18 +83,6 @@
   line-height: 1.05;
 }
 
-.since {
-  margin: var(--sp-2) 0 0;
-  color: var(--stone);
-}
-
-.headActions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-5);
-  flex: none;
-}
-
 .signOutButton {
   padding: var(--sp-2) 0;
   font: inherit;
@@ -114,76 +102,6 @@
     color: var(--char);
     text-decoration-color: currentColor;
   }
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
-  gap: var(--sp-8);
-  align-items: start;
-}
-
-/* The card stays in view while the visits scroll past it. */
-.cardColumn {
-  position: sticky;
-  top: calc(var(--header-h, 84px) + var(--sp-5));
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-/* Shaped like a wallet card. */
-.loyaltyCard {
-  aspect-ratio: 1.586;
-  display: flex;
-  flex-direction: column;
-  padding: var(--sp-5);
-  background: var(--char);
-  color: var(--shell);
-  border-radius: 14px;
-  box-shadow: 0 18px 40px -18px rgb(26 24 20 / 0.55);
-}
-
-.cardTop {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-
-.cardTitle {
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent-soft);
-}
-
-.cardStatus {
-  margin: var(--sp-4) 0 0;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  color: var(--white);
-}
-
-.cardEmail {
-  margin: var(--sp-1) 0 0;
-  font-size: 0.75rem;
-  color: var(--taupe);
-}
-
-.cardHint {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--stone);
-}
-
-/* ── Appointments ── */
-
-.visits {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-7);
-  min-width: 0;
 }
 
 .block {
@@ -273,40 +191,6 @@
   color: var(--slate);
 }
 
-.nextMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-2);
-}
-
-.emptyCard {
-  padding: var(--sp-6) var(--sp-5);
-  background: var(--white);
-  border: 1px dashed var(--taupe);
-  border-radius: 12px;
-}
-
-.emptyTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  color: var(--char);
-}
-
-.emptyText {
-  margin: var(--sp-2) 0 0;
-  color: var(--slate);
-}
-
-.emptyActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3) var(--sp-5);
-  margin-top: var(--sp-5);
-}
-
 .quietLink {
   font-size: 0.875rem;
   color: var(--slate);
@@ -319,8 +203,7 @@
   padding: 0;
 }
 
-.nextCard + .visitList,
-.emptyCard + .visitList {
+.nextCard + .visitList {
   margin-top: var(--sp-3);
 }
 
@@ -371,11 +254,6 @@
 
 .wasPrice {
   color: var(--taupe);
-}
-
-.nothingYet {
-  margin: 0;
-  color: var(--stone);
 }
 
 /* ── Touch-ups ── */
@@ -531,9 +409,72 @@
   color: var(--stone);
 }
 
-/* Only the app shows the More links; see below. */
-.moreBlock {
+/* In the app, these have a tab of their own, or are under More. */
+:global(html[data-app]) .siteOnly,
+:global(html:not([data-app])) .phoneAppOnly {
   display: none;
+}
+
+@media (min-width: 900px) {
+  :global(html[data-app]) .phoneAppOnly {
+    display: none;
+  }
+}
+
+/* Back to the page this one is under. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px 0 0 -6px;
+  padding-right: var(--sp-3);
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.anchor {
+  scroll-margin-top: var(--sp-8);
+}
+
+/* ── Visits, More and their details ── */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+  max-width: 640px;
+}
+
+.detailList {
+  margin: 0;
+  padding: 0 var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.detailList div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+}
+
+.detailList div + div {
+  border-top: 1px solid var(--border);
+}
+
+.detailList dt {
+  flex: none;
+  color: var(--stone);
+}
+
+.detailList dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--char);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 800px) {
@@ -547,81 +488,16 @@
     margin-bottom: var(--sp-6);
   }
 
-  .headActions {
-    justify-content: space-between;
-  }
-
-  .headActions :global(.btn) {
-    flex: 1;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-7);
-  }
-
-  .cardColumn {
-    position: static;
-    max-width: 420px;
-  }
-
   .nextCard {
     gap: var(--sp-4);
     padding: var(--sp-4);
   }
 }
 
-/* ── More (the footer's links, for the app) ───────────────────────── */
-
 .signedOut {
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
-}
-
-.moreList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: 440px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-
-.moreList li + li {
-  border-top: 1px solid var(--border);
-}
-
-.moreLink {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  padding: 0 var(--sp-4);
-  color: var(--char);
-  text-decoration: none;
-}
-
-.moreLink svg {
-  color: var(--taupe);
-}
-
-/* The website has the footer for these; only the app shows them. (Kept as
-   two rules: merged, the list would take the heading's higher specificity
-   and the app's rule below couldn't show it.) */
-.moreList {
-  display: none;
-}
-
-@media (display-mode: standalone) and (max-width: 899px) {
-  .moreList {
-    display: block;
-  }
-
-  .moreBlock {
-    display: block;
-  }
 }
 
 .calendarLink {
@@ -649,4 +525,189 @@
   .touchStatus {
     margin-left: calc(44px + var(--sp-3));
   }
+}
+
+/* ── The next appointment's extras ── */
+
+.nextCard {
+  flex-wrap: wrap;
+}
+
+.nextCard .nextMain {
+  flex: 1 1 0;
+}
+
+.requestLine {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--slate);
+}
+
+.requestLine {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--warn-bg);
+  border-radius: 8px;
+}
+
+.visitLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-4);
+}
+
+.visitLinks .calendarLink {
+  align-self: center;
+  margin-top: 0;
+}
+
+.visitLinks .quietLink {
+  font-size: 0.8125rem;
+}
+
+/* ── Getting ready and aftercare ── */
+
+.careFor {
+  margin: 0 0 var(--sp-3);
+  color: var(--stone);
+}
+
+.sectionTitle + .careFor {
+  margin-top: calc(var(--sp-2) * -1);
+}
+
+.careList {
+  margin: 0;
+  padding: 0 0 0 1.1em;
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 62ch;
+  color: var(--slate);
+}
+
+.careList li::marker {
+  color: var(--accent);
+}
+
+/* ── Refer a friend ── */
+
+.referCard,
+.editCard {
+  padding: var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.referText {
+  margin: 0 0 var(--sp-4);
+  max-width: 56ch;
+  color: var(--slate);
+}
+
+.referWaiting {
+  margin: 0 0 var(--sp-4);
+  color: var(--success);
+}
+
+.referLink {
+  margin: var(--sp-3) 0 0;
+  font-size: 0.875rem;
+  color: var(--stone);
+  overflow-wrap: anywhere;
+}
+
+.referLink:empty {
+  display: none;
+}
+
+/* ── Editing their details ── */
+
+.editButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.detailList ~ .editButtons {
+  margin-top: var(--sp-4);
+}
+
+.shortArea {
+  min-height: 72px;
+}
+
+.saved {
+  margin: var(--sp-3) 0;
+  font-size: 0.875rem;
+  color: var(--success);
+}
+
+/* ── Change or cancel ── */
+
+.rule {
+  margin: 0;
+}
+
+.details > .nextCard,
+.details > .rule {
+  margin-bottom: calc(var(--sp-4) * -1);
+}
+
+.changeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--sp-3);
+}
+
+.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--char);
+  cursor: pointer;
+}
+
+.pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pickOn {
+  background: var(--char);
+  border-color: var(--char);
+  color: var(--white);
+}
+
+.sent {
+  outline: none;
+}
+
+.sent p {
+  margin: 0 0 var(--sp-5);
+  max-width: 56ch;
+  color: var(--slate);
 }

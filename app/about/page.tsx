@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { about, business } from "@/lib/content";
+import { business as details } from "@/lib/content";
+import { isUploaded } from "@/lib/photo-src";
+import { getAbout, getBusiness } from "@/lib/site-content";
 import { InstagramIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { LogoLockup } from "@/components/logo";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: `About ${business.artist}`,
-  description: `Meet ${business.artist}, a certified esthetician in ${business.city} specialising in brow lamination, sculpting, tinting, lash lifts and skin treatments.`,
+  title: `About ${details.artist}`,
+  description: `Meet ${details.artist}, a certified esthetician in ${details.city} specialising in brow lamination, sculpting, tinting, lash lifts and skin treatments.`,
 };
 
 export default function AboutPage() {
+  const about = getAbout();
+  const business = getBusiness();
+
   return (
     <>
       <PageHeader title={about.title} />
@@ -28,6 +33,7 @@ export default function AboutPage() {
                   fill
                   sizes="(max-width: 860px) 320px, 420px"
                   className={styles.portraitImg}
+                  unoptimized={isUploaded(about.portrait)}
                   priority
                 />
               ) : (

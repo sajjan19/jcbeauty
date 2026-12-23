@@ -1,6 +1,6 @@
 import type { Booking } from "./bookings";
-import { business } from "./content";
-import { formatDateLong, formatDuration, formatTime12 } from "./time";
+import { fillIn } from "./message-wording";
+import { fillsFor, wordingFor } from "./messages";
 
 /** A message telling a client their appointment changed, ready to send. */
 export type ChangeMessage = {
@@ -43,18 +43,13 @@ export function changeMessage(
   const email = b.email?.trim() ?? "";
   if (b.status === "cancelled" || over || (!phone && !email)) return null;
 
-  const firstName = b.client_name.trim().split(" ")[0];
-  const when = `${formatDateLong(b.date)} at ${formatTime12(b.start_minutes)}`;
-  const price = Math.max(0, b.price - b.discount);
+  const fills = fillsFor(b);
+  const wording = wordingFor("changed");
   return {
-    firstName,
+    firstName: fills.name,
     phone,
     email,
-    subject: `Your ${b.service_name} appointment has changed`,
-    body:
-      `Hi ${firstName}, it's ${business.artist.split(" ")[0]} from ${business.name}. ` +
-      `Your ${b.service_name} appointment has been updated. ` +
-      `It's now ${when}, takes about ${formatDuration(b.duration_minutes)} and is $${price}. ` +
-      `Let me know if that works for you.`,
+    subject: fillIn(wording.subject, fills),
+    body: fillIn(wording.body, fills),
   };
 }

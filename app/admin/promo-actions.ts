@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { services } from "@/lib/content";
+import { allServices } from "@/lib/site-content";
 import {
   claimAnnouncement,
   createPromotion,
@@ -15,11 +15,23 @@ import {
   slugsOf,
 } from "@/lib/promotions";
 import { pushConfigured, sendPushToAll } from "@/lib/push";
+import { MAX_REFERRAL, saveReferralAmount } from "@/lib/referrals";
 import { addDays, formatDateShort, studioNow } from "@/lib/time";
 
 export type OfferFormState = { error?: string; done?: string };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** What sending a friend is worth to each of them. 0 turns it off. */
+export async function saveReferral(amount: number): Promise<string | null> {
+  await requireAdmin();
+  if (!Number.isInteger(amount) || amount < 0 || amount > MAX_REFERRAL) {
+    return `Enter a whole number of dollars, up to $${MAX_REFERRAL}.`;
+  }
+  saveReferralAmount(amount);
+  revalidatePath("/admin");
+  return null;
+}
 
 /** Saves a new offer from the Offers tab. */
 export async function saveOffer(
@@ -34,7 +46,7 @@ export async function saveOffer(
   const value = Number(formData.get("value"));
   const starts = String(formData.get("starts") ?? "");
   const ends = String(formData.get("ends") ?? "");
-  const known = new Set(services.map((s) => s.slug));
+  const known = new Set(allServices().map((s) => s.slug));
   const chosen = formData
     .getAll("services")
     .map(String)

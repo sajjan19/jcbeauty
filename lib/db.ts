@@ -190,6 +190,83 @@ function connect(): Database.Database {
     db.exec(`ALTER TABLE bookings ADD COLUMN discount_note TEXT`);
   }
 
+  // When Japman ticked that the deposit had arrived (ms); null until then.
+  if (!bookingColumns.some((c) => c.name === "deposit_paid_at")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN deposit_paid_at INTEGER`);
+  }
+
+  // Refer a friend (lib/referrals.ts): the client who sent this person, on
+  // their first booking, and what both were promised. discount_kind tells a
+  // friend's or thank-you discount from the loyalty reward (null).
+  if (!bookingColumns.some((c) => c.name === "referred_by")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN referred_by INTEGER`);
+    db.exec(`ALTER TABLE bookings ADD COLUMN referral_amount INTEGER`);
+    db.exec(`ALTER TABLE bookings ADD COLUMN discount_kind TEXT`);
+  }
+
+  // What a client writes about themselves on their Account page, and the
+  // code in their refer-a-friend link.
+  const clientColumns = db.prepare(`PRAGMA table_info(clients)`).all() as { name: string }[];
+  if (!clientColumns.some((c) => c.name === "allergies")) {
+    db.exec(`ALTER TABLE clients ADD COLUMN allergies TEXT NOT NULL DEFAULT ''`);
+    db.exec(`ALTER TABLE clients ADD COLUMN preferences TEXT NOT NULL DEFAULT ''`);
+    db.exec(`ALTER TABLE clients ADD COLUMN referral_code TEXT`);
+  }
+  // Stamps Japman added to (or took off) a client's loyalty card by hand.
+  if (!clientColumns.some((c) => c.name === "loyalty_extra")) {
+    db.exec(`ALTER TABLE clients ADD COLUMN loyalty_extra INTEGER NOT NULL DEFAULT 0`);
+  }
+
+  // Clients asking to move or cancel an appointment. See
+  // lib/change-requests.ts.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS change_requests (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      booking_id  INTEGER NOT NULL,
+      kind        TEXT NOT NULL,
+      from_date   TEXT NOT NULL,
+      from_start  INTEGER NOT NULL,
+      to_date     TEXT,
+      to_start    INTEGER,
+      reason      TEXT NOT NULL DEFAULT '',
+      late        INTEGER NOT NULL DEFAULT 0,
+      status      TEXT NOT NULL DEFAULT 'open',
+      created_at  INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS change_requests_open
+      ON change_requests (status, booking_id);
+  `);
+
+  // Photos added in the admin for the website, as finished JPEGs, and the
+  // gallery entries that use them. See lib/site-content.ts.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS site_photos (
+      id          TEXT PRIMARY KEY,
+      data        BLOB NOT NULL,
+      small       BLOB,
+      created_at  INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS gallery_items (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      caption       TEXT NOT NULL,
+      service_slug  TEXT NOT NULL,
+      after_id      TEXT NOT NULL,
+      before_id     TEXT,
+      created_at    INTEGER NOT NULL
+    );
+    -- Each email and notification to a client about an appointment.
+    CREATE TABLE IF NOT EXISTS message_log (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      booking_id  INTEGER NOT NULL,
+      channel     TEXT NOT NULL,
+      kind        TEXT NOT NULL,
+      error       TEXT,
+      sent_at     INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS message_log_booking
+      ON message_log (booking_id, channel, kind);
+  `);
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS promotions (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,

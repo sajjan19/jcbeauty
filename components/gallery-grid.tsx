@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import type { GalleryItem, ServiceCategory } from "@/lib/content";
+import { isUploaded } from "@/lib/photo-src";
 import { GalleryLightbox, type Shot } from "./gallery-lightbox";
 import styles from "./gallery-grid.module.css";
 import tileStyles from "./gallery-tile.module.css";
@@ -59,6 +60,7 @@ export function GalleryGrid({
                   sizes="(max-width: 600px) 50vw, (max-width: 1000px) 33vw, 280px"
                   className={tileStyles.image}
                   style={item.focus ? { objectPosition: item.focus } : undefined}
+                  unoptimized={isUploaded(item.src)}
                 />
                 <figcaption className={tileStyles.caption}>
                   {item.caption}
@@ -88,6 +90,7 @@ export function GalleryGrid({
                 sizes="(max-width: 600px) 50vw, (max-width: 1000px) 33vw, 280px"
                 className={tileStyles.image}
                 style={item.focus ? { objectPosition: item.focus } : undefined}
+                unoptimized={isUploaded(item.src)}
                 priority={i === 0}
               />
               <span className={tileStyles.caption}>

@@ -27,22 +27,22 @@
 }
 
 /* The client app: a large title, no banner. */
-@media (display-mode: standalone) and (max-width: 899px) {
-  .header {
+@media (max-width: 899px) {
+  :global(html[data-app]) .header {
     padding: var(--sp-5) 0 var(--sp-2);
     background: none;
     border-bottom: 0;
   }
 
-  .header :global(.eyebrow) {
+  :global(html[data-app]) .header :global(.eyebrow) {
     display: none;
   }
 
-  .title {
+  :global(html[data-app]) .title {
     margin-bottom: 0;
   }
 
-  .actions {
+  :global(html[data-app]) .actions {
     margin-top: var(--sp-5);
   }
 }

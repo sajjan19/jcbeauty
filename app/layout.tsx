@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Jost } from "next/font/google";
 import "./globals.css";
+import { APP_HOST } from "@/lib/app-address";
 import { business } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ServiceWorker } from "@/components/service-worker";
-import { ClientTabBar } from "@/components/client-tab-bar";
+import { ClientNav } from "@/components/client-nav";
 
 // High-contrast Didone, chosen to sit alongside the "JC" in her logo.
 const serif = Playfair_Display({
@@ -54,6 +55,30 @@ export const metadata: Metadata = {
   },
 };
 
+/*
+ * Lets the page reach the edges of an iPhone's screen. Without this the
+ * phone reports no home bar, and the app's tab bar sits underneath it. The
+ * header, tab bar and page sides keep themselves clear (env(safe-area-*)).
+ */
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#f7f4f0",
+};
+
+/**
+ * Marks the page as the clients' app (html[data-app]) on the app's address
+ * or when opened from a home screen. It then has the app's own navigation
+ * (components/client-nav.tsx) instead of the website's menu and footer.
+ * Run before anything is drawn, as the pages are the same on both addresses.
+ */
+const MARK_APP =
+  `if(${APP_HOST}.test(location.hostname)||navigator.standalone||` +
+  `matchMedia("(display-mode: standalone)").matches)` +
+  `document.documentElement.dataset.app="";` +
+  // The dashboard's opening (app/account/dashboard-opening.tsx), once a session.
+  `if(location.pathname==="/account")try{sessionStorage.jc_dash_opened||` +
+  `(document.documentElement.dataset.opening="")}catch{}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -67,8 +92,11 @@ export default function RootLayout({
       lang="en"
       className={`${serif.variable} ${sans.variable}`}
       data-scroll-behavior="smooth"
+      // The script below adds data-app before React starts.
+      suppressHydrationWarning
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: MARK_APP }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -77,7 +105,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        <ClientTabBar />
+        <ClientNav />
         <ServiceWorker />
       </body>
     </html>

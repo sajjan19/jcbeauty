@@ -3,15 +3,19 @@ import "server-only";
 import { visitOf, type Booking } from "./bookings";
 import { appointmentNotes } from "./appointment-notes";
 import { buildIcs } from "./calendar";
-import { business, careGuideFor, deposit, scheduling } from "./content";
-import { escapeHtml, sendEmail } from "./email";
+import { careGuideFor, deposit, scheduling } from "./content";
+import { emailConfigured, escapeHtml, sendEmail } from "./email";
 import { intakeStatusFor } from "./intake-store";
 import { loyalty, loyaltyFor } from "./loyalty";
+import { fillIn } from "./message-wording";
+import { fillsFor, logMessage, wordingFor } from "./messages";
 import { bestPromotion } from "./promotions";
 import { sendPushTo, type PushMessage } from "./push";
 import { db } from "./db";
+import { getBusiness } from "./site-content";
 import { addDays, formatDateLong, formatDateShort, formatTime12, studioNow } from "./time";
 import { visitUrl } from "./visit-link";
+import { mergeVisit } from "./visits";
 
 /**
  * The emails a client gets about an appointment:
@@ -22,6 +26,8 @@ import { visitUrl } from "./visit-link";
  *              a calendar invite that replaces the "pending" one from the
  *              booking page (same UID).
  * - cancelled: she cancelled it, with her reason if she gave one
+ * - declined:  she couldn't make a change they asked for (see
+ *              lib/change-requests.ts), so it stays as it was
  * - reminder:  the day before (lib/scheduled-emails.ts): how to prepare,
  *              where to go, and a button to say they're coming
  *
@@ -46,19 +52,20 @@ export type BookingEmailKind =
   | "cancelled"
   | "reminder"
   | "aftercare"
-  | "touchup";
+  | "touchup"
+  | "declined";
 
 type Section = { title: string; items: string[] };
 
 type Content = {
-  subject: string;
-  intro: string;
   lines: [string, string][];
   /** A call to action; shown before the sections unless `last`. */
   button?: { label: string; url: string; last?: boolean };
   sections?: Section[];
   outro: string[];
 };
+
+type Email = Content & { subject: string; intro: string };
 
 export async function sendBookingEmail(
   kind: BookingEmailKind,
@@ -76,7 +83,14 @@ export async function sendBookingEmail(
     const merged = mergeVisit(visit);
     // The same news on their phone, if they've turned notifications on.
     await notifyOnce(kind, merged, visit[0].id);
-    const c = content(kind, merged, visit);
+    // Her own words for the subject and opening; the rest is from below.
+    const wording = wordingFor(kind);
+    const fills = fillsFor(merged);
+    const c: Email = {
+      ...content(kind, merged, visit),
+      subject: fillIn(wording.subject, fills),
+      intro: fillIn(wording.body, fills),
+    };
     const firstName = booking.client_name.split(" ")[0] || "there";
 
     const result = await sendEmail({
@@ -85,12 +99,19 @@ export async function sendBookingEmail(
       text: toText(c, firstName),
       html: toHtml(c, firstName),
       // Replies reach her own inbox.
-      replyTo: business.email,
+      replyTo: getBusiness().email,
       attachments:
         kind === "confirmed"
           ? [{ filename: "appointment.ics", content: bookingIcs(merged) }]
           : undefined,
     });
+    logMessage(
+      visit[0].id,
+      "email",
+      kind,
+      // Without the mail service, a development server only prints it.
+      emailConfigured() ? (result.ok ? null : result.error) : "Email isn't set up yet.",
+    );
     if (!result.ok) {
       console.error(`Booking email (${kind}) not sent:`, result.error);
     }
@@ -128,6 +149,13 @@ function notification(kind: BookingEmailKind, b: Booking): PushMessage | null {
         url: "/book",
         tag: `booking-${b.id}`,
       };
+    case "declined":
+      return {
+        title: "Your appointment stays as it is",
+        body: `Japman couldn't make the change. ${b.service_name}, ${when}.`,
+        url: "/account",
+        tag: `booking-${b.id}`,
+      };
     case "touchup": {
       const guide = careGuideFor(b.service_slug);
       const name = guide?.touchUpName ?? "next appointment";
@@ -157,37 +185,11 @@ async function notifyOnce(kind: BookingEmailKind, b: Booking, visitId: number) {
       )
       .run(visitId, `push-${kind}`, Date.now());
     if (claimed.changes === 0) return;
-    await sendPushTo(b.email, message);
+    const phones = await sendPushTo(b.email, message);
+    if (phones > 0) logMessage(visitId, "notification", kind, null);
   } catch (err) {
     console.error(`Notification (${kind}) failed:`, err);
   }
-}
-
-/**
- * A visit of several services as one booking: their names together, the
- * first one's start and reference, the last one's end, prices added up.
- */
-export function mergeVisit(visit: Booking[]): Booking {
-  if (visit.length <= 1) return visit[0];
-  const first = visit[0];
-  const last = visit[visit.length - 1];
-  return {
-    ...first,
-    service_name: visit.map((v) => v.service_name).join(" + "),
-    price: visit.reduce((sum, v) => sum + v.price, 0),
-    discount: visit.reduce((sum, v) => sum + v.discount, 0),
-    // Offers and the reward on different services, named together.
-    discount_note:
-      [
-        ...new Set(
-          visit
-            .filter((v) => v.discount > 0)
-            .map((v) => v.discount_note || "your 6th visit reward"),
-        ),
-      ].join(" and ") || null,
-    duration_minutes: last.end_minutes - first.start_minutes,
-    end_minutes: last.end_minutes,
-  };
 }
 
 function content(
@@ -195,6 +197,7 @@ function content(
   b: Booking,
   visit: Booking[] = [b],
 ): Content {
+  const business = getBusiness();
   const several = visit.length > 1;
   const date = formatDateLong(b.date);
   const time = formatTime12(b.start_minutes);
@@ -233,9 +236,6 @@ function content(
 
   if (kind === "received") {
     return {
-      subject: `Request received: ${b.service_name}, ${date}`,
-      intro:
-        "Thank you for booking. I've got your request and will confirm it by email shortly.",
       lines: [
         [serviceLabel, serviceValue],
         ["When", when],
@@ -255,8 +255,6 @@ function content(
 
   if (kind === "confirmed") {
     return {
-      subject: `Confirmed: ${b.service_name}, ${date}`,
-      intro: "Your appointment is confirmed. See you soon!",
       lines: [
         [serviceLabel, serviceValue],
         ["When", when],
@@ -276,13 +274,11 @@ function content(
 
   if (kind === "reminder") {
     return {
-      subject: `See you tomorrow at ${time}: ${b.service_name}`,
-      intro: `A reminder that your ${b.service_name} is tomorrow, ${when}.`,
       lines: [
         ["Address", business.address],
         ["Entrance", business.arrival],
         ["Price", price],
-        ["Pay", `Cash or e-transfer to ${business.email}`],
+        ["Pay", `Cash or e-transfer to ${business.payTo}`],
       ],
       button: { label: "Yes, I'll be there", url: visitUrl(b.reference) },
       sections: [
@@ -304,14 +300,23 @@ function content(
     };
   }
 
+  if (kind === "declined") {
+    return {
+      lines: [
+        [serviceLabel, serviceValue],
+        ["When", when],
+        ["Reference", b.reference],
+      ],
+      outro: [contact],
+    };
+  }
+
   if (kind === "touchup") {
     const card = loyaltyFor(b.email);
     const toGo = loyalty.stampsNeeded - card.stamps;
     // An offer on this service, on now: worth mentioning.
     const offer = bestPromotion(b.service_slug, studioNow().date, b.price);
     return {
-      subject: `Time for your ${guide?.touchUpName ?? "next appointment"}?`,
-      intro: `It's been a little while since your ${b.service_name} on ${formatDateLong(b.date)}, so it's about time for a touch-up.`,
       lines: [],
       sections: [
         {
@@ -344,8 +349,6 @@ function content(
     const card = loyaltyFor(b.email, addDays(b.date, 1));
     const toGo = loyalty.stampsNeeded - card.stamps;
     return {
-      subject: `Your ${b.service_name} aftercare`,
-      intro: "Thank you for coming in today! Here's how to look after your results.",
       lines: [],
       sections: [
         ...(guide ? [{ title: "Aftercare", items: guide.after }] : []),
@@ -374,8 +377,6 @@ function content(
   }
 
   return {
-    subject: `Cancelled: ${b.service_name}, ${date}`,
-    intro: "Your appointment has been cancelled.",
     lines: [
       ["Service", b.service_name],
       ["Was", when],
@@ -386,7 +387,8 @@ function content(
   };
 }
 
-function toText(c: Content, firstName: string): string {
+function toText(c: Email, firstName: string): string {
+  const business = getBusiness();
   return [
     `Hi ${firstName},`,
     "",
@@ -409,7 +411,8 @@ function toText(c: Content, firstName: string): string {
   ].join("\n");
 }
 
-function toHtml(c: Content, firstName: string): string {
+function toHtml(c: Email, firstName: string): string {
+  const business = getBusiness();
   const lines = c.lines.length
     ? `<table style="border-collapse:collapse;margin:16px 0;width:100%">` +
       c.lines
@@ -441,7 +444,7 @@ function toHtml(c: Content, firstName: string): string {
   return (
     `<div style="font-family:Helvetica,Arial,sans-serif;color:#2a2522;line-height:1.55;max-width:520px">` +
     `<p>Hi ${escapeHtml(firstName)},</p>` +
-    `<p>${escapeHtml(c.intro)}</p>` +
+    `<p>${escapeHtml(c.intro).replace(/\n/g, "<br>")}</p>` +
     lines +
     (c.button?.last ? "" : button) +
     sections +
@@ -457,6 +460,7 @@ function toHtml(c: Content, firstName: string): string {
  * requests only the area, like the site.
  */
 export function bookingIcs(b: Booking): string {
+  const business = getBusiness();
   const confirmed = b.status === "confirmed";
   const ics = buildIcs({
     title: `${b.service_name} at ${business.name}`,
@@ -467,6 +471,7 @@ export function bookingIcs(b: Booking): string {
       discount: b.discount,
       reference: b.reference,
       confirmed,
+      contact: business,
     }),
     location: confirmed ? business.address : business.area,
     date: b.date,

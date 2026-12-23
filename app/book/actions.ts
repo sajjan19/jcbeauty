@@ -16,7 +16,10 @@ import {
   signOutClient,
   verifyLoginCode,
 } from "@/lib/client-auth";
-import { discountForNextBooking } from "@/lib/loyalty";
+import { rewardsFor } from "@/lib/loyalty";
+import type { Reward } from "@/lib/offer-math";
+import { referralAmount, senderOf } from "@/lib/referrals";
+import { cookies } from "next/headers";
 
 /**
  * Read-side helpers the booking client calls as the user moves through the
@@ -52,8 +55,8 @@ export type VerifiedClient = {
   name: string;
   email: string;
   phone: string;
-  /** Loyalty money off this booking, if their reward is ready. */
-  reward: number;
+  /** Money off that's waiting for them: the loyalty reward, thank-yous. */
+  rewards: Reward[];
 };
 
 /** Email or mobile number; the code goes by email or by text to match. */
@@ -86,7 +89,7 @@ export async function verifyReturningCode(
       name: client?.name ?? "",
       email: client?.email || email,
       phone: client?.phone ?? "",
-      reward: discountForNextBooking(email),
+      rewards: rewardsFor(email),
     },
   };
 }
@@ -122,6 +125,8 @@ export type BookingFormState = {
   /** Dollars off the whole visit, and what for, as actually booked. */
   off?: number;
   offNotes?: string[];
+  /** Came through a friend's link: what that takes off a first visit. */
+  friendAmount?: number;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -194,6 +199,8 @@ export async function submitBooking(
 
   // The database re-checks availability inside a transaction, so a slot taken
   // while this form was open is caught here rather than double-booked.
+  const friendCode = String(formData.get("friend") ?? "");
+  const signedIn = (await getClientEmail())?.toLowerCase() === email.toLowerCase();
   const result = createBooking({
     serviceSlugs,
     date,
@@ -203,6 +210,8 @@ export async function submitBooking(
     phone,
     notes,
     firstTime,
+    friendCode,
+    verified: signedIn,
   });
 
   if (!result.ok) {
@@ -229,7 +238,20 @@ export async function submitBooking(
     return status.needed ? [{ slug: b.service_slug, reason: status.reason }] : [];
   });
 
-  const discounted = result.bookings.filter((b) => b.discount > 0);
+  // Whether the friend's discount applied would tell them if this email has
+  // booked before, and it may not be theirs. So the page only says how it
+  // works, and the price goes to the email itself.
+  const friendAmount = friendCode && senderOf(friendCode) ? referralAmount() : 0;
+  if (friendAmount > 0) {
+    (await cookies()).delete("jc_friend");
+    return { status: "success", reference: result.booking.reference, intakes, friendAmount };
+  }
+
+  // The same goes for a reward: only someone signed in is told about it.
+  // Offers are for everyone.
+  const discounted = result.bookings.filter(
+    (b) => b.discount > 0 && (signedIn || b.promo_id !== null),
+  );
   return {
     status: "success",
     reference: result.booking.reference,

@@ -6,17 +6,17 @@ import { FitHeading } from "@/components/fit-heading";
 import {
   about,
   business,
-  gallery,
   home,
   serviceCategories,
-  services,
 } from "@/lib/content";
+import { getGallery, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { LogoLockup } from "@/components/logo";
 import { GalleryGrid } from "@/components/gallery-grid";
 import styles from "./page.module.css";
 
 export default function HomePage() {
+  const services = offeredServices();
   // One card per kind of service, so the home page shows the range: the
   // most booked in each category if one is flagged, otherwise the first.
   const showcase = serviceCategories
@@ -256,7 +256,7 @@ export default function HomePage() {
           {/* Same tiles as the gallery page, so a paired one opens the
               before and after slider here too. */}
           <GalleryGrid
-            items={gallery.slice(0, 4)}
+            items={getGallery().slice(0, 4)}
             className={styles.galleryStrip}
           />
 

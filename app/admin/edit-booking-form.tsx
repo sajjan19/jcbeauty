@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import type { Booking } from "@/lib/bookings";
 import { formatDateLong, formatTime12, formatTime24 } from "@/lib/time";
 import { editAppointment, type EditBookingState } from "./actions";
@@ -117,11 +118,10 @@ function EditBookingDialog({
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [onClose]);
 

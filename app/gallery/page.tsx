@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, gallery, serviceCategories } from "@/lib/content";
+import { serviceCategories } from "@/lib/content";
+import { getBusiness, getGallery } from "@/lib/site-content";
 import { PageHeader } from "@/components/page-header";
 import { InstagramIcon } from "@/components/icons";
 import { GalleryTabs } from "./gallery-tabs";
@@ -20,7 +21,7 @@ export default function GalleryPage() {
           <span className="label-short">Book Now</span>
         </Link>
         <a
-          href={business.instagramUrl}
+          href={getBusiness().instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-outline"
@@ -38,7 +39,7 @@ export default function GalleryPage() {
       <section className="section-sm">
         <div className="container">
           <GalleryTabs
-            items={gallery}
+            items={getGallery()}
             categories={serviceCategories}
           />
         </div>

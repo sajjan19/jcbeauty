@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { services } from "@/lib/content";
+import type { SiteService } from "@/lib/site-content";
 import { addBooking, type AddBookingState } from "./actions";
 import styles from "./page.module.css";
 
@@ -15,12 +15,15 @@ export type KnownClient = { name: string; email: string; phone: string };
 export function AddBookingForm({
   today,
   clients,
+  services,
   prefill,
   defaultDate,
   defaultTime,
 }: {
   today: string;
   clients: KnownClient[];
+  /** Hidden ones too: she can still book those herself. */
+  services: SiteService[];
   /** Set when arriving from a contact's Book button. */
   prefill?: KnownClient | null;
   /** Set when the form opens from a spot on the calendar. */
@@ -121,11 +124,11 @@ export function AddBookingForm({
           <select
             className="select"
             name="service"
-            defaultValue={services[0].slug}
+            defaultValue={(services.find((s) => !s.hidden) ?? services[0]).slug}
           >
             {services.map((s) => (
               <option key={s.slug} value={s.slug}>
-                {s.name} (${s.price})
+                {s.name} (${s.price}){s.hidden && ", not on the website"}
               </option>
             ))}
           </select>

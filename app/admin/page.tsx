@@ -8,22 +8,20 @@ import {
   listBookings,
   listBookingsForClient,
   clientPhotoUrl,
+  visitOf,
   listClients,
   type Booking,
 } from "@/lib/bookings";
-import { dayNames, type DayHours } from "@/lib/content";
+import { dayNames, deposit, type DayHours } from "@/lib/content";
+import { openRequests } from "@/lib/change-requests";
+import { clientLoyalty } from "@/lib/loyalty";
+import { allCare, type ClientCare as Care } from "@/lib/client-details";
+import { upcomingDeposits } from "@/lib/deposits";
+import { allServices, getAbout, getProfile, managedGallery } from "@/lib/site-content";
 import { getHours } from "@/lib/hours";
 import { listIntakeFormsForClient } from "@/lib/intake-store";
 import { sampleDataLoaded } from "@/lib/sample-data";
-import {
-  addDays,
-  formatDateLong,
-  formatDateShort,
-  formatDuration,
-  formatTime12,
-  parseTime,
-  studioNow,
-} from "@/lib/time";
+import { addDays, formatDateLong, formatDateShort, formatDuration, formatTime12, parseTime, studioNow, nowInSeconds } from "@/lib/time";
 import { LoginForm } from "./login-form";
 import { AdminCalendar } from "./admin-calendar";
 import { AddClientButton } from "./add-client-form";
@@ -38,6 +36,16 @@ import { AdminNav, MoreMenu, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
 import { InsightsTab } from "./insights";
 import { OffersTab } from "./offers";
+import { ChangeRequests } from "./change-requests";
+import { ClientCare } from "./client-care";
+import { NextUp } from "./next-up";
+import { groupVisits, mergeVisit } from "@/lib/visits";
+import { DepositToggle } from "./deposit-toggle";
+import { DepositsTab } from "./deposits";
+import { GalleryManager } from "./gallery-manager";
+import { MessagesTab } from "./messages-tab";
+import { ProfileForm } from "./profile-form";
+import { ServicesTab } from "./services-tab";
 import { getFeedToken } from "@/lib/calendar-feed";
 import { cookies, headers } from "next/headers";
 import { SORT_COOKIE, isSortKey } from "./contact-sort";
@@ -65,11 +73,28 @@ const TAB_TITLES: Record<Tab, string> = {
   offers: "Offers",
   history: "History",
   sync: "Phone calendar",
+  services: "Services & prices",
+  deposits: "Deposits",
+  messages: "Messages",
+  profile: "Profile",
+  gallery: "Gallery",
   more: "More",
 };
 
 /** On a phone these are opened from More, so they lead back to it. */
-const UNDER_MORE: Tab[] = ["timeoff", "insights", "offers", "cancelled", "history", "sync"];
+const UNDER_MORE: Tab[] = [
+  "insights",
+  "offers",
+  "services",
+  "deposits",
+  "messages",
+  "history",
+  "timeoff",
+  "cancelled",
+  "sync",
+  "profile",
+  "gallery",
+];
 
 /** How many past appointments History shows at a time. */
 const HISTORY_STEP = 30;
@@ -92,6 +117,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     (b) => b.status !== "cancelled",
   );
   const pending = upcoming.filter((b) => b.status === "pending");
+  const requests = openRequests();
+  const care = allCare();
 
   const cancelled = listBookings({ status: "cancelled", order: "desc" });
   const cancelledToCome = cancelled
@@ -155,15 +182,19 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           ...c,
           photoUrl: c.photo ? clientPhotoUrl(c.id, c.photo) : null,
           history: listBookingsForClient(c.email),
+          care: care[c.email.trim().toLowerCase()],
+          loyalty: clientLoyalty(c.email, today),
           intake: listIntakeFormsForClient(c.email),
         }))
       : [];
 
   const counts = {
-        upcoming: upcoming.length,
-        pending: stats.pending,
-        cancelled: cancelled.length,
-        timeoff: blockedGroups.length,
+    upcoming: upcoming.length,
+    // New bookings, and changes clients have asked for.
+    pending: stats.pending + requests.length,
+    cancelled: cancelled.length,
+    timeoff: blockedGroups.length,
+    deposits: upcomingDeposits(today).filter((d) => !d.paid).length,
   };
 
   return (
@@ -201,6 +232,21 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             </Link>
           )}
           <h1 className={styles.title}>{TAB_TITLES[tab]}</h1>
+          {tab === "bookings" && (
+            <NextUp
+              now={nowInSeconds()}
+              visits={groupVisits(upcoming.filter((b) => b.status === "confirmed"))
+                .map(mergeVisit)
+                .slice(0, 20)
+                .map((b) => ({
+                  reference: b.reference,
+                  name: b.client_name,
+                  service: b.service_name,
+                  date: b.date,
+                  start: b.start_minutes,
+                }))}
+            />
+          )}
         </header>
 
         {/* ── Upcoming ──────────────────────── */}
@@ -225,7 +271,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               empty="No upcoming appointments yet."
             >
               {upcoming.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} />
+                <BookingCard key={booking.id} booking={booking} care={care} />
               ))}
             </BookingList>
           </section>
@@ -234,6 +280,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         {/* ── Awaiting confirmation ─────────── */}
         {tab === "pending" && (
           <section className={styles.section}>
+            <ChangeRequests requests={requests} />
+            {requests.length > 0 && <h2 className={styles.sectionTitle}>New bookings</h2>}
             <p className={styles.sectionHint}>
               Requests from the website that you haven&apos;t confirmed yet.
             </p>
@@ -242,7 +290,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               empty="Nothing waiting. All caught up."
             >
               {pending.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} />
+                <BookingCard key={booking.id} booking={booking} care={care} />
               ))}
             </BookingList>
           </section>
@@ -264,7 +312,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     <h2 className={styles.sectionTitle}>Still to come</h2>
                     <BookingList signature={signatureOf(cancelledToCome)}>
                       {cancelledToCome.map((booking) => (
-                        <BookingCard key={booking.id} booking={booking} />
+                        <BookingCard key={booking.id} booking={booking} care={care} />
                       ))}
                     </BookingList>
                   </>
@@ -276,7 +324,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     </h2>
                     <div className={styles.bookingList}>
                       {cancelledPast.map((booking) => (
-                        <BookingCard key={booking.id} booking={booking} past />
+                        <BookingCard key={booking.id} booking={booking} care={care} past />
                       ))}
                     </div>
                   </>
@@ -390,6 +438,23 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         })()}
 
         {tab === "offers" && <OffersTab />}
+        {tab === "services" && <ServicesTab services={allServices()} />}
+        {tab === "deposits" && <DepositsTab />}
+        {tab === "messages" && <MessagesTab />}
+        {tab === "profile" && <ProfileTab />}
+        {tab === "gallery" && (
+          <GalleryManager
+            photos={managedGallery().map(({ key, item, uploaded, removed }) => ({
+              key,
+              src: item.src,
+              caption: item.caption,
+              compares: Boolean(item.pair),
+              uploaded,
+              removed,
+            }))}
+            services={allServices().map(({ slug, name }) => ({ slug, name }))}
+          />
+        )}
 
         {tab === "insights" && (
           <InsightsTab
@@ -410,7 +475,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   <h2 className={styles.sectionTitle}>{group.month}</h2>
                   <div className={styles.bookingList}>
                     {group.bookings.map((booking) => (
-                      <BookingCard key={booking.id} booking={booking} past />
+                      <BookingCard key={booking.id} booking={booking} care={care} past />
                     ))}
                   </div>
                 </div>
@@ -455,11 +520,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               bookings={allBookings}
               blocked={allBlocked}
               clientNotes={clientNotes}
+              clientCare={care}
               clientPhotos={clientPhotos}
               today={today}
               nowMinutes={studioNow().minutes}
               hours={getHours()}
               clients={knownClients}
+              services={allServices()}
               prefillClient={
                 prefill
                   ? {
@@ -474,6 +541,17 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         )}
       </div>
     </div>
+  );
+}
+
+function ProfileTab() {
+  const { phone, email, payTo, instagram, bio, portrait } = getProfile();
+  return (
+    <ProfileForm
+      details={{ phone: phone ?? "", email, payTo, instagram, bio: bio.join("\n\n") }}
+      portrait={getAbout().portrait}
+      customPortrait={portrait !== null}
+    />
   );
 }
 
@@ -530,9 +608,12 @@ const signatureOf = (bookings: Booking[]) =>
 
 function BookingCard({
   booking,
+  care,
   past = false,
 }: {
   booking: Booking;
+  /** What clients wrote about themselves, by lower-case email. */
+  care: Record<string, Care>;
   past?: boolean;
 }) {
   return (
@@ -595,6 +676,16 @@ function BookingCard({
 
         {booking.notes && (
           <p className={styles.bookingNotes}>“{booking.notes}”</p>
+        )}
+
+        <ClientCare care={care[booking.email.trim().toLowerCase()]} />
+
+        {!past && booking.status !== "cancelled" && (
+          <DepositToggle
+            id={booking.id}
+            amount={deposit.amount * visitOf(booking).length}
+            paid={booking.deposit_paid_at !== null}
+          />
         )}
 
         {booking.status === "cancelled" && booking.cancel_reason && (

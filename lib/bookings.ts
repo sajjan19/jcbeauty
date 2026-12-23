@@ -1,10 +1,13 @@
 import "server-only";
 
 import { db } from "./db";
-import { getService, scheduling , type Service } from "./content";
+import { scheduling, type Service } from "./content";
+import { findService, offeredServices } from "./site-content";
 import { getHours } from "./hours";
-import { discountForNextBooking } from "./loyalty";
+import { rewardsFor } from "./loyalty";
+import { normalizePhone } from "./phone";
 import { chooseDiscount } from "./promotions";
+import { FRIEND_NOTE, referralFor } from "./referrals";
 import {
   addDays,
   dateToIndex,
@@ -48,6 +51,10 @@ export type Booking = {
    * reference here. Null for a single-service booking.
    */
   visit_id: string | null;
+  /** When Japman ticked that the deposit had arrived (ms), or null. */
+  deposit_paid_at: number | null;
+  /** The client who sent them, on a friend's first booking. */
+  referred_by: number | null;
   created_at: string;
 };
 
@@ -60,7 +67,8 @@ export const MAX_SERVICES_PER_VISIT = 4;
  */
 export function resolveServices(slugs: string[]): Service[] {
   const unique = [...new Set(slugs)].slice(0, MAX_SERVICES_PER_VISIT);
-  const found = unique.map((slug) => getService(slug));
+  const offered = offeredServices();
+  const found = unique.map((slug) => offered.find((s) => s.slug === slug));
   return found.every(Boolean) ? (found as Service[]) : [];
 }
 
@@ -234,7 +242,22 @@ export function getAvailableSlots(
     Array.isArray(serviceSlugs) ? serviceSlugs : [serviceSlugs],
   );
   if (chosen.length === 0) return [];
+  // Several services run back to back, so they need room for all of them.
+  return freeStarts(
+    chosen.reduce((sum, s) => sum + s.durationMinutes, 0),
+    date,
+  );
+}
 
+/**
+ * Start times with room for an appointment this long, as "HH:MM".
+ * `moving` is the appointment being moved, whose own time counts as free.
+ */
+export function freeStarts(
+  duration: number,
+  date: string,
+  moving: number[] = [],
+): string[] {
   // Outside the bookable window entirely.
   const dayIndex = dateToIndex(date);
   const todayIndex = dateToIndex(studioNow().date);
@@ -248,10 +271,8 @@ export function getAvailableSlots(
 
   const open = parseTime(dayHours.open);
   const close = parseTime(dayHours.close);
-  // Several services run back to back, so they need room for all of them.
-  const duration = chosen.reduce((sum, s) => sum + s.durationMinutes, 0);
   const cutoff = earliestBookableMoment();
-  const existing = activeBookingsOn(date);
+  const existing = activeBookingsOn(date).filter((b) => !moving.includes(b.id));
 
   const slots: string[] = [];
 
@@ -321,6 +342,13 @@ export type CreateBookingInput = {
   phone: string;
   notes?: string;
   firstTime: boolean;
+  /** The code from a friend's link, if they came through one. */
+  friendCode?: string;
+  /**
+   * True when they're signed in as this email. Otherwise anyone could have
+   * typed it, so nothing on that client's file is changed.
+   */
+  verified: boolean;
 };
 
 export type CreateBookingResult =
@@ -391,9 +419,15 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
          reference, service_slug, service_name, price, duration_minutes,
          date, start_minutes, end_minutes,
          client_name, email, phone, notes, first_time, status, created_at,
-         discount, promo_id, discount_note, visit_id
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)`,
+         discount, promo_id, discount_note, visit_id,
+         discount_kind, referred_by, referral_amount
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
+
+    // Checked before anything is added: it's only for a first booking.
+    let friend = input.friendCode
+      ? referralFor(input.friendCode, input.email, input.phone)
+      : null;
 
     // One row per service, back to back. Each is its own appointment on her
     // calendar and its own visit on the loyalty card; together they share
@@ -409,11 +443,17 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
       }
       if (chosen.length > 1 && !visitId) visitId = reference;
 
-      // Every 6th visit, or an offer, whichever is more. Worked out inside
-      // the transaction, so two quick bookings can't both claim the same
-      // reward; once the first service takes it, the rest can't.
+      // Their reward, a friend's discount or an offer, whichever is more.
+      // Worked out inside the transaction, so two quick bookings can't both
+      // claim the same reward; once the first service takes it, the rest
+      // can't.
       const off = chooseDiscount(
-        discountForNextBooking(input.email),
+        [
+          ...rewardsFor(input.email),
+          ...(friend
+            ? [{ amount: friend.amount, kind: "friend" as const, note: FRIEND_NOTE }]
+            : []),
+        ],
         service.slug,
         input.date,
         service.price,
@@ -438,7 +478,12 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
         off.promoId,
         off.note,
         visitId,
+        off.kind,
+        // Kept even if an offer beat it, so their friend is still thanked.
+        friend?.sender ?? null,
+        friend?.amount ?? null,
       );
+      friend = null;
       bookings.push(
         db
           .prepare(`SELECT * FROM bookings WHERE id = ?`)
@@ -447,7 +492,7 @@ export function createBooking(input: CreateBookingInput): CreateVisitResult {
       at += service.durationMinutes;
     }
 
-    rememberClient(input.name, input.email, input.phone);
+    rememberClient(input.name, input.email, input.phone, input.verified);
 
     return { ok: true, booking: bookings[0], bookings };
   });
@@ -473,7 +518,7 @@ export function createBookingAsAdmin(input: {
   notes?: string;
   status?: BookingStatus;
 }): CreateBookingResult {
-  const service = getService(input.serviceSlug);
+  const service = findService(input.serviceSlug);
   if (!service) return { ok: false, error: "That service isn't available." };
 
   const start = parseTime(input.time);
@@ -499,7 +544,7 @@ export function createBookingAsAdmin(input: {
     }
 
     const off = chooseDiscount(
-      input.email.trim() ? discountForNextBooking(input.email) : 0,
+      rewardsFor(input.email),
       service.slug,
       input.date,
       service.price,
@@ -511,8 +556,8 @@ export function createBookingAsAdmin(input: {
            reference, service_slug, service_name, price, duration_minutes,
            date, start_minutes, end_minutes,
            client_name, email, phone, notes, first_time, status, created_at,
-           discount, promo_id, discount_note
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
+           discount, promo_id, discount_note, discount_kind
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         reference,
@@ -534,9 +579,10 @@ export function createBookingAsAdmin(input: {
         off.discount,
         off.promoId,
         off.note,
+        off.kind,
       );
 
-    rememberClient(input.name, input.email, input.phone);
+    rememberClient(input.name, input.email, input.phone, true);
 
     return {
       ok: true,
@@ -593,6 +639,7 @@ export function updateBooking(
              duration_minutes = ?, price = ?, notes = ?
          WHERE id = ?`,
       ).run(date, start, end, durationMinutes, price, notes, id);
+      if (date !== booking.date) forgetOldDay(id);
 
       return { ok: true };
     },
@@ -629,6 +676,52 @@ export function moveBooking(
     booking.price,
     booking.notes,
   );
+}
+
+/**
+ * After an appointment changes day: the reminder goes out again for the new
+ * one, and a "yes, I'll be there" for the old one no longer counts.
+ */
+function forgetOldDay(id: number): void {
+  db.prepare(
+    `DELETE FROM booking_emails WHERE booking_id = ? AND kind IN ('reminder', 'push-reminder')`,
+  ).run(id);
+  db.prepare(`UPDATE bookings SET client_confirmed_at = NULL WHERE id = ?`).run(id);
+}
+
+/**
+ * Moves every service in a visit together, keeping them back to back. Like
+ * Japman's own changes it isn't held to opening hours, but it can't clash.
+ */
+export function moveVisit(
+  visit: Booking[],
+  date: string,
+  start: number,
+): { ok: true } | { ok: false; error: string } {
+  const ids = visit.map((b) => b.id);
+  const from = visit[0].start_minutes;
+  const end = start + visit[visit.length - 1].end_minutes - from;
+  return db.transaction((): { ok: true } | { ok: false; error: string } => {
+    const taken =
+      hitsBlockedTime(date, start, end) ||
+      activeBookingsOn(date).some(
+        (b) => !ids.includes(b.id) && overlaps(start, end, b.start_minutes, b.end_minutes),
+      );
+    if (taken) {
+      return {
+        ok: false,
+        error: "That time has been taken since they asked. Message them to find another.",
+      };
+    }
+    const move = db.prepare(
+      `UPDATE bookings SET date = ?, start_minutes = ?, end_minutes = ? WHERE id = ?`,
+    );
+    for (const b of visit) {
+      move.run(date, start + b.start_minutes - from, start + b.end_minutes - from, b.id);
+      forgetOldDay(b.id);
+    }
+    return { ok: true };
+  })();
 }
 
 export function setBookingStatus(
@@ -888,15 +981,6 @@ export function listClients(): Client[] {
  * given its own query: a single studio's address book is small enough that
  * the extra SQL isn't worth maintaining.
  */
-/** A phone number reduced to its last ten digits, so "+1 (604) 396-3072",
-    "604.396.3072" and "6043963072" all compare equal. */
-export function normalizePhone(value: string): string {
-  const digits = value.replace(/\D/g, "");
-  return digits.length === 11 && digits.startsWith("1")
-    ? digits.slice(1)
-    : digits;
-}
-
 export type KnownContact = {
   id: number;
   name: string;
@@ -927,7 +1011,7 @@ export function findClientByContact(value: string): KnownContact | null {
   const phone = normalizePhone(trimmed);
   if (phone.length < 10) return null;
   const rows = db
-    .prepare(`SELECT id, name, email, phone FROM clients WHERE phone <> ''`)
+    .prepare(`SELECT id, name, email, phone FROM clients WHERE phone <> '' ORDER BY id`)
     .all() as KnownContact[];
   return rows.find((r) => normalizePhone(r.phone) === phone) ?? null;
 }
@@ -1079,9 +1163,25 @@ export function deleteClient(id: number): void {
 /**
  * Keeps the address book in step with bookings, so anyone who books through
  * the website turns up in Contacts without her adding them by hand.
+ *
+ * Someone already on file is only updated when it's really them. A phone
+ * number can be signed in with, so letting anyone who types a client's email
+ * change it would let them into that client's account.
  */
-function rememberClient(name: string, email: string, phone: string): void {
+function rememberClient(
+  name: string,
+  email: string,
+  phone: string,
+  verified: boolean,
+): void {
   if (!email) return;
+  if (!verified) {
+    db.prepare(
+      `INSERT INTO clients (name, email, phone, created_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (LOWER(email)) WHERE email <> '' DO NOTHING`,
+    ).run(name, email, phone, new Date().toISOString());
+    return;
+  }
   db.prepare(
     `INSERT INTO clients (name, email, phone, created_at)
      VALUES (?, ?, ?, ?)

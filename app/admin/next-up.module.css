@@ -1,0 +1,71 @@
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+
+.who {
+  min-width: 0;
+  text-align: right;
+}
+
+.name,
+.what {
+  margin: 0;
+}
+
+.name {
+  font-weight: 500;
+  color: var(--char);
+}
+
+.what {
+  text-wrap: balance;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.left {
+  flex: none;
+  display: flex;
+  gap: var(--sp-3);
+  font-size: 0.75rem;
+  color: var(--slate);
+  text-align: center;
+}
+
+.left > span {
+  min-width: 2.125rem;
+}
+
+.count {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  /* Same width for every digit, so nothing shifts as it ticks. */
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--char);
+}
+
+/* Phones: a row of its own under the title. */
+@media (max-width: 899px) {
+  .next {
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin-top: var(--sp-3);
+  }
+
+  .who {
+    text-align: left;
+  }
+
+  .left {
+    gap: var(--sp-1);
+  }
+
+  .count {
+    font-size: 1.25rem;
+  }
+}

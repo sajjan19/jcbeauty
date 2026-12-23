@@ -2,6 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  /* Clear of the clock and camera on an iPhone; nothing elsewhere. */
+  padding-top: env(safe-area-inset-top);
   background: rgba(247, 244, 240, 0.88);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
@@ -164,7 +166,7 @@
     align-items: stretch;
     gap: 0;
     /* Starts below the 76px header bar, which stays in place on top. */
-    padding: calc(76px + var(--sp-6)) var(--sp-6) var(--sp-7);
+    padding: calc(76px + env(safe-area-inset-top) + var(--sp-6)) var(--sp-6) var(--sp-7);
     padding-bottom: calc(var(--sp-7) + env(safe-area-inset-bottom, 0px));
     background: var(--bone);
     overflow-y: auto;
@@ -214,33 +216,33 @@
 }
 
 /* ── The client app (home screen, phone) ─────────────────────────── */
-@media (display-mode: standalone) and (max-width: 899px) {
-  .header {
+@media (max-width: 899px) {
+  :global(html[data-app]) .header {
     border-bottom-width: 0.5px;
     border-bottom-color: var(--taupe);
   }
 
-  .inner {
+  :global(html[data-app]) .inner {
     height: 52px;
     justify-content: center;
   }
 
-  .toggle,
-  .nav,
-  .brandTag {
+  :global(html[data-app]) .toggle,
+  :global(html[data-app]) .nav,
+  :global(html[data-app]) .brandTag {
     display: none;
   }
 
-  .brand {
+  :global(html[data-app]) .brand {
     gap: var(--sp-2);
   }
 
-  .brand > span:first-child {
+  :global(html[data-app]) .brand > span:first-child {
     transform: scale(0.75);
     margin: 0 -5px;
   }
 
-  .brandName {
+  :global(html[data-app]) .brandName {
     font-size: 1.125rem;
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { careGuides, policies, serviceCategories } from "@/lib/content";
+import { careGuides, policiesFor, serviceCategories } from "@/lib/content";
+import { getBusiness } from "@/lib/site-content";
 import { PageHeader } from "@/components/page-header";
 import { LineIcon, PolicyIcon, policyKind } from "@/components/motifs";
 import { SectionNav } from "@/components/section-nav";
@@ -67,7 +68,7 @@ export default function InfoPage() {
               <section id="policies" className={styles.policies}>
                 <h2 className={styles.blockTitle}>Booking policies</h2>
                 <div className={styles.policyGrid}>
-                  {policies.map((policy) => {
+                  {policiesFor(getBusiness().payTo).map((policy) => {
                     const kind = policyKind(policy.title);
                     return (
                       <div key={policy.title} className={styles.policy}>

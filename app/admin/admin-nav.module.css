@@ -38,9 +38,21 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* On a short window the list scrolls, with room for the active outline. */
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1px;
+}
+
+.sideGroup {
+  margin: var(--sp-4) 0 var(--sp-1);
+  padding: 0 var(--sp-3);
+  color: var(--stone);
+  font-size: 0.8125rem;
 }
 
 .sideItem {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -192,6 +204,14 @@
   flex-direction: column;
   gap: var(--sp-5);
   max-width: 560px;
+}
+
+.moreHeading {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--stone);
 }
 
 .moreList {

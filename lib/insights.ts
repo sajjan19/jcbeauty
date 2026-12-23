@@ -1,6 +1,7 @@
 import "server-only";
 
-import { listBookings, normalizePhone, type Booking } from "./bookings";
+import { listBookings, type Booking } from "./bookings";
+import { normalizePhone } from "./phone";
 import { addDays, dateToIndex, studioNow, weekday } from "./time";
 
 /**

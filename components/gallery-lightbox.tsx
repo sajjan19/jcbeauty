@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lockScroll } from "@/lib/scroll-lock";
 import type { GalleryItem } from "@/lib/content";
+import { isUploaded } from "@/lib/photo-src";
 import { BeforeAfter } from "./before-after";
 import styles from "./gallery-grid.module.css";
 
@@ -93,11 +95,7 @@ export function GalleryLightbox({
 
   useLayoutEffect(() => {
     // Stop the page behind from scrolling, before anything is measured.
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const unlock = () => {
-      document.body.style.overflow = previous;
-    };
+    const unlock = lockScroll();
     if (prefersStill()) return unlock;
 
     const panelEl = panel.current!;
@@ -311,6 +309,7 @@ export function GalleryLightbox({
                   height={900}
                   sizes="(max-width: 760px) 90vw, 900px"
                   loading="eager"
+                  unoptimized={isUploaded(shot.src)}
                 />
               ));
             })}

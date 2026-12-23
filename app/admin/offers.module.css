@@ -312,3 +312,12 @@
     justify-content: flex-end;
   }
 }
+
+.referral {
+  max-width: 320px;
+}
+
+.referralButtons {
+  display: flex;
+  gap: var(--sp-2);
+}

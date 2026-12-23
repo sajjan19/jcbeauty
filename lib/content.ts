@@ -6,6 +6,10 @@
  *  business details, services, prices, hours, and policy text.
  *  Nothing else needs to be touched.
  *
+ *  Japman changes prices, lengths, contact details, her bio and the
+ *  gallery herself in the admin. What she has saved there wins over
+ *  what's here (lib/site-content.ts).
+ *
  *  Anything marked TODO is a placeholder — swap in the real value.
  * ─────────────────────────────────────────────────────────────
  */
@@ -53,10 +57,10 @@ export const business = {
   phone: "(604) 396-3072" as string | null,
 };
 
-/** A `tel:` href built from whatever digits are in `business.phone`. */
-export function phoneHref(): string | null {
-  if (!business.phone) return null;
-  const digits = business.phone.replace(/\D/g, "");
+/** A `tel:` href built from whatever digits are in a phone number. */
+export function phoneHref(phone: string | null): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
   return `tel:+1${digits}`;
 }
 
@@ -559,10 +563,11 @@ export const deposit = {
 };
 
 /**
- * Shown on the info page and at the final booking step. `figure` is the one
+ * Shown on the info page and at the final booking step, with the address
+ * e-transfers go to. `figure` is the one
  * thing to remember, shown large on the info page's cards.
  */
-export const policies = [
+export const policiesFor = (payTo: string) => [
   {
     title: "Deposits",
     figure: `$${deposit.amount}`,
@@ -581,7 +586,7 @@ export const policies = [
   {
     title: "Payment",
     figure: "Cash or e-transfer",
-    body: `Payment can be made by cash or e-transfer to ${business.email}. Please ensure payment is completed before leaving your appointment.`,
+    body: `Payment can be made by cash or e-transfer to ${payTo}. Please ensure payment is completed before leaving your appointment.`,
   },
 ];
 
@@ -854,7 +859,7 @@ export type FaqGroup = {
   items: FaqItem[];
 };
 
-export const faqGroups: FaqGroup[] = [
+export const faqGroupsFor = (payTo: string): FaqGroup[] => [
   {
     id: "microneedling",
     label: "Microneedling",
@@ -972,7 +977,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Is a deposit required, and how do I pay?",
-        a: `Yes, a non-refundable $${deposit.amount} deposit secures your appointment, sent by e-transfer to ${deposit.etransferEmail}. The rest is paid by e-transfer or cash before you leave.`,
+        a: `Yes, a non-refundable $${deposit.amount} deposit secures your appointment, sent by e-transfer to ${payTo}. The rest is paid by e-transfer or cash before you leave.`,
       },
       {
         q: "What if I need to cancel or I'm running late?",

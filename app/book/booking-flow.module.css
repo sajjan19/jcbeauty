@@ -931,3 +931,14 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
+
+/* In the app, the sticky total sits above the tab bar, not behind it. */
+@media (max-width: 899px) {
+  :global(html[data-app]) .pickedBar {
+    bottom: calc(64px + env(safe-area-inset-bottom) + var(--sp-3));
+  }
+}
+
+.friendNotice {
+  margin-bottom: var(--sp-5);
+}

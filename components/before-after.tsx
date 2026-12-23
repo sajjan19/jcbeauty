@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { isUploaded } from "@/lib/photo-src";
 import styles from "./before-after.module.css";
 
 /** One leg of the handle's own movement: where to, and how long it takes. */
@@ -95,6 +96,7 @@ export function BeforeAfter({
         sizes="(max-width: 760px) 90vw, 900px"
         className={styles.img}
         priority
+        unoptimized={isUploaded(after.src)}
       />
 
       <div className={styles.beforeClip}>
@@ -104,6 +106,7 @@ export function BeforeAfter({
           fill
           sizes="(max-width: 760px) 90vw, 900px"
           className={styles.img}
+          unoptimized={isUploaded(before.src)}
         />
       </div>
 
