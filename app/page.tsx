@@ -151,11 +151,7 @@ export default function HomePage() {
 
           <div className={styles.services}>
             {showcase.map((service) => (
-              <Link
-                key={service.slug}
-                href={`/services#${service.slug}`}
-                className={styles.serviceCard}
-              >
+              <div key={service.slug} className={styles.serviceCard}>
                 {service.popular && (
                   <span className={styles.popularFlag}>Most Booked</span>
                 )}
@@ -166,7 +162,13 @@ export default function HomePage() {
                       size={24}
                       className={styles.serviceIcon}
                     />
-                    <span className={styles.serviceName}>{service.name}</span>
+                    {/* Its tap area covers the whole card, under Book. */}
+                    <Link
+                      href={`/services#${service.slug}`}
+                      className={styles.serviceName}
+                    >
+                      {service.name}
+                    </Link>
                   </span>
                 </div>
                 <p className={styles.serviceSummary}>{service.summary}</p>
@@ -174,9 +176,18 @@ export default function HomePage() {
                     and stays on one line. */}
                 <div className={styles.serviceFoot}>
                   <span className={styles.servicePrice}>${service.price}</span>
-                  <span>{formatDuration(service.durationMinutes)}</span>
+                  <span className={styles.serviceLength}>
+                    {formatDuration(service.durationMinutes)}
+                  </span>
+                  <Link
+                    href={`/book?service=${service.slug}`}
+                    className="btn btn-outline btn-sm"
+                    aria-label={`Book ${service.name}`}
+                  >
+                    Book
+                  </Link>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
 
