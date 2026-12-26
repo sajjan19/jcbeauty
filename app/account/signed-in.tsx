@@ -25,11 +25,7 @@ import styles from "./page.module.css";
 const AFTERCARE_DAYS = 7;
 
 /** A signed-in client's page: their card, what's next, and what's been. */
-export function SignedIn({
-  email,
-}: {
-  email: string;
-}) {
+export function SignedIn({ email }: { email: string }) {
   const today = studioNow().date;
   const client = findClientByContact(email);
   const firstName = client?.name.split(" ")[0];
@@ -54,12 +50,13 @@ export function SignedIn({
   const again = last ? againHref(last) : null;
   const lastName = last && mergeVisit(last).service_name;
   const since =
-    first && `${done.length} ${done.length === 1 ? "visit" : "visits"} since ${monthYear(first[0].date)}`;
+    first &&
+    `${done.length} ${done.length === 1 ? "visit" : "visits"} since ${monthYear(first[0].date)}`;
   const referral = client ? referralAmount() : 0;
 
   return (
     <section className={styles.page}>
-      <div className="container">
+      <div className={`container ${dash.home}`}>
         <DashboardOpening>
           <header className={dash.head}>
             <div>
@@ -67,7 +64,8 @@ export function SignedIn({
                 {firstName ? `Hi, ${firstName}.` : "Your account."}
               </h1>
               <p className={dash.sub} data-show>
-                {since ?? (next ? "Your first visit is coming up." : "Welcome to JC Beauty.")}
+                {since ??
+                  (next ? "Your first visit is coming up." : "Welcome to JC Beauty.")}
               </p>
             </div>
             <div className={dash.headActions}>
@@ -88,76 +86,47 @@ export function SignedIn({
             </div>
           </header>
 
-          {next ? (
-            <NextVisit visit={next} />
-          ) : (
-            <div className={`${dash.lead} ${dash.empty}`}>
-              <h2 className={dash.date}>
-                <span className={dash.window}>
-                  <span data-rise>Nothing booked yet</span>
-                </span>
-              </h2>
-              {last && (
-                <p className={dash.emptyText} data-show>
-                  Your last visit was {lastName} on {formatDateShort(last[0].date)}.
-                </p>
-              )}
-              {again && reward && (
-                <p className={dash.emptyText} data-show>
-                  You have ${reward.amount} off waiting. It comes off when you book.
-                </p>
-              )}
-              <div className={dash.emptyActions} data-show>
-                <Link href={again ?? "/book"} className={`btn ${dash.light}`}>
-                  {again ? "Book the same again" : bookLabel}
-                </Link>
-                {again ? (
-                  <Link href="/book">Book something else</Link>
+          <div className={dash.columns}>
+            <div className={dash.main}>
+              <div className={dash.first}>
+                {next ? (
+                  <NextVisit visit={next} />
                 ) : (
-                  <Link href="/services">See all services</Link>
+                  <div className={dash.lead}>
+                    <div className={dash.leadBody}>
+                      <div>
+                        <h2 className={dash.date}>
+                          <span className={dash.window}>
+                            <span data-rise>Nothing booked yet</span>
+                          </span>
+                        </h2>
+                        {last && (
+                          <p className={dash.emptyText} data-show>
+                            Your last visit was {lastName} on{" "}
+                            {formatDateShort(last[0].date)}.
+                          </p>
+                        )}
+                        {again && reward && (
+                          <p className={dash.emptyText} data-show>
+                            You have ${reward.amount} off waiting. It comes off when you
+                            book.
+                          </p>
+                        )}
+                        <div className={dash.emptyActions} data-show>
+                          <Link href={again ?? "/book"} className="btn">
+                            {again ? "Book the same again" : bookLabel}
+                          </Link>
+                          {again ? (
+                            <Link href="/book">Book something else</Link>
+                          ) : (
+                            <Link href="/services">See all services</Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
-            </div>
-          )}
-
-          <div className={dash.rest}>
-            <div className={dash.side}>
-              <section className={dash.loyalty} aria-labelledby="loyalty" data-show>
-                <h2 id="loyalty" className={dash.loyaltyTitle}>
-                  Loyalty card
-                </h2>
-                <LoyaltyStamps
-                  stamps={status.stamps}
-                  needed={loyalty.stampsNeeded}
-                  reward={loyalty.reward}
-                  rewardReady={status.rewardReady}
-                />
-                <p className={dash.loyaltyStatus}>
-                  {status.rewardsReady > 1
-                    ? `You have ${status.rewardsReady} rewards: $${loyalty.reward} off each of your next ${status.rewardsReady} appointments.`
-                    : status.rewardReady
-                    ? `Your next appointment is $${loyalty.reward} off.`
-                    : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off.`}
-                </p>
-                <p className={dash.loyaltyHint}>
-                  {`Every 6th visit is $${loyalty.reward} off. Visits count once they’ve happened, and the reward comes off automatically when you book.`}
-                </p>
-              </section>
-
-              {next && again && (
-                <div className={dash.again} data-show>
-                  <span className={dash.againText}>
-                    <span>Same as last time</span>
-                    <span>{lastName}</span>
-                  </span>
-                  <Link href={again} className="btn btn-outline btn-sm">
-                    Book again
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <div className={dash.main}>
               {later.length > 0 && <ComingUp title="Also coming up" visits={later} />}
 
               {recent && <CareList visit={recent} when="after" />}
@@ -203,6 +172,57 @@ export function SignedIn({
               <div className={styles.siteOnly}>
                 <PastVisits visits={done.slice(0, 10)} />
               </div>
+            </div>
+
+            <div className={dash.side}>
+              <section className={dash.loyalty} aria-labelledby="loyalty" data-show>
+                <h2 id="loyalty" className={dash.loyaltyTitle}>
+                  Loyalty card
+                  <span className={dash.loyaltyCount}>
+                    {status.stamps} of {loyalty.stampsNeeded}
+                  </span>
+                </h2>
+                <LoyaltyStamps
+                  stamps={status.stamps}
+                  needed={loyalty.stampsNeeded}
+                  reward={loyalty.reward}
+                  rewardReady={status.rewardReady}
+                />
+                <p className={dash.loyaltyStatus}>
+                  {status.rewardsReady > 1
+                    ? `You have ${status.rewardsReady} rewards: $${loyalty.reward} off each of your next ${status.rewardsReady} appointments.`
+                    : status.rewardReady
+                      ? `Your next appointment is $${loyalty.reward} off.`
+                      : `${toGo} more ${toGo === 1 ? "visit" : "visits"} until $${loyalty.reward} off.`}
+                </p>
+                <p className={dash.loyaltyHint}>
+                  {`Every 6th visit is $${loyalty.reward} off. Visits count once they’ve happened, and the reward comes off automatically when you book.`}
+                </p>
+                {client?.name && first && (
+                  <dl className={dash.member}>
+                    <div>
+                      <dt>Name</dt>
+                      <dd>{client.name}</dd>
+                    </div>
+                    <div>
+                      <dt>Client since</dt>
+                      <dd>{monthYear(first[0].date)}</dd>
+                    </div>
+                  </dl>
+                )}
+              </section>
+
+              {next && again && (
+                <div className={dash.again} data-show>
+                  <span className={dash.againText}>
+                    <span>Same as last time</span>
+                    <span>{lastName}</span>
+                  </span>
+                  <Link href={again} className="btn btn-outline btn-sm">
+                    Book again
+                  </Link>
+                </div>
+              )}
             </div>
 
             <div className={dash.side}>
@@ -284,7 +304,10 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
         label={`${span(sinceLast)} since your last visit, of about ${t.weeks} weeks`}
       />
 
-      <Link href={`/book?service=${t.last.service_slug}`} className="btn btn-sm btn-block">
+      <Link
+        href={`/book?service=${t.last.service_slug}`}
+        className="btn btn-sm btn-block"
+      >
         Book {t.last.service_name}
       </Link>
     </article>

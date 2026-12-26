@@ -68,7 +68,6 @@
   gap: var(--sp-1);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 2px solid var(--accent);
   border-radius: var(--radius-lg);
   padding: var(--sp-5);
 }

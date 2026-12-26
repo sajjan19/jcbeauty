@@ -51,7 +51,8 @@ export default async function IntakePage({
                   <Link href={`/intake?service=${s.slug}`} className={styles.pick}>
                     <span className={styles.pickName}>{s.name}</span>
                     <span className={styles.pickMeta}>
-                      ${s.price} · {formatDuration(s.durationMinutes)}
+                      <span className={styles.pickPrice}>${s.price}</span>
+                      <span>{formatDuration(s.durationMinutes)}</span>
                     </span>
                   </Link>
                 </li>

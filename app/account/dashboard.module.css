@@ -1,5 +1,10 @@
-/* A signed-in client's home. The next appointment leads, on the page's only
-   dark surface; everything else supports it. */
+/* A signed-in client's home. The next appointment leads; the loyalty card is the one dark piece. */
+
+.home {
+  /* Softer corners than the website, on every button here. */
+  --radius: 10px;
+  --card: 14px;
+}
 
 .head {
   display: flex;
@@ -28,28 +33,78 @@
   gap: var(--sp-5);
 }
 
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--sp-6);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.main {
+  grid-row: 1 / span 2;
+  gap: var(--sp-7);
+}
+
+.first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  container-type: inline-size;
+}
+
+.side {
+  grid-column: 2;
+}
+
+.side:empty {
+  display: none;
+}
+
 /* ── What's next ── */
 
 .lead {
   overflow: hidden;
-  background: var(--char);
-  color: var(--accent-soft);
-  border-radius: 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--card);
 }
 
 .leadBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-  gap: var(--sp-6) var(--sp-8);
-  padding: var(--sp-7) var(--sp-7) var(--sp-6);
+  padding: var(--sp-5);
+}
+
+.state {
+  margin-bottom: var(--sp-3);
+}
+
+.state :global(.badge) {
+  padding: 4px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 999px;
+  letter-spacing: 0;
+  text-transform: none;
+  border-color: transparent;
 }
 
 .date {
   margin: 0;
-  font-size: 3rem;
-  line-height: 1.1;
-  color: var(--white);
-  text-wrap: balance;
+  font-size: 2.125rem;
+  line-height: 1.12;
+  color: var(--char);
+}
+
+.day {
+  white-space: nowrap;
 }
 
 /* A window for the date to rise into, with room for the tails of letters. */
@@ -65,39 +120,43 @@
 }
 
 .time {
-  margin: var(--sp-3) 0 0;
-  font-size: 1.25rem;
+  margin: var(--sp-2) 0 0;
+  font-size: 1.125rem;
+  color: var(--slate);
 }
 
 /* How long until then, to the second. */
 .countdown {
-  display: flex;
-  gap: var(--sp-5);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin-top: var(--sp-5);
+  padding: var(--sp-3) 0;
   font-size: 0.875rem;
-}
-
-.countdown > span {
-  min-width: 2.5rem;
+  text-align: center;
+  color: var(--stone);
+  background: var(--bone);
+  border-radius: var(--radius);
 }
 
 .count {
   display: block;
-  font-size: 1.75rem;
+  font-size: 1.625rem;
   line-height: 1.2;
   /* Same width for every digit, so nothing shifts as it ticks. */
   font-variant-numeric: lining-nums tabular-nums;
-  color: var(--white);
+  color: var(--char);
 }
 
 .now {
   margin: var(--sp-4) 0 0;
-  color: var(--white);
+  font-weight: 500;
+  color: var(--char);
 }
 
 .services {
   list-style: none;
-  margin: 0;
+  margin: var(--sp-4) 0 0;
   padding: 0;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -106,97 +165,99 @@
   display: flex;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-2) 0;
-  color: var(--white);
-}
-
-.services li:first-child {
-  padding-top: 0;
+  padding: var(--sp-1) 0;
+  color: var(--char);
 }
 
 .services s {
-  color: var(--taupe);
+  color: var(--stone);
 }
 
-.total {
-  margin-top: var(--sp-1);
-  border-top: 1px solid rgb(217 199 174 / 0.25);
-}
-
-.state {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3) var(--sp-4);
-}
-
-.deposit {
-  flex: 1 1 18rem;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.deposit strong {
+.services .total {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
   font-weight: 500;
-  color: var(--white);
+}
+
+.paid {
+  margin: var(--sp-3) 0 0;
+  color: var(--success);
 }
 
 .request {
-  grid-column: 1 / -1;
+  margin-top: var(--sp-4);
 }
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid rgb(217 199 174 / 0.25);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-5);
 }
 
 .action {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-3);
-  min-height: 60px;
-  padding: var(--sp-3) var(--sp-2);
-  color: var(--white);
-  text-align: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-2);
+  color: var(--char);
   text-decoration: none;
+  background: var(--shell);
+  border-radius: var(--radius);
   transition: background 0.18s ease;
-}
-
-.action + .action {
-  border-left: 1px solid rgb(217 199 174 / 0.25);
 }
 
 .action svg {
   flex: none;
-  color: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .action:active {
-  background: rgb(217 199 174 / 0.16);
+  background: var(--border);
 }
 
 @media (hover: hover) {
   .action:hover {
-    background: rgb(217 199 174 / 0.1);
+    background: var(--border);
   }
 }
 
-.action:focus-visible {
-  outline-color: var(--accent-soft);
-  outline-offset: -4px;
+.change {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 10px var(--sp-3);
+  margin-bottom: calc(var(--sp-3) * -1);
+  color: var(--slate);
+  text-underline-offset: 4px;
 }
 
-/* Nothing booked: the same panel, asking the one question that matters. */
-.empty {
-  padding: var(--sp-7);
+/* Wide enough for when on the left, and what on the right. */
+@container (min-width: 600px) {
+  .leadBody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    padding: var(--sp-6);
+  }
+
+  .leadBody > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .leadBody > div > .services:first-child {
+    margin-top: 0;
+  }
 }
+
+/* ── Nothing booked ── */
 
 .emptyText {
   margin: var(--sp-3) 0 0;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  color: var(--slate);
 }
 
 .emptyActions {
@@ -207,84 +268,83 @@
   margin-top: var(--sp-5);
 }
 
-.light:global(.btn) {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--char);
-}
-
 .emptyActions a:not(:global(.btn)) {
-  color: var(--accent-soft);
+  color: var(--accent-text);
   text-underline-offset: 4px;
 }
 
-.empty a:focus-visible {
-  outline-color: var(--accent-soft);
-}
-
-/* ── Everything else ── */
-
-.rest {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  grid-template-rows: auto 1fr;
-  gap: var(--sp-6) var(--sp-8);
-  align-items: start;
-  margin-top: var(--sp-7);
-}
-
-.main {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-7);
-  min-width: 0;
-}
-
-.side {
-  grid-column: 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-6);
-  min-width: 0;
-}
-
-.main:empty,
-.side:empty {
-  display: none;
-}
+/* ── Loyalty card ── */
 
 .loyalty {
   padding: var(--sp-5);
-  background: var(--shell);
-  border-radius: 14px;
+  color: var(--accent-soft);
+  background: var(--char);
+  border-radius: var(--card);
 }
 
 .loyaltyTitle {
-  margin: 0 0 var(--sp-4);
-  font-size: 1.25rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 var(--sp-5);
+  font-size: 1.375rem;
+  color: var(--white);
+}
+
+.loyaltyCount {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-variant-numeric: lining-nums;
+  color: var(--accent-soft);
 }
 
 .loyaltyStatus {
-  margin: var(--sp-4) 0 0;
+  margin: var(--sp-5) 0 0;
   font-size: 1.0625rem;
   font-weight: 500;
-  color: var(--char);
+  color: var(--white);
 }
 
 .loyaltyHint {
   margin: var(--sp-1) 0 0;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--slate);
+}
+
+/* Whose card it is, along the bottom like a printed one. */
+.member {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin: var(--sp-5) 0 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid rgb(217 199 174 / 0.25);
+}
+
+.member dt {
+  font-size: 0.875rem;
+}
+
+.member dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--white);
+}
+
+.member div:last-child {
+  flex: none;
+  text-align: right;
 }
 
 .again {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--card);
 }
 
 .again :global(.btn) {
@@ -305,18 +365,51 @@
 
 /* ── Getting ready and aftercare ── */
 
+.care {
+  padding: var(--sp-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--card);
+}
+
 .careGroups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--sp-5) var(--sp-6);
 }
 
 .careGroup h3 {
-  margin: 0 0 var(--sp-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-2);
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 500;
   color: var(--char);
+}
+
+.careGroup h3 svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.careList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 62ch;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.careList li {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.careList li:last-child {
+  padding-bottom: 0;
 }
 
 .careMore {
@@ -324,18 +417,9 @@
 }
 
 @media (max-width: 1100px) {
-  .leadBody {
-    gap: var(--sp-5) var(--sp-6);
-    padding: var(--sp-6) var(--sp-6) var(--sp-5);
-  }
-
-  .rest {
+  .columns {
     grid-template-columns: minmax(0, 1fr) 300px;
-    gap: var(--sp-6);
-  }
-
-  .date {
-    font-size: 2.5rem;
+    gap: var(--sp-5);
   }
 }
 
@@ -350,6 +434,11 @@
     font-size: 2.25rem;
   }
 
+  .sub {
+    margin-top: var(--sp-1);
+    font-size: 1.0625rem;
+  }
+
   .headActions {
     justify-content: space-between;
   }
@@ -359,46 +448,33 @@
     display: none;
   }
 
-  .leadBody {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-5);
-    padding: var(--sp-5);
-  }
-
-  .empty {
-    padding: var(--sp-6) var(--sp-5);
-  }
-
-  .date {
-    font-size: 2.125rem;
-  }
-
-  .time {
-    margin-top: var(--sp-2);
-    font-size: 1.125rem;
-  }
-
-  /* Stacked like the tabs below, so three fit side by side. */
-  .action {
+  /* One column, with the loyalty card straight after the appointment. */
+  .columns {
+    display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    gap: var(--sp-1);
-    min-height: 72px;
-    font-size: 0.875rem;
-    line-height: 1.25;
+    align-items: stretch;
+    gap: var(--sp-6);
   }
 
-  .rest {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: var(--sp-7);
-    margin-top: var(--sp-5);
+  .main {
+    display: contents;
   }
 
-  .main,
+  .main > * {
+    order: 2;
+  }
+
+  .main > .first {
+    order: 0;
+  }
+
   .side {
-    grid-column: 1;
-    grid-row: auto;
+    order: 1;
+    gap: var(--sp-4);
+  }
+
+  .side ~ .side {
+    order: 3;
   }
 
   /* One kind of service at a time; the button opens the rest. */
@@ -408,8 +484,7 @@
 
   .careMore {
     display: block;
-    align-self: flex-start;
-    margin-top: var(--sp-4);
+    margin: var(--sp-3) 0 calc(var(--sp-2) * -1);
     padding: var(--sp-2) 0;
     font: inherit;
     color: var(--accent-text);

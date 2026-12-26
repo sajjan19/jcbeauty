@@ -69,15 +69,12 @@
 }
 
 
-/* Stone on this near-black ground only just clears the contrast minimum,
-   and at 10px with wide letterspacing it reads as a smudge. Taupe takes it
-   from roughly 4.7:1 to 9:1. */
 .colTitle {
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--taupe);
-  margin: 0 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--shell);
+  margin: 0 0 var(--sp-3);
 }
 
 .list {
@@ -149,5 +146,30 @@
   .grid {
     grid-template-columns: 1fr;
     gap: var(--sp-6);
+  }
+
+  /* Rows a thumb can hit. */
+  .colTitle {
+    margin-bottom: var(--sp-2);
+  }
+
+  .list {
+    gap: 0;
+  }
+
+  .list li:not(.hoursRow) > * {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.0625rem;
+  }
+
+  .hoursRow {
+    padding-block: var(--sp-2);
+  }
+
+  .hoursRow,
+  .hoursRow > * {
+    font-size: 1.0625rem;
   }
 }

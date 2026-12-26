@@ -268,6 +268,9 @@ export function BookingFlow({
     setStep(4);
   }
 
+  // Once we know who they are, there's no "been before?" to go back to.
+  const firstStep = verified ? 1 : 0;
+
   const canReachStep = (i: number) => {
     if (i === 0) return true;
     if (i === 1) return returning !== null;
@@ -281,6 +284,7 @@ export function BookingFlow({
       {/* ── Step rail ───────────────────── */}
       <ol className={styles.rail}>
         {STEPS.map((label, i) => {
+          if (i < firstStep) return null;
           const done = i < step;
           const active = i === step;
           return (
@@ -293,7 +297,7 @@ export function BookingFlow({
                 disabled={!canReachStep(i)}
                 onClick={() => setStep(i)}
               >
-                <span className={styles.railNum}>{i + 1}</span>
+                <span className={styles.railNum}>{i + 1 - firstStep}</span>
                 <span className={styles.railLabel}>{label}</span>
               </button>
             </li>

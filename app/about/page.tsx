@@ -72,7 +72,6 @@ export default function AboutPage() {
               className={styles.certs}
               aria-labelledby="certs-title"
             >
-              <p className="eyebrow">Training</p>
               <h2 id="certs-title" className={styles.certsTitle}>
                 Certifications
               </h2>

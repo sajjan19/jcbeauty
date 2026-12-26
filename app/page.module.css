@@ -341,7 +341,7 @@
 .stepNumber {
   font-family: var(--font-display);
   font-size: 2.25rem;
-  color: var(--taupe);
+  color: var(--accent-text);
   line-height: 1;
   display: block;
   margin-bottom: var(--sp-3);
