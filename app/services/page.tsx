@@ -12,7 +12,7 @@ import { getBusiness, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import { SectionNav } from "@/components/section-nav";
-import { ServiceFinder } from "./finder";
+import { ServiceQuiz } from "./service-quiz";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -32,8 +32,11 @@ export default function ServicesPage() {
     <>
       <PageHeader title="Services & price list.">
         <Link href="/book" className="btn">
-          Book an Appointment
+          {/* Shorter on phones, where the two sit side by side. */}
+          <span className="label-long">Book an Appointment</span>
+          <span className="label-short">Book Now</span>
         </Link>
+        <ServiceQuiz categories={serviceCategories} services={services} />
       </PageHeader>
 
       <section className="section-sm">
@@ -187,8 +190,6 @@ export default function ServicesPage() {
               ))}
             </div>
           </div>
-
-          <ServiceFinder categories={serviceCategories} services={services} />
 
           <div className={`notice notice-warn ${styles.note}`}>
             <strong>Booking a deposit:</strong> a non-refundable $

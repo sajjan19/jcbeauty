@@ -1,0 +1,298 @@
+/* In the middle of the screen on a computer, up from the bottom on a phone. */
+.dialog {
+  --away: translateY(16px);
+  width: min(520px, calc(100vw - 2 * var(--sp-5)));
+  max-width: none;
+  max-height: min(90dvh, 760px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: var(--away);
+  /* Leaving is a little quicker than arriving. */
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    overlay 0.22s allow-discrete, display 0.22s allow-discrete;
+}
+
+.dialog::backdrop {
+  background: rgb(22 19 15 / 0);
+  transition: background-color 0.22s ease, overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.2s, 0.36s, 0.36s, 0.36s;
+}
+
+.dialog[open]::backdrop {
+  background: rgb(22 19 15 / 0.5);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: var(--away);
+  }
+
+  .dialog[open]::backdrop {
+    background: rgb(22 19 15 / 0);
+  }
+}
+
+/* Tall enough for a question and its list, so it doesn't jump about. */
+.inside {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+  padding: var(--sp-3) var(--sp-6) var(--sp-6);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0 calc(var(--sp-3) * -1) var(--sp-3);
+}
+
+.close,
+.plain {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--char);
+  font: 400 1rem var(--font-body);
+  cursor: pointer;
+}
+
+.plain {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.step {
+  animation: arrive 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+.dialog h2 {
+  font-size: 1.875rem;
+  outline: none;
+  text-wrap: balance;
+}
+
+.answers {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 68px;
+  padding: var(--sp-3) var(--sp-5);
+  border: 1px solid var(--taupe);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--char);
+  font: 400 1.1875rem/1.35 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.answers button:active {
+  transform: scale(0.98);
+  background: var(--shell);
+}
+
+@media (hover: hover) {
+  .answers button:hover {
+    border-color: var(--char);
+    background: var(--bone);
+  }
+}
+
+.answers small {
+  display: block;
+  font-size: 1rem;
+  color: var(--slate);
+}
+
+.answers button:focus-visible,
+.close:focus-visible,
+.plain:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* ── The suggestion taking shape ── */
+
+.fits {
+  margin-top: auto;
+  padding-top: var(--sp-6);
+}
+
+.fits p {
+  margin: 0 0 var(--sp-1);
+  color: var(--slate);
+}
+
+.fits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fits li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+  color: var(--char);
+  transition: color 0.3s ease;
+}
+
+.fits li[data-out] {
+  color: var(--stone);
+}
+
+/* ── The answer ── */
+
+.lead {
+  margin: 0 0 var(--sp-2);
+  color: var(--accent-text);
+}
+
+.resultHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-5);
+}
+
+.resultHead p {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--slate);
+}
+
+.resultHead strong {
+  display: block;
+  font: 400 1.875rem/1.12 var(--font-display);
+  color: var(--char);
+}
+
+.facts {
+  display: grid;
+  gap: var(--sp-4);
+  margin: var(--sp-5) 0;
+}
+
+.facts dt {
+  color: var(--slate);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--char);
+}
+
+.notFor {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 8px;
+  background: var(--shell);
+  color: var(--ink);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+}
+
+.end :global(.btn) {
+  flex: 1;
+  min-height: 50px;
+}
+
+@media (max-width: 700px) {
+  .dialog {
+    --away: translateY(100%);
+    width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    opacity: 1;
+  }
+
+  .inside {
+    min-height: 500px;
+    padding: var(--sp-2) var(--sp-5)
+      calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dialog h2,
+  .resultHead strong {
+    font-size: 1.625rem;
+  }
+}
+
+@media (max-width: 700px) {
+  @starting-style {
+    .dialog[open] {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    --away: none;
+    opacity: 0;
+  }
+
+  .step {
+    animation: none;
+  }
+
+  .answers button,
+  .answers button:active {
+    transform: none;
+  }
+}
