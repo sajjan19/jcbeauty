@@ -12,6 +12,7 @@ import { getBusiness, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
 import { PageHeader } from "@/components/page-header";
 import { SectionNav } from "@/components/section-nav";
+import { CompareServices } from "./compare";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -186,6 +187,8 @@ export default function ServicesPage() {
               ))}
             </div>
           </div>
+
+          <CompareServices categories={serviceCategories} services={services} />
 
           <div className={`notice notice-warn ${styles.note}`}>
             <strong>Booking a deposit:</strong> a non-refundable $

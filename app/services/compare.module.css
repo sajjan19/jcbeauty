@@ -1,0 +1,110 @@
+.compare {
+  margin-top: var(--sp-8);
+}
+
+.compare h2 {
+  margin: 0 0 var(--sp-6);
+}
+
+.group + .group {
+  margin-top: var(--sp-7);
+}
+
+.group h3 {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.625rem;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.table thead th {
+  color: var(--slate);
+}
+
+/* The same widths in every table, so the columns line up down the page. */
+.table th:first-child {
+  width: 32%;
+}
+
+.table th:nth-child(2),
+.table th:nth-child(3) {
+  width: 13%;
+}
+
+.table tbody th {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.table tbody th a {
+  color: var(--char);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 5px;
+}
+
+.table .no {
+  color: var(--stone);
+}
+
+/* Phones: each service stacks with its facts underneath, so nothing has to
+   be scrolled sideways. */
+@media (max-width: 800px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3) var(--sp-4);
+    padding: var(--sp-5) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table tbody th,
+  .table td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .table tbody th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .table tbody th a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+}
