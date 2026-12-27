@@ -1,0 +1,207 @@
+.stage {
+  position: relative;
+  height: 300svh;
+  background: var(--shell);
+}
+
+/* Under the site header, which stays at the top. */
+.pin {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  height: calc(100svh - 76px);
+  overflow: hidden;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--sp-7);
+  align-items: center;
+  width: 100%;
+}
+
+.frame {
+  --pos: 0%;
+  position: relative;
+  order: 2;
+  aspect-ratio: 1058 / 750;
+  max-height: calc(100svh - 76px - var(--sp-7));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+/* Starts close on the brow, and pulls back from there. */
+.zoom {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.4);
+  transform-origin: 34% 36%;
+  will-change: transform;
+}
+
+.img {
+  object-fit: cover;
+}
+
+.after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--white);
+  visibility: hidden;
+}
+
+.title {
+  margin: 0 0 var(--sp-4);
+}
+
+/* Both lines share one spot, so swapping them moves nothing. */
+.beats {
+  display: grid;
+}
+
+.beats p {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1.125rem;
+  color: var(--slate);
+}
+
+.beats strong {
+  font-weight: 500;
+  color: var(--char);
+}
+
+.beats p:last-child,
+.end {
+  visibility: hidden;
+}
+
+.end {
+  margin-top: var(--sp-6);
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--char);
+}
+
+.service span {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .stage {
+    height: 270svh;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-5);
+    padding: 0;
+  }
+
+  /* Edge to edge, taking whatever height the words don't need. */
+  .frame {
+    order: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .img {
+    object-position: 28% 50%;
+  }
+
+  .zoom {
+    transform-origin: 45% 36%;
+  }
+
+  .copy {
+    padding: 0 var(--sp-5) var(--sp-5);
+  }
+
+  .title {
+    margin-bottom: var(--sp-2);
+  }
+
+  .beats p {
+    max-width: none;
+    font-size: 1rem;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin-top: var(--sp-4);
+  }
+
+  .service {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .end :global(.btn) {
+    flex: none;
+  }
+}
+
+/* Reduce Motion: nothing pinned, half before and half after, all of it readable. */
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .pin {
+    height: auto;
+  }
+
+  .pin {
+    position: static;
+    padding: var(--sp-7) 0;
+  }
+
+  .frame {
+    --pos: 50%;
+    flex: none;
+    aspect-ratio: 1058 / 750;
+  }
+
+  .zoom {
+    transform: none;
+  }
+
+  .beats {
+    gap: var(--sp-3);
+  }
+
+  .beats p {
+    grid-area: auto;
+  }
+
+  .beats p:last-child,
+  .end,
+  .line {
+    visibility: visible;
+  }
+}
