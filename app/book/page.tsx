@@ -52,7 +52,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
 
   return (
     <>
-      <PageHeader title="Book an appointment." />
+      <PageHeader title="Book an appointment." compact />
 
       <section className="section-sm">
         <div className="container">

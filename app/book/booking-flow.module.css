@@ -62,6 +62,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--sp-4);
+  margin-top: var(--sp-5);
 }
 
 .choice {
@@ -941,4 +942,36 @@
 
 .friendNotice {
   margin-bottom: var(--sp-5);
+}
+
+/* Phones: both choices in view as the page opens, above Safari's bar. */
+@media (max-width: 560px) {
+  .wrap {
+    margin-top: calc(var(--sp-4) * -1);
+    gap: var(--sp-4);
+  }
+
+  /* No empty space under the two choices. */
+  .panel {
+    min-height: 0;
+  }
+
+  .railBtn {
+    padding-top: var(--sp-1);
+    padding-bottom: var(--sp-1);
+  }
+
+  .choiceGrid {
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+  }
+
+  .choice {
+    gap: var(--sp-1);
+    padding: var(--sp-4);
+  }
+
+  .choiceSub {
+    font-size: 1rem;
+  }
 }

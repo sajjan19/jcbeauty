@@ -24,6 +24,10 @@
   .header {
     padding: var(--sp-6) 0 var(--sp-7);
   }
+
+  .compact {
+    padding: var(--sp-5) 0 var(--sp-3);
+  }
 }
 
 /* The client app: a large title, no banner. */

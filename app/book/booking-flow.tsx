@@ -318,10 +318,6 @@ export function BookingFlow({
             <FitHeading className={styles.stepTitle}>
               Have you been before?
             </FitHeading>
-            <p className={styles.stepHint}>
-              Returning clients don&apos;t have to retype anything.
-            </p>
-
             <div className={styles.choiceGrid}>
               <button
                 type="button"
@@ -332,7 +328,7 @@ export function BookingFlow({
               >
                 <span className={styles.choiceTitle}>First time here</span>
                 <span className={styles.choiceSub}>
-                  I haven&apos;t had an appointment with JC Beauty before.
+                  This is my first appointment.
                 </span>
               </button>
 
