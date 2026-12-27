@@ -8,6 +8,9 @@ import {
   useRef,
   useState,
   useTransition,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
 } from "react";
 import { FitHeading } from "@/components/fit-heading";
 import Link from "next/link";
@@ -17,6 +20,7 @@ import {
   careGuideFor,
   serviceCategories,
   type Service,
+  type ServiceCategory,
 } from "@/lib/content";
 import {
   formatDateLong,
@@ -45,6 +49,20 @@ const STEPS = ["You", "Services", "Date", "Time", "Details"] as const;
 
 /** The most services one visit can hold (matches the server). */
 const MAX_SERVICES = 4;
+
+/** More times than this in a day are split into morning, afternoon, evening. */
+const MANY_SLOTS = 16;
+
+const PERIODS = [
+  { id: "morning", label: "Morning", from: 0, to: 12 * 60 },
+  { id: "afternoon", label: "Afternoon", from: 12 * 60, to: 17 * 60 },
+  { id: "evening", label: "Evening", from: 17 * 60, to: 24 * 60 },
+] as const;
+
+/** The details typed so far, kept if they step back or the request fails. */
+type Typed = Partial<
+  Record<"name" | "phone" | "email" | "notes" | "healthChanged", string>
+>;
 
 /** Several services as one, for the summary and the calendar invite. */
 function combine(chosen: Service[]): Service {
@@ -108,6 +126,19 @@ export function BookingFlow({
   // Show the editable fields rather than the "Booking as" card.
   const [editing, setEditing] = useState(false);
 
+  // The last step is two short screens: 1 who they are, 2 check and request.
+  const [part, setPart] = useState<1 | 2>(1);
+  const [typed, setTyped] = useState<Typed>({});
+
+  // Which kind of service, and which part of the day, is on show.
+  const categories = serviceCategories.filter((c) =>
+    services.some((s) => s.category === c.id),
+  );
+  const [category, setCategory] = useState<ServiceCategory | undefined>(
+    () => (chosen[0] ?? services.find((s) => s.category === categories[0]?.id))?.category,
+  );
+  const [period, setPeriod] = useState<string | null>(null);
+
   // The code sign-in for "I've booked before".
   const [codeStep, setCodeStep] = useState<"email" | "code">("email");
   const [codeVia, setCodeVia] = useState<"email" | "text">("email");
@@ -129,6 +160,14 @@ export function BookingFlow({
     BookingFormState,
     FormData
   >(submitBooking, { status: "idle" });
+
+  // A request that came back about something on the first screen returns there.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    const { name, phone, email, notes } = state.fieldErrors ?? {};
+    if (state.needsDetails || name || phone || email || notes) setPart(1);
+  }
 
   // Refresh the month grid whenever the services or visible month change.
   useEffect(() => {
@@ -157,13 +196,27 @@ export function BookingFlow({
   // button that was pressed has gone.
   const wrap = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const shownStep = useRef(step);
+  const screen = step === 4 ? `${step}.${part}` : `${step}`;
+  const shownScreen = useRef(screen);
   useLayoutEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
+    if (shownScreen.current === screen) return;
+    shownScreen.current = screen;
     panel.current?.focus({ preventScroll: true });
     wrap.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [step]);
+  }, [screen]);
+
+  // "I've booked before" opens the sign-in under it. Bring it into view if
+  // it lands below the screen.
+  const lookup = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (step !== 0 || returning !== true || !lookup.current) return;
+    if (lookup.current.getBoundingClientRect().bottom <= window.innerHeight) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    wrap.current?.scrollIntoView({
+      block: "start",
+      behavior: still ? "instant" : "smooth",
+    });
+  }, [step, returning]);
 
   /* ── Confirmation ─────────────────────── */
   if (state.status === "success") {
@@ -210,6 +263,7 @@ export function BookingFlow({
       const result = await verifyReturningCode(signInEmail, code);
       if (result.ok) {
         setVerified(result.client);
+        setTyped({});
         setEditing(false);
         afterIntro();
       } else {
@@ -227,6 +281,7 @@ export function BookingFlow({
   /** "Not you?": sign this browser out and empty the details. */
   function notMe() {
     setVerified(null);
+    setTyped({});
     setEditing(false);
     void forgetReturningClient();
   }
@@ -259,14 +314,53 @@ export function BookingFlow({
   function chooseDate(next: string) {
     setDate(next);
     setTime(null);
+    setPeriod(null);
     setSlots([]);
     setStep(3);
   }
 
   function chooseTime(next: string) {
     setTime(next);
-    setStep(4);
+    goTo(4);
   }
+
+  function goTo(next: number) {
+    setPart(1);
+    setStep(next);
+  }
+
+  /** The first screen's button moves on; the second one sends the request. */
+  function onDetails(e: FormEvent<HTMLFormElement>) {
+    const data = new FormData(e.currentTarget);
+    const said = (key: string) => {
+      const value = data.get(key);
+      return typeof value === "string" ? value : undefined;
+    };
+    setTyped({
+      name: said("name"),
+      phone: said("phone"),
+      email: said("email"),
+      notes: said("notes"),
+      healthChanged: said("healthChanged"),
+    });
+    if (part === 1) {
+      e.preventDefault();
+      setPart(2);
+    }
+  }
+
+  // A long day's times, a part of the day at a time.
+  const periods =
+    slots.length > MANY_SLOTS
+      ? PERIODS.filter((p) => slots.some((t) => inPeriod(t, p)))
+      : [];
+  const shownPeriod =
+    periods.find((p) => p.id === period) ??
+    periods.find((p) => time && inPeriod(time, p)) ??
+    periods[0];
+  const shownSlots = shownPeriod
+    ? slots.filter((t) => inPeriod(t, shownPeriod))
+    : slots;
 
   // Once we know who they are, there's no "been before?" to go back to.
   const firstStep = verified ? 1 : 0;
@@ -295,7 +389,7 @@ export function BookingFlow({
                   done ? styles.railDone : ""
                 }`}
                 disabled={!canReachStep(i)}
-                onClick={() => setStep(i)}
+                onClick={() => goTo(i)}
               >
                 <span className={styles.railNum}>{i + 1 - firstStep}</span>
                 <span className={styles.railLabel}>{label}</span>
@@ -318,7 +412,11 @@ export function BookingFlow({
             <FitHeading className={styles.stepTitle}>
               Have you been before?
             </FitHeading>
-            <div className={styles.choiceGrid}>
+            <div
+              className={`${styles.choiceGrid} ${
+                returning === true ? styles.choiceGridAnswered : ""
+              }`}
+            >
               <button
                 type="button"
                 className={`${styles.choice} ${
@@ -349,7 +447,7 @@ export function BookingFlow({
             </div>
 
             {returning === true && (
-              <div className={styles.lookup}>
+              <div ref={lookup} className={styles.lookup}>
                 {codeStep === "email" ? (
                   <>
                     <div className={styles.lookupRow}>
@@ -477,25 +575,33 @@ export function BookingFlow({
               Which services?
             </FitHeading>
             <p className={styles.stepHint}>
-              Pick one, or a few to have done back to back in one visit (up to{" "}
-              {MAX_SERVICES}).
+              <span className="label-long">
+                Pick one, or a few to have done back to back in one visit (up
+                to {MAX_SERVICES}).
+              </span>
+              <span className="label-short">
+                Pick up to {MAX_SERVICES} for one visit.
+              </span>
             </p>
-            {/* Grouped and ordered as on the services page. */}
-            {serviceCategories
-              .filter((c) => services.some((s) => s.category === c.id))
-              .map((category) => (
-              <div
-                key={category.id}
-                className={styles.serviceGroup}
-                role="group"
-                aria-labelledby={`pick-${category.id}`}
-              >
-                <h3 id={`pick-${category.id}`} className={styles.serviceGroupTitle}>
-                  <CategoryIcon category={category.id} size={26} />
-                  {category.label}
-                </h3>
+            {/* A kind at a time, in the same order as the services page. */}
+            {categories.length > 1 && (
+              <Tabs
+                label="Kind of service"
+                value={category}
+                onChange={setCategory}
+                tabs={categories.map((c) => {
+                  const picked = chosen.filter((s) => s.category === c.id).length;
+                  return {
+                    id: c.id,
+                    label: c.label,
+                    icon: <CategoryIcon category={c.id} size={20} />,
+                    picked,
+                  };
+                })}
+              />
+            )}
                 <div className={styles.serviceList}>
-                    {services.filter((s) => s.category === category.id).map((s) => {
+                    {services.filter((s) => s.category === category).map((s) => {
                       const picked = chosen.findIndex((c) => c.slug === s.slug);
                       const full = picked < 0 && chosen.length >= MAX_SERVICES;
                       return (
@@ -537,8 +643,6 @@ export function BookingFlow({
                       );
                     })}
                 </div>
-              </div>
-            ))}
 
             {service && (
               <div className={styles.pickedBar}>
@@ -569,19 +673,24 @@ export function BookingFlow({
           <section>
             <FitHeading className={styles.stepTitle}>Pick a date</FitHeading>
             <p className={styles.stepHint}>
-              Showing days with room for {service.name}, taking{" "}
-              {formatDuration(service.durationMinutes)}.{" "}
-              {chosen.length < MAX_SERVICES && (
-                <button
-                  type="button"
-                  className={styles.textButton}
-                  onClick={() => setStep(1)}
-                >
-                  Add another service
-                </button>
-              )}
+              <span className="label-long">
+                Showing days with room for {service.name}, taking{" "}
+                {formatDuration(service.durationMinutes)}.
+              </span>
+              <span className="label-short">
+                {service.name}, {formatDuration(service.durationMinutes)}.
+              </span>{" "}
+              <button
+                type="button"
+                className={styles.textButton}
+                onClick={() => setStep(1)}
+              >
+                <span className="label-long">Add or change services</span>
+                <span className="label-short">Change</span>
+              </button>
             </p>
             <Calendar
+              compact
               year={cursor.year}
               month={cursor.month}
               availability={availability}
@@ -592,15 +701,6 @@ export function BookingFlow({
               onSelect={chooseDate}
               onMonthChange={(year, month) => setCursor({ year, month })}
             />
-            <div className={styles.stepNav}>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setStep(1)}
-              >
-                ← Change services
-              </button>
-            </div>
           </section>
         )}
 
@@ -608,7 +708,26 @@ export function BookingFlow({
         {step === 3 && service && date && (
           <section>
             <FitHeading className={styles.stepTitle}>Pick a time</FitHeading>
-            <p className={styles.stepHint}>{formatDateLong(date)}</p>
+            <p className={styles.stepHint}>
+              {formatDateLong(date)}.{" "}
+              <button
+                type="button"
+                className={styles.textButton}
+                onClick={() => setStep(2)}
+              >
+                Change
+                <span className="sr-only"> date</span>
+              </button>
+            </p>
+
+            {!loadingSlots && periods.length > 1 && shownPeriod && (
+              <Tabs
+                label="Time of day"
+                value={shownPeriod.id as string}
+                onChange={setPeriod}
+                tabs={periods.map((p) => ({ id: p.id as string, label: p.label }))}
+              />
+            )}
 
             {loadingSlots ? (
               <p className="muted">Loading times…</p>
@@ -618,7 +737,7 @@ export function BookingFlow({
               </div>
             ) : (
               <div className={styles.slotGrid}>
-                {slots.map((slot) => (
+                {shownSlots.map((slot) => (
                   <button
                     key={slot}
                     type="button"
@@ -633,55 +752,20 @@ export function BookingFlow({
               </div>
             )}
 
-            <div className={styles.stepNav}>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setStep(2)}
-              >
-                ← Change date
-              </button>
-            </div>
           </section>
         )}
 
         {/* ── Step 4 — details ──────────── */}
         {step === 4 && service && date && time && (
           <section>
-            <FitHeading className={styles.stepTitle}>Your details</FitHeading>
-            <p className={styles.stepHint}>
-              I&apos;ll confirm your appointment by email once I&apos;ve had a
-              look at the request.
+            <FitHeading className={styles.stepTitle}>
+              {part === 1 ? "Your details" : "Check and request"}
+            </FitHeading>
+            <p className={`${styles.stepHint} ${styles.detailsHint}`}>
+              {part === 1
+                ? "So I know who's coming, and how to reach you."
+                : "I'll confirm your appointment by email once I've had a look at the request."}
             </p>
-
-            <div className={styles.summary}>
-              <div>
-                <span className={styles.summaryLabel}>
-                  {chosen.length > 1 ? "Services" : "Service"}
-                </span>
-                <VisitServices chosen={chosen} time={time} />
-              </div>
-              <div>
-                <span className={styles.summaryLabel}>When</span>
-                <span className={styles.summaryValue}>
-                  {formatDateLong(date)} at {formatTime12(parseTime(time))}
-                </span>
-              </div>
-              <div>
-                <span className={styles.summaryLabel}>Length</span>
-                <span className={styles.summaryValue}>
-                  {formatDuration(service.durationMinutes)}
-                </span>
-              </div>
-              <div>
-                <span className={styles.summaryLabel}>Price</span>
-                <span className={styles.summaryValue}>
-                  <PriceWithOffers
-                    priced={priceVisit(chosen, date, verified?.rewards ?? [], offers)}
-                  />
-                </span>
-              </div>
-            </div>
 
             {state.status === "error" && state.message && (
               <div
@@ -692,7 +776,7 @@ export function BookingFlow({
               </div>
             )}
 
-            <form action={formAction} className={styles.form}>
+            <form action={formAction} onSubmit={onDetails} className={styles.form}>
               {chosen.map((s) => (
                 <input key={s.slug} type="hidden" name="service" value={s.slug} />
               ))}
@@ -702,6 +786,8 @@ export function BookingFlow({
                 <input type="hidden" name="friend" value={friend.code} />
               )}
 
+              {/* Both screens stay in the form, so everything is sent together. */}
+              <div hidden={part !== 1}>
               {showCard && verified ? (
                 <div className={styles.bookingAs}>
                   <input type="hidden" name="useAccount" value="on" />
@@ -731,13 +817,17 @@ export function BookingFlow({
                 </div>
               ) : (
                 <>
-                <div className={styles.formRow}>
+                <div
+                  className={`${styles.formRow} ${
+                    returning ? styles.formRowPair : ""
+                  }`}
+                >
                   <label className="field">
                     <span className="label">Full name</span>
                     <input
                       className="input"
                       name="name"
-                      defaultValue={verified?.name ?? ""}
+                      defaultValue={typed.name ?? verified?.name ?? ""}
                       required
                       maxLength={100}
                       autoComplete="name"
@@ -753,7 +843,7 @@ export function BookingFlow({
                       className="input"
                       name="phone"
                       type="tel"
-                      defaultValue={verified?.phone ?? ""}
+                      defaultValue={typed.phone ?? verified?.phone ?? ""}
                       required
                       autoComplete="tel"
                     />
@@ -771,7 +861,7 @@ export function BookingFlow({
                     className="input"
                     name="email"
                     type="email"
-                    defaultValue={verified?.email ?? ""}
+                    defaultValue={typed.email ?? verified?.email ?? ""}
                     required
                     autoComplete="email"
                   />
@@ -790,7 +880,8 @@ export function BookingFlow({
                   className="textarea"
                   name="notes"
                   maxLength={1000}
-                  placeholder="Allergies, skin sensitivities, the look you're after…"
+                  defaultValue={typed.notes ?? ""}
+                  placeholder="Allergies, sensitive skin…"
                 />
                 {state.fieldErrors?.notes && (
                   <span className="error-text">{state.fieldErrors.notes}</span>
@@ -816,6 +907,7 @@ export function BookingFlow({
                         type="radio"
                         name="healthChanged"
                         value="no"
+                        defaultChecked={typed.healthChanged === "no"}
                         required
                       />
                       <span>No, nothing has changed</span>
@@ -825,16 +917,61 @@ export function BookingFlow({
                         type="radio"
                         name="healthChanged"
                         value="yes"
+                        defaultChecked={typed.healthChanged === "yes"}
                         required
                       />
-                      <span>
-                        Yes, something has changed. I&apos;ll fill the form in
-                        again
-                      </span>
+                      <span>Yes, I&apos;ll fill the form in again</span>
                     </label>
                   </div>
                 </fieldset>
               )}
+
+              <div className={styles.submitRow}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setStep(3)}
+                >
+                  ← <span className="label-long">Change time</span>
+                  <span className="label-short">Back</span>
+                </button>
+                <button type="submit" className="btn">
+                  Continue
+                </button>
+              </div>
+              </div>
+
+              <div hidden={part !== 2}>
+              <div className={styles.summary}>
+                <div>
+                  <span className={styles.summaryLabel}>
+                    {chosen.length > 1 ? "Services" : "Service"}
+                  </span>
+                  <VisitServices chosen={chosen} time={time} />
+                </div>
+                <div>
+                  <span className={styles.summaryLabel}>When</span>
+                  <span className={styles.summaryValue}>
+                    <span className="label-long">{formatDateLong(date)}</span>
+                      <span className="label-short">{formatDateShort(date)}</span> at{" "}
+                      {formatTime12(parseTime(time))}
+                  </span>
+                </div>
+                <div>
+                  <span className={styles.summaryLabel}>Length</span>
+                  <span className={styles.summaryValue}>
+                    {formatDuration(service.durationMinutes)}
+                  </span>
+                </div>
+                <div>
+                  <span className={styles.summaryLabel}>Price</span>
+                  <span className={styles.summaryValue}>
+                    <PriceWithOffers
+                      priced={priceVisit(chosen, date, verified?.rewards ?? [], offers)}
+                    />
+                  </span>
+                </div>
+              </div>
 
               <div className={styles.policyBox}>
                 <p className={styles.policyHead}>Before you confirm</p>
@@ -851,27 +988,42 @@ export function BookingFlow({
                       <li key={item}>{item}</li>
                     ))}
                   <li>
+                    <span className="label-short">
+                      The ${deposit.amount * chosen.length} deposit is
+                      non-refundable, and forfeited if you cancel or change with
+                      less than 24 hours&apos; notice.
+                    </span>
+                    <span className="label-long">
                     {chosen.length > 1
                       ? `A non-refundable $${deposit.amount * chosen.length} deposit ($${deposit.amount} per service) secures your appointment.`
                       : `A non-refundable $${deposit.amount} deposit secures your appointment.`}
+                    </span>
                   </li>
-                  <li>{policiesFor(contact.payTo)[2].body}</li>
+                  <li className="label-long">{policiesFor(contact.payTo)[2].body}</li>
                 </ul>
                 {/* A new tab, so what they've typed here isn't lost. */}
                 <Link
                   href="/info#policies"
                   target="_blank"
-                  className={styles.policyLink}
+                  className={`${styles.policyLink} label-long`}
                 >
                   Read the full policies (opens in a new tab)
                 </Link>
               </div>
 
               <label className={styles.check}>
-                <input type="checkbox" name="agree" required />
-                <span>
+                <input type="checkbox" name="agree" required={part === 2} />
+                <span className="label-long">
                   I&apos;ve read the pre-appointment requirements and booking
                   policies.
+                </span>
+                <span className="label-short">
+                  I&apos;ve read these and the{" "}
+                  <Link href="/info#policies" target="_blank">
+                    full policies
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </Link>
+                  .
                 </span>
               </label>
               {state.fieldErrors?.agree && (
@@ -882,10 +1034,10 @@ export function BookingFlow({
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
-                  onClick={() => setStep(3)}
+                  onClick={() => setPart(1)}
                   disabled={submitting}
                 >
-                  ← Change time
+                  ← Back
                 </button>
                 <button
                   type="submit"
@@ -896,10 +1048,63 @@ export function BookingFlow({
                   {submitting ? "Requesting…" : "Request Appointment"}
                 </button>
               </div>
+              </div>
             </form>
           </section>
         )}
       </div>
+    </div>
+  );
+}
+
+function inPeriod(slot: string, p: { from: number; to: number }) {
+  const minutes = parseTime(slot);
+  return minutes >= p.from && minutes < p.to;
+}
+
+/** A row of tabs with a highlight that slides to the chosen one. */
+function Tabs<T extends string>({
+  label,
+  tabs,
+  value,
+  onChange,
+}: {
+  label: string;
+  tabs: { id: T; label: string; icon?: ReactNode; picked?: number }[];
+  value: T | undefined;
+  onChange: (id: T) => void;
+}) {
+  return (
+    <div
+      className={styles.tabs}
+      role="group"
+      aria-label={label}
+      style={
+        {
+          "--count": tabs.length,
+          "--index": Math.max(0, tabs.findIndex((t) => t.id === value)),
+        } as CSSProperties
+      }
+    >
+      <span className={styles.tabIndicator} aria-hidden="true" />
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          className={styles.tab}
+          aria-pressed={t.id === value}
+          onClick={() => onChange(t.id)}
+        >
+          {t.icon}
+          {t.label}
+          {t.picked ? (
+            <span className={styles.tabCount}>
+              {t.picked}
+              <span className="sr-only"> picked</span>
+            </span>
+          ) : null}
+        </button>
+      ))}
     </div>
   );
 }

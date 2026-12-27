@@ -30,6 +30,8 @@ export type CalendarProps = {
   maxDate: string;
   onSelect: (date: string) => void;
   onMonthChange: (year: number, month: number) => void;
+  /** Shorter on phones, so a whole month fits under the steps. */
+  compact?: boolean;
 };
 
 export function Calendar({
@@ -42,6 +44,7 @@ export function Calendar({
   maxDate,
   onSelect,
   onMonthChange,
+  compact = false,
 }: CalendarProps) {
   const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -83,7 +86,7 @@ export function Calendar({
   ];
 
   return (
-    <div className={styles.calendar}>
+    <div className={`${styles.calendar} ${compact ? styles.compact : ""}`}>
       <div className={styles.head}>
         <button
           type="button"

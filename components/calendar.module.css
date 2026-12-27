@@ -145,3 +145,50 @@
     gap: 2px;
   }
 }
+
+/* The booking page: a six-week month in view above Safari's bar. */
+.compact .legend {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+}
+
+@media (max-width: 560px) {
+  .compact .head {
+    margin-bottom: var(--sp-2);
+  }
+
+  .compact .weekdays {
+    margin-bottom: 2px;
+  }
+
+  .compact .day,
+  .compact .pad {
+    aspect-ratio: auto;
+    height: 42px;
+  }
+
+  .compact .legend {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+  }
+}
+
+@media (max-width: 560px) and (max-height: 600px) {
+  .compact .day,
+  .compact .pad {
+    height: 36px;
+  }
+}
+
+/* Laptops: wide days needn't be as tall as they are wide. */
+@media (min-width: 561px) {
+  .compact .day,
+  .compact .pad {
+    aspect-ratio: auto;
+    height: clamp(40px, 6.6vh, 64px);
+  }
+
+  .compact .head {
+    margin-bottom: var(--sp-3);
+  }
+}
