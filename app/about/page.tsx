@@ -7,6 +7,7 @@ import { getAbout, getBusiness } from "@/lib/site-content";
 import { InstagramIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { LogoLockup } from "@/components/logo";
+import { TrainingPath } from "./training-path";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -67,45 +68,11 @@ export default function AboutPage() {
 
           {/* Hidden when the certifications list in content.ts is empty. */}
           {about.certifications.length > 0 && (
-            <section
-              id="certifications"
-              className={styles.certs}
-              aria-labelledby="certs-title"
-            >
-              <h2 id="certs-title" className={styles.certsTitle}>
-                Certifications
-              </h2>
-              <ul className={styles.certList}>
-                {about.certifications.map((cert) => (
-                  <li
-                    key={`${cert.name}-${cert.issuer}`}
-                    className={styles.cert}
-                  >
-                    {cert.image && (
-                      <a
-                        href={cert.image}
-                        target="_blank"
-                        rel="noopener"
-                        className={styles.certPhoto}
-                        aria-label={`View the ${cert.name} certificate full size`}
-                      >
-                        <Image
-                          src={cert.image}
-                          alt={`${cert.name} certificate of completion from ${cert.issuer}, awarded to ${business.artist}`}
-                          fill
-                          sizes="(max-width: 700px) 90vw, 360px"
-                        />
-                      </a>
-                    )}
-                    <span className={styles.certName}>{cert.name}</span>
-                    <span className={styles.certMeta}>
-                      {cert.issuer}
-                      {cert.year ? ` · ${cert.year}` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <TrainingPath
+              certifications={about.certifications}
+              artist={business.artist}
+              city={business.city}
+            />
           )}
         </div>
       </section>

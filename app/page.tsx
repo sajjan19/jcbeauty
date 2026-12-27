@@ -14,6 +14,7 @@ import { formatDuration } from "@/lib/time";
 import { LogoLockup } from "@/components/logo";
 import { GalleryGrid } from "@/components/gallery-grid";
 import styles from "./page.module.css";
+import { DrawnSteps } from "@/components/drawn-steps";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 export default function HomePage() {
@@ -224,39 +225,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className={styles.steps}>
-            <div>
-              <span className={styles.stepNumber}>01</span>
-              <h3 className={styles.stepTitle}>Consultation</h3>
-              <p className={styles.stepBody}>
-                We talk about what you want and what your skin, brows or lashes
-                can take.
-              </p>
-            </div>
-            <div>
-              <span className={styles.stepNumber}>02</span>
-              <h3 className={styles.stepTitle}>A plan for you</h3>
-              <p className={styles.stepBody}>
-                I map your brows to your face, or assess your skin, before we
-                start.
-              </p>
-            </div>
-            <div>
-              <span className={styles.stepNumber}>03</span>
-              <h3 className={styles.stepTitle}>The service</h3>
-              <p className={styles.stepBody}>
-                You&apos;re the only client in the studio, so there&apos;s no
-                rush.
-              </p>
-            </div>
-            <div>
-              <span className={styles.stepNumber}>04</span>
-              <h3 className={styles.stepTitle}>Aftercare</h3>
-              <p className={styles.stepBody}>
-                I&apos;ll tell you how to look after your results so they last.
-              </p>
-            </div>
-          </div>
+          <DrawnSteps />
         </div>
       </section>
 

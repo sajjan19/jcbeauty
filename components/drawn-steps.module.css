@@ -1,0 +1,86 @@
+.steps {
+  position: relative;
+  display: grid;
+  gap: var(--sp-6);
+  margin: 0;
+  padding: 0 0 0 40px;
+  list-style: none;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+}
+
+.ghost,
+.ink {
+  position: absolute;
+  inset: 0;
+}
+
+.line svg {
+  width: 100%;
+  height: 100%;
+}
+
+.line path {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ink path {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.across {
+  display: none;
+}
+
+.number {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--accent-text);
+}
+
+.title {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.25rem;
+}
+
+.body {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--slate);
+}
+
+@media (min-width: 1000px) {
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 84px 0 0;
+  }
+
+  .line {
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 60px;
+  }
+
+  .across {
+    display: block;
+  }
+
+  .down {
+    display: none;
+  }
+}

@@ -1,0 +1,174 @@
+.section {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 100px;
+}
+
+.title {
+  margin: 0 0 var(--sp-6);
+  text-align: center;
+}
+
+.route {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  margin-left: -20px;
+}
+
+.line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line path {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.line .ink path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.stops {
+  display: grid;
+  gap: var(--sp-7);
+  margin: 0;
+  padding: var(--sp-6) 0 0;
+  list-style: none;
+}
+
+/* Either side of the line, taking turns. */
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-9);
+  align-items: center;
+}
+
+.stop:nth-child(even) .body {
+  grid-column: 2;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--bone);
+  border-radius: 50%;
+  background: var(--char);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.body {
+  width: 100%;
+  max-width: 420px;
+}
+
+.stop:nth-child(odd) .body {
+  justify-self: end;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--sp-4);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.photo img {
+  object-fit: contain;
+}
+
+.name {
+  margin: 0 0 var(--sp-1);
+  font-size: 1.375rem;
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* The line runs out here, at the studio. */
+.last {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding-top: var(--sp-6);
+}
+
+.last .dot {
+  top: 0;
+}
+
+.stop.last .body {
+  grid-column: 1;
+  justify-self: center;
+  text-align: center;
+}
+
+.last :global(.btn) {
+  margin-top: var(--sp-5);
+}
+
+@media (max-width: 899px) {
+  .title {
+    text-align: left;
+    margin-bottom: var(--sp-5);
+  }
+
+  .line {
+    left: 10px;
+    width: 20px;
+    margin-left: -10px;
+  }
+
+  .stops {
+    gap: var(--sp-6);
+    padding-top: var(--sp-4);
+  }
+
+  .stop,
+  .last {
+    display: block;
+    padding-left: 40px;
+  }
+
+  .last {
+    padding-top: 0;
+  }
+
+  .dot,
+  .last .dot {
+    top: 10px;
+    left: 10px;
+  }
+
+  .stop:nth-child(n) .body {
+    justify-self: auto;
+  }
+
+  .stop.last .body {
+    justify-self: auto;
+    text-align: left;
+  }
+}
