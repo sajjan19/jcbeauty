@@ -15,7 +15,6 @@ import { LogoLockup } from "@/components/logo";
 import { GalleryGrid } from "@/components/gallery-grid";
 import styles from "./page.module.css";
 import { DrawnSteps } from "@/components/drawn-steps";
-import { ScrollReveal } from "@/components/scroll-reveal";
 
 export default function HomePage() {
   const services = offeredServices();
@@ -28,10 +27,6 @@ export default function HomePage() {
     })
     .filter(Boolean);
   const fromPrice = Math.min(...services.map((s) => s.price));
-
-  // The scroll story under the hero, using this service's gallery pair.
-  const shown = services.find((s) => s.slug === "brow-sculpt-tint");
-  const pair = getGallery().find((g) => g.src.includes("brow-sculpt-tint"))?.pair;
 
   return (
     <>
@@ -145,17 +140,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ── Before to after, by scrolling ────── */}
-      {shown && pair && (
-        <ScrollReveal
-          before={pair.before}
-          after={pair.after}
-          service={shown}
-          price={shown.price}
-          length={formatDuration(shown.durationMinutes)}
-        />
-      )}
 
       {/* ── Services ─────────────────────────── */}
       <section className="section">
