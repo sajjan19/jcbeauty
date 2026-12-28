@@ -19,6 +19,7 @@
   font-size: 0.9375rem;
   color: var(--slate);
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .actions {

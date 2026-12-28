@@ -464,7 +464,8 @@
     order: 2;
   }
 
-  .main > .first {
+  .main > .first,
+  .main > .touchUps {
     order: 0;
   }
 

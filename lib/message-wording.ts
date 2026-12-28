@@ -124,8 +124,11 @@ export const MESSAGES: MessageInfo[] = [
     original: {
       subject: "Your {service} appointment has changed",
       body:
-        "Hi {name}, it's Japman from JC Beauty. Your {service} appointment has been updated. " +
-        "It's now {date} at {time}, takes about {length} and is {price}. " +
+        "Hi {name}, it's Japman from JC Beauty. Your appointment has been updated.\n\n" +
+        "Service: {service}\n" +
+        "Date: {date}\n" +
+        "Time: {time} (about {length})\n" +
+        "Price: {price}\n\n" +
         "Let me know if that works for you.",
     },
   },
@@ -141,15 +144,19 @@ export const MESSAGES: MessageInfo[] = [
       service: "Brow Lamination",
       date: "November 16",
       every: "every 4 to 6 weeks",
-      due: "your next one was due between December 14 and December 28",
+      due: "December 14 to 28",
     },
     original: {
       subject: "Your next {service}",
       body:
-        "Hi {name}, it's Japman from JC Beauty. Your last {service} was on {date}. " +
-        "I recommend coming back {every}, so {due}. " +
-        "Would you like to book your next visit? " +
-        `You can pick a time here: ${SITE_URL}/book`,
+        "Hi {name}, it's Japman from JC Beauty. Time to book your next visit?\n\n" +
+        "Last visit: {date}\n" +
+        "Service: {service}\n" +
+        "Next due: {due}\n\n" +
+        // Messages pulls a link at the very end out into its own bubble, so
+        // there are words after it, and no "https://" to read past.
+        `Book here: ${SITE_URL.replace("https://", "")}/book\n\n` +
+        "Hope to see you soon!",
     },
   },
 ];

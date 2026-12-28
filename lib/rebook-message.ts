@@ -18,18 +18,19 @@ export function rebookMessage(last: Booking, today: string): string {
   const category = getService(last.service_slug)?.category;
   const weeks = careGuides.find((g) => g.category === category)?.comeBackWeeks;
   let every = "every few weeks";
-  let due = "it's a good time for your next one";
+  let due = "any time now";
   if (weeks) {
     const [soonest, latest] = weeks;
     const from = addDays(last.date, soonest * 7);
     const to = addDays(last.date, latest * 7);
-    const verb = to < today ? "was" : "is";
     if (soonest === latest) {
       every = `about every ${soonest} weeks`;
-      due = `your next one ${verb} due around ${day(from)}`;
+      due = `around ${day(from)}`;
     } else {
       every = `every ${soonest} to ${latest} weeks`;
-      due = `your next one ${verb} due between ${day(from)} and ${day(to)}`;
+      // "December 14 to 28", or "November 28 to December 12".
+      const sameMonth = from.slice(0, 7) === to.slice(0, 7);
+      due = `${day(from)} to ${sameMonth ? Number(to.slice(8)) : day(to)}`;
     }
   }
 

@@ -131,13 +131,8 @@ export function SignedIn({ email }: { email: string }) {
                   </div>
                 )}
               </div>
-              {later.length > 0 && <ComingUp title="Also coming up" visits={later} />}
-
-              {recent && <CareList visit={recent} when="after" />}
-              {next && <CareList visit={next} when="before" />}
-
               {touchUps.length > 0 && (
-                <div className={styles.block} data-show>
+                <div className={`${styles.block} ${dash.touchUps}`} data-show>
                   <h2 className={styles.sectionTitle}>
                     {someDue ? "Due for a touch-up" : "When to come back"}
                   </h2>
@@ -148,6 +143,11 @@ export function SignedIn({ email }: { email: string }) {
                   </div>
                 </div>
               )}
+
+              {later.length > 0 && <ComingUp title="Also coming up" visits={later} />}
+
+              {recent && <CareList visit={recent} when="after" />}
+              {next && <CareList visit={next} when="before" />}
 
               {offers.length > 0 && (
                 <div className={styles.block} data-show>
@@ -312,9 +312,10 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
 
       <Link
         href={`/book?service=${t.last.service_slug}`}
+        aria-label={`Book ${t.last.service_name} again`}
         className={`btn btn-sm btn-block ${untilDue > SOON_DAYS ? "btn-outline" : ""}`}
       >
-        Book {t.last.service_name}
+        Book again
       </Link>
     </article>
   );

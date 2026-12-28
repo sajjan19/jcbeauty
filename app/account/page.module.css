@@ -260,11 +260,12 @@
 
 .touchList {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: var(--sp-4);
 }
 
 .touchCard {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -324,6 +325,22 @@
 .touchOverdue .touchStatus {
   background: #fbe9e7;
   color: #c2413a;
+}
+
+/* A narrow card (a phone, or two side by side): the time left goes under. */
+@container (max-width: 400px) {
+  .touchHead {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+
+  .touchHeading {
+    flex-basis: calc(100% - 44px - var(--sp-3));
+  }
+
+  .touchStatus {
+    margin-left: calc(44px + var(--sp-3));
+  }
 }
 
 .touchDates {
@@ -507,22 +524,6 @@
   font-size: 0.8125rem;
   color: var(--accent-text);
   text-underline-offset: 3px;
-}
-
-/* Phones: the status drops under the title instead of squeezing it. */
-@media (max-width: 600px) {
-  .touchHead {
-    flex-wrap: wrap;
-    row-gap: var(--sp-2);
-  }
-
-  .touchHeading {
-    flex-basis: calc(100% - 44px - var(--sp-3));
-  }
-
-  .touchStatus {
-    margin-left: calc(44px + var(--sp-3));
-  }
 }
 
 /* ── The next appointment's extras ── */
