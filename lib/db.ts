@@ -125,6 +125,15 @@ function connect(): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_login_codes_email
       ON login_codes (email, created_at);
 
+    -- Wrong admin passwords in the last hour (lib/login-limit.ts).
+    CREATE TABLE IF NOT EXISTS admin_login_misses (
+      connection TEXT    NOT NULL,
+      at         INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_admin_login_misses_at
+      ON admin_login_misses (at);
+
     -- Signed-in clients. The cookie holds a random token and only its hash
     -- is stored, so a copy of the database can't be used to sign in.
     -- Sessions don't expire here: clients stay signed in until they sign

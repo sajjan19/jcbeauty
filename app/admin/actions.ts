@@ -42,10 +42,19 @@ import {
   type ChangeMessage,
 } from "@/lib/change-message";
 import { sendBookingEmail } from "@/lib/booking-emails";
+import {
+  clearMisses,
+  connectionKey,
+  minutesToWait,
+  recordMiss,
+} from "@/lib/login-limit";
 import { rotateFeedToken } from "@/lib/calendar-feed";
 import { loyalty, setClientLoyalty, type ClientLoyalty } from "@/lib/loyalty";
 
 export type LoginState = { error?: string };
+
+const tooManyTries = (minutes: number) =>
+  `Too many wrong passwords. Please try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 
 export async function login(
   _prev: LoginState,
@@ -62,10 +71,21 @@ export async function login(
     };
   }
 
+  // From here to recordMiss nothing waits on anything else, so several
+  // guesses sent at once are still counted one by one.
+  const connection = await connectionKey();
+  const wait = minutesToWait(connection);
+  if (wait > 0) return { error: tooManyTries(wait) };
+
   if (!isPasswordValid(password)) {
-    return { error: "That password isn't right." };
+    recordMiss(connection);
+    const nowWait = minutesToWait(connection);
+    return {
+      error: nowWait > 0 ? tooManyTries(nowWait) : "That password isn't right.",
+    };
   }
 
+  clearMisses(connection);
   await startAdminSession();
   revalidatePath("/admin");
   return {};

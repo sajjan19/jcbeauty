@@ -3,20 +3,12 @@
 Things that are known and deliberately not done yet. Each one says what it
 needs, so none of it has to be worked out again from scratch.
 
-## Switch on: app.jcbeautylounge.ca (the clients' app)
+## Optional: app.jcbeautylounge.ca
 
-The code is live; only the address is missing. Needs someone signed in to
-Railway (Japman's Google account):
-
-1. Railway → the web service → Settings → Networking → Custom Domain → add
-   `app.jcbeautylounge.ca`.
-2. Namecheap → jcbeautylounge.ca → Advanced DNS → add the records Railway
-   shows: a CNAME with host `app`, and the TXT record it asks for.
-3. Wait for Railway to show the domain as active (minutes to an hour), then
-   open https://app.jcbeautylounge.ca on a phone and Add to Home Screen.
-   It opens on the client sign-in, which needs email (below) to work.
-
-Japman's admin stays at https://jcbeautylounge.ca/admin.
+Not needed. The clients' app works at https://jcbeautylounge.ca/account (Add
+to Home Screen opens it full screen with its own tabs). Railway's Hobby plan
+allows two custom domains, and the main site and www use both; a third needs
+the Pro plan. The code already supports the address if that changes.
 
 ## Switch on: email (Resend)
 
@@ -109,13 +101,12 @@ with Japman's prices and lengths. Some of the wording is still mine rather than 
 
 ## Smaller things
 
-- **The admin login has no rate limiting.** One password, unlimited guesses.
-  The live password is also guessable: a common phrase plus the street
-  number that used to be on the contact page.
+- **Change the admin password.** The live one is guessable. Wrong guesses are
+  limited (`lib/login-limit.ts`), but a long random one is still needed.
 - **The business card designs still show the street address**, which is now
   deliberately private on the site. The cards live in a Claude artifact.
 - **The hero photograph is AI generated.**
-- **No sitemap, robots file or structured data**, which is most of what would
-  help her show up in local searches for an esthetician in Vancouver.
+- **Google Search Console:** add the site and submit
+  https://jcbeautylounge.ca/sitemap.xml. Needs a Google account.
 - **Nothing is tested.** The scheduling rules — overlaps, buffers, blocked
   time, timezones — are pure functions and would be straightforward to cover.

@@ -11,6 +11,7 @@ import {
 } from "@/lib/content";
 import { getGallery, offeredServices } from "@/lib/site-content";
 import { formatDuration } from "@/lib/time";
+import { BusinessDetails } from "@/components/business-details";
 import { LogoLockup } from "@/components/logo";
 import { GalleryGrid } from "@/components/gallery-grid";
 import styles from "./page.module.css";
@@ -30,6 +31,8 @@ export default function HomePage() {
 
   return (
     <>
+      <BusinessDetails />
+
       {/* ── Hero ─────────────────────────────── */}
       <section className={styles.hero}>
         {/*

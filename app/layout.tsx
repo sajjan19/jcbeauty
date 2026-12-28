@@ -3,6 +3,7 @@ import { Playfair_Display, Jost } from "next/font/google";
 import "./globals.css";
 import { APP_HOST } from "@/lib/app-address";
 import { business } from "@/lib/content";
+import { SITE_URL } from "@/lib/site-url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ServiceWorker } from "@/components/service-worker";
@@ -31,6 +32,10 @@ const sans = Jost({
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Each page's own address on the main site, so search engines don't list
+  // it twice (www, the app address, or links like /book?service=...).
+  alternates: { canonical: "./" },
   title: {
     default: `${business.name} | ${business.tagline}`,
     template: `%s | ${business.name}`,
