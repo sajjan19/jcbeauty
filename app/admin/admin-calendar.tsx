@@ -161,7 +161,8 @@ function periodLabel(
       relative,
       isCurrent: weeks === 0,
       heading: { bold: MONTH_NAMES[mm - 1], rest: ` ${my}` },
-      detail: `${title.replace(/, \d{4}$/, "")} · ${relative}`,
+      // No years: the heading has one, and two didn't fit on a phone.
+      detail: `${title.replace(/, \d{4}/g, "")} · ${relative}`,
     };
   }
 
@@ -678,7 +679,9 @@ export function AdminCalendar({
             >
               <span className={styles.title} aria-live="polite">
                 <strong>{period.heading.bold}</strong>
-                {period.heading.rest}
+                <span className={view === "day" ? styles.dayYear : undefined}>
+                  {period.heading.rest}
+                </span>
               </span>
               <span
                 className={`${styles.relative} ${

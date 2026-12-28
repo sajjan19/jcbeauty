@@ -9,6 +9,7 @@ import {
 import { formatTime12 } from "@/lib/time";
 import { GrowBars } from "./grow-bars";
 import { RangeSelect } from "./range-select";
+import { TopClients } from "./top-clients";
 import styles from "./insights.module.css";
 
 const PRESETS: { preset: RangePreset; label: string }[] = [
@@ -123,6 +124,101 @@ export function InsightsTab({
         </div>
       </section>
 
+      <div className={styles.lead}>
+        {/* ── Due for a rebook ── */}
+        <section className={styles.card}>
+          <h3 className={styles.cardTitle}>Due for a rebook</h3>
+          <p className={styles.cardHint}>
+            Clients who haven&apos;t been in for {Math.round(FOLLOW_UP_DAYS / 7)}+ weeks and
+            have nothing booked. Regulars first.
+          </p>
+          {data.followUps.length === 0 ? (
+            <p className={styles.empty}>Everyone&apos;s been in recently or has something booked.</p>
+          ) : (
+            <ul className={styles.clientList}>
+              {data.followUps.map((f) => (
+                <li key={f.name + f.lastDate} className={styles.followRow}>
+                  <span className={styles.followMain}>
+                    <span className={styles.rankName}>{f.name}</span>
+                    <span className={styles.rankSub}>
+                      {f.lastService} · {Math.round(f.daysSince / 7)} weeks ago · {f.visits}{" "}
+                      {f.visits === 1 ? "visit" : "visits"}
+                    </span>
+                  </span>
+                  {f.phone && (
+                    <a className={styles.textLink} href={`sms:${f.phone.replace(/[^\d+]/g, "")}`}>
+                      Text
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* ── Over time ── */}
+        <section className={styles.card}>
+          <h3 className={styles.cardTitle}>
+            {data.periodUnit === "month" ? "Month by month" : "Day by day"}
+          </h3>
+          <div className={styles.legend}>
+            <span><i className={styles.swatchEarned} /> Made</span>
+            <span><i className={styles.swatchBooked} /> Still to come</span>
+          </div>
+          <div
+            className={styles.chart}
+            style={{ gridTemplateColumns: `repeat(${data.periods.length}, minmax(0, 1fr))` }}
+            role="img"
+            aria-label={data.periods
+              .filter((p) => p.earned || p.booked)
+              .map((p) => `${p.label}: ${money(p.earned)} made${p.booked ? `, ${money(p.booked)} to come` : ""}`)
+              .join("; ") || "Nothing in this period"}
+          >
+            {data.periods.map((p, i) => (
+              <div
+                key={p.key}
+                className={styles.barCol}
+                title={`${p.label}: ${money(p.earned)} made${p.booked ? `, ${money(p.booked)} to come` : ""} · ${p.appointments} appts`}
+              >
+                <div data-column className={styles.barStack}>
+                  <span className={styles.barBooked} style={{ height: `${(p.booked / peak) * 100}%` }} />
+                  <span className={styles.barEarned} style={{ height: `${(p.earned / peak) * 100}%` }} />
+                </div>
+                <span className={styles.barLabel}>
+                  {i % labelEvery !== 0
+                    ? ""
+                    : data.periodUnit === "day"
+                      ? p.label
+                      : p.label.slice(0, 3) +
+                        (i === 0 || p.key.endsWith("-01") ? ` ’${p.key.slice(2, 4)}` : "")}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {data.periodUnit === "month" && (
+            <table className={styles.table}>
+              <thead>
+                <tr><th>Month</th><th>Appts</th><th>Made</th><th>To come</th></tr>
+              </thead>
+              <tbody>
+                {data.periods
+                  .filter((p) => p.appointments > 0)
+                  .reverse()
+                  .map((p) => (
+                    <tr key={p.key}>
+                      <td>{p.label}</td>
+                      <td>{p.appointments}</td>
+                      <td>{money(p.earned)}</td>
+                      <td className={styles.muted}>{p.booked ? money(p.booked) : ""}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+
       <dl className={styles.stats}>
         <div>
           <dt>Clients seen</dt>
@@ -163,68 +259,6 @@ export function InsightsTab({
         </div>
       </dl>
 
-      {/* ── Over time ── */}
-      <section className={styles.card}>
-        <h3 className={styles.cardTitle}>
-          {data.periodUnit === "month" ? "Month by month" : "Day by day"}
-        </h3>
-        <div className={styles.legend}>
-          <span><i className={styles.swatchEarned} /> Made</span>
-          <span><i className={styles.swatchBooked} /> Still to come</span>
-        </div>
-        <div
-          className={styles.chart}
-          style={{ gridTemplateColumns: `repeat(${data.periods.length}, minmax(0, 1fr))` }}
-          role="img"
-          aria-label={data.periods
-            .filter((p) => p.earned || p.booked)
-            .map((p) => `${p.label}: ${money(p.earned)} made${p.booked ? `, ${money(p.booked)} to come` : ""}`)
-            .join("; ") || "Nothing in this period"}
-        >
-          {data.periods.map((p, i) => (
-            <div
-              key={p.key}
-              className={styles.barCol}
-              title={`${p.label}: ${money(p.earned)} made${p.booked ? `, ${money(p.booked)} to come` : ""} · ${p.appointments} appts`}
-            >
-              <div data-column className={styles.barStack}>
-                <span className={styles.barBooked} style={{ height: `${(p.booked / peak) * 100}%` }} />
-                <span className={styles.barEarned} style={{ height: `${(p.earned / peak) * 100}%` }} />
-              </div>
-              <span className={styles.barLabel}>
-                {i % labelEvery !== 0
-                  ? ""
-                  : data.periodUnit === "day"
-                    ? p.label
-                    : p.label.slice(0, 3) +
-                      (i === 0 || p.key.endsWith("-01") ? ` ’${p.key.slice(2, 4)}` : "")}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {data.periodUnit === "month" && (
-          <table className={styles.table}>
-            <thead>
-              <tr><th>Month</th><th>Appts</th><th>Made</th><th>To come</th></tr>
-            </thead>
-            <tbody>
-              {data.periods
-                .filter((p) => p.appointments > 0)
-                .reverse()
-                .map((p) => (
-                  <tr key={p.key}>
-                    <td>{p.label}</td>
-                    <td>{p.appointments}</td>
-                    <td>{money(p.earned)}</td>
-                    <td className={styles.muted}>{p.booked ? money(p.booked) : ""}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
       <div className={styles.twoUp}>
         {/* ── Services ── */}
         <section className={styles.card}>
@@ -257,17 +291,7 @@ export function InsightsTab({
           {data.topClients.length === 0 ? (
             <p className={styles.empty}>No appointments done in this period yet.</p>
           ) : (
-            <ol className={styles.clientList}>
-              {data.topClients.map((c) => (
-                <li key={c.name + c.earned}>
-                  <span className={styles.rankName}>{c.name}</span>
-                  <span className={styles.rankSub}>
-                    {c.visits} {c.visits === 1 ? "visit" : "visits"}
-                  </span>
-                  <span className={styles.rankValue}>{money(c.earned)}</span>
-                </li>
-              ))}
-            </ol>
+            <TopClients clients={data.topClients} period={range.label} />
           )}
         </section>
       </div>
@@ -298,28 +322,35 @@ export function InsightsTab({
           )}
         </section>
 
-        {/* ── Due for a rebook ── */}
-        <section className={styles.card}>
-          <h3 className={styles.cardTitle}>Due for a rebook</h3>
+        {/* ── New clients ── */}
+        <section className={styles.card} id="new-clients">
+          <h3 className={styles.cardTitle}>
+            New clients <span className={styles.count}>{data.newClientList.length}</span>
+          </h3>
           <p className={styles.cardHint}>
-            Clients who haven&apos;t been in for {Math.round(FOLLOW_UP_DAYS / 7)}+ weeks and
-            have nothing booked. Regulars first.
+            People whose first appointment with you falls in this period,
+            including first visits still to come.
           </p>
-          {data.followUps.length === 0 ? (
-            <p className={styles.empty}>Everyone&apos;s been in recently or has something booked.</p>
+          {data.newClientList.length === 0 ? (
+            <p className={styles.empty}>No new clients in this period.</p>
           ) : (
             <ul className={styles.clientList}>
-              {data.followUps.map((f) => (
-                <li key={f.name + f.lastDate} className={styles.followRow}>
+              {data.newClientList.map((c) => (
+                <li key={c.name + c.firstDate} className={styles.followRow}>
                   <span className={styles.followMain}>
-                    <span className={styles.rankName}>{f.name}</span>
+                    <span className={styles.rankName}>{c.name}</span>
                     <span className={styles.rankSub}>
-                      {f.lastService} · {Math.round(f.daysSince / 7)} weeks ago · {f.visits}{" "}
-                      {f.visits === 1 ? "visit" : "visits"}
+                      First: {c.firstService}, {shortDate(c.firstDate).replace(/, \d{4}$/, "")}
+                      {" · "}
+                      {c.visits === 0
+                        ? "not in yet"
+                        : c.visits === 1
+                          ? c.booked ? "1 visit, booked again" : "1 visit, not rebooked"
+                          : `${c.visits} visits`}
                     </span>
                   </span>
-                  {f.phone && (
-                    <a className={styles.textLink} href={`sms:${f.phone.replace(/[^\d+]/g, "")}`}>
+                  {c.phone && (
+                    <a className={styles.textLink} href={`sms:${c.phone.replace(/[^\d+]/g, "")}`}>
                       Text
                     </a>
                   )}
@@ -329,44 +360,6 @@ export function InsightsTab({
           )}
         </section>
       </div>
-
-      {/* ── New clients ── */}
-      <section className={styles.card} id="new-clients">
-        <h3 className={styles.cardTitle}>
-          New clients <span className={styles.count}>{data.newClientList.length}</span>
-        </h3>
-        <p className={styles.cardHint}>
-          People whose first appointment with you falls in this period,
-          including first visits still to come.
-        </p>
-        {data.newClientList.length === 0 ? (
-          <p className={styles.empty}>No new clients in this period.</p>
-        ) : (
-          <ul className={styles.clientList}>
-            {data.newClientList.map((c) => (
-              <li key={c.name + c.firstDate} className={styles.followRow}>
-                <span className={styles.followMain}>
-                  <span className={styles.rankName}>{c.name}</span>
-                  <span className={styles.rankSub}>
-                    First: {c.firstService}, {shortDate(c.firstDate).replace(/, \d{4}$/, "")}
-                    {" · "}
-                    {c.visits === 0
-                      ? "not in yet"
-                      : c.visits === 1
-                        ? c.booked ? "1 visit, booked again" : "1 visit, not rebooked"
-                        : `${c.visits} visits`}
-                  </span>
-                </span>
-                {c.phone && (
-                  <a className={styles.textLink} href={`sms:${c.phone.replace(/[^\d+]/g, "")}`}>
-                    Text
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {/* ── Which ones ── */}
       <section className={styles.card}>

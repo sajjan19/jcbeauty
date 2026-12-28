@@ -31,8 +31,8 @@ export function SampleDataPanel({ loaded }: { loaded: boolean }) {
       <div>
         <p className={styles.sampleTitle}>Sample data</p>
         <p className={styles.sampleBody}>
-          Six made-up clients with past visits, upcoming appointments and
-          signed forms, for showing someone how this works. They all use
+          Made-up clients with past visits, upcoming appointments, signed
+          forms and a few due for a rebook, for showing someone how this works. They all use
           example.com addresses, so they stand out from real clients and
           removing them can&apos;t touch anybody real.
         </p>

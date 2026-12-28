@@ -122,6 +122,52 @@ const PEOPLE: Person[] = [
     past: [[-21, "nano-infusion-pdrn"]],
     upcoming: [[6, "microneedling-exosomes"]],
   },
+  // Nobody below has anything booked and it's been over six weeks, so they
+  // fill "Due for a rebook" on the Insights page.
+  {
+    name: "Jasleen Grewal",
+    phone: "604-555-0121",
+    notes: "Books around weddings, ask about the next one",
+    past: [
+      [-142, "brow-lamination"],
+      [-101, "brow-sculpt-tint"],
+      [-76, "brow-sculpt"],
+      [-46, "brow-lamination-tint"],
+    ],
+    upcoming: [],
+  },
+  {
+    name: "Meera Patel",
+    phone: "778-555-0148",
+    past: [
+      [-121, "korean-lash-lift"],
+      [-89, "brow-sculpt"],
+      [-54, "korean-lash-lift-tint"],
+    ],
+    upcoming: [],
+  },
+  {
+    name: "Nina Costa",
+    phone: "604-555-0159",
+    notes: "Prefers texts to calls",
+    past: [
+      [-103, "brow-sculpt"],
+      [-62, "brow-lamination"],
+    ],
+    upcoming: [],
+  },
+  {
+    name: "Aaliyah Khan",
+    phone: "778-555-0112",
+    past: [[-49, "microneedling-pdrn"]],
+    upcoming: [],
+  },
+  {
+    name: "Emily Tran",
+    phone: "604-555-0184",
+    past: [[-71, "brow-sculpt-tint"]],
+    upcoming: [],
+  },
 ];
 
 /**

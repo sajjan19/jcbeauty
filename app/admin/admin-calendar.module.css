@@ -1151,6 +1151,17 @@
     font-size: 1rem;
   }
 
+  /* The arrows sit beside the title only, so the line under it (the week's
+     dates) has the full width and never runs into them. */
+  .toolbarMain {
+    align-items: flex-start;
+    gap: var(--sp-2);
+  }
+
+  .periodButton {
+    gap: 8px;
+  }
+
   .relative {
     white-space: nowrap;
     font-size: 0.75rem;
@@ -1198,6 +1209,41 @@
 
   .segBtn {
     min-height: 36px;
+  }
+}
+
+/* Small phones: "December 28", without the year, fits beside the arrows. */
+@media (max-width: 400px) {
+  .dayYear {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .title {
+    font-size: 0.875rem;
+  }
+
+  .title > span {
+    display: none;
+  }
+
+  /* Clear of the arrows, now the title above is shorter. */
+  .periodButton {
+    gap: var(--sp-3);
+  }
+
+  .nav {
+    gap: 4px;
+  }
+
+  .todayBtn {
+    padding: 0 var(--sp-2);
+  }
+
+  .toolbarTop .segBtn {
+    min-width: 0;
+    padding-inline: var(--sp-2);
   }
 }
 

@@ -108,6 +108,20 @@ export type ClientLine = {
   earned: number;
 };
 
+/** One of the top clients, with what put them there. */
+export type TopClient = ClientLine & {
+  key: string;
+  phone: string;
+  /** Out of everything made in this period, as a whole percent. */
+  share: number;
+  /** What they came for in this period, newest first. */
+  came: { id: number; date: string; service: string; paid: number; off: number }[];
+  /** Every visit up to today, whatever the period. */
+  ever: { visits: number; earned: number; first: string; last: string };
+  /** Their next confirmed appointment, if there is one. */
+  next: { date: string; startMinutes: number; service: string } | null;
+};
+
 export type FollowUp = {
   name: string;
   phone: string;
@@ -157,7 +171,7 @@ export type Insights = {
   periods: Period[];
   periodUnit: "month" | "day";
   services: ServiceLine[];
-  topClients: ClientLine[];
+  topClients: TopClient[];
   /** Everything in the range that wasn't cancelled, newest first. */
   appointments: (Booking & { state: "done" | "booked" | "waiting" | "missed" })[];
 };
@@ -363,6 +377,43 @@ export function getInsights(range: Range): Insights {
     }))
     .sort((a, b) => b.firstDate.localeCompare(a.firstDate));
 
+  // ── Top clients: by what they've paid, then by how often they came ──
+  const newestFirst = (a: Booking, b: Booking) =>
+    b.date.localeCompare(a.date) || b.start_minutes - a.start_minutes;
+  const topClients: TopClient[] = [...clients.entries()]
+    .sort(([, a], [, b]) => b.earned - a.earned || b.visits - a.visits)
+    .slice(0, 5)
+    .map(([key, line]) => {
+      const theirs = (b: Booking) => personKey(b) === key;
+      const ever = doneEver.filter(theirs).sort(newestFirst);
+      const next = all
+        .filter((b) => b.status === "confirmed" && !happened(b) && theirs(b))
+        .sort(newestFirst)
+        .at(-1);
+      return {
+        ...line,
+        key,
+        phone: ever.find((b) => b.phone)?.phone ?? "",
+        share: earned > 0 ? Math.round((line.earned / earned) * 100) : 0,
+        came: done.filter(theirs).sort(newestFirst).map((b) => ({
+          id: b.id,
+          date: b.date,
+          service: b.service_name,
+          paid: paid(b),
+          off: b.discount,
+        })),
+        ever: {
+          visits: ever.length,
+          earned: sum(ever),
+          first: ever[ever.length - 1].date,
+          last: ever[0].date,
+        },
+        next: next
+          ? { date: next.date, startMinutes: next.start_minutes, service: next.service_name }
+          : null,
+      };
+    });
+
   return {
     range,
     previous,
@@ -386,7 +437,7 @@ export function getInsights(range: Range): Insights {
     periods: [...periods.values()],
     periodUnit: unit,
     services: [...services.values()].sort((a, b) => b.earned - a.earned),
-    topClients: [...clients.values()].sort((a, b) => b.earned - a.earned || b.visits - a.visits).slice(0, 5),
+    topClients,
     appointments: live
       .map((b) => ({ ...b, state: state(b) }))
       .sort((a, b) => b.date.localeCompare(a.date) || b.start_minutes - a.start_minutes),
