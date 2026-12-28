@@ -6,7 +6,9 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { setDepositPaid } from "@/lib/deposits";
 import { MESSAGES, unknownFill, type MessageKind, type Wording } from "@/lib/message-wording";
+import { setPaidTotal } from "@/lib/bookings";
 import { saveWording } from "@/lib/messages";
+import { MAX_PAID } from "@/lib/paid";
 import {
   addGalleryItem,
   changeService,
@@ -40,6 +42,19 @@ export async function markDeposit(id: number, paid: boolean): Promise<void> {
   if (!Number.isInteger(id)) return;
   setDepositPaid(id, paid === true);
   revalidatePath("/admin");
+}
+
+/** What they really paid, with a tip or some off. Null puts the price back. */
+export async function savePaidTotal(id: number, total: number | null): Result {
+  await requireAdmin();
+  if (total !== null && (!Number.isInteger(total) || total < 0 || total > MAX_PAID)) {
+    return "Enter a whole number of dollars, up to $10,000.";
+  }
+  if (!Number.isInteger(id) || !setPaidTotal(id, total)) {
+    return "You can change this once a confirmed appointment has started.";
+  }
+  revalidatePath("/admin");
+  return null;
 }
 
 /* ── Services ──────────────────────────────────────────── */
@@ -214,7 +229,7 @@ export async function saveMessageWording(kind: MessageKind, wording: Wording | n
     if (!body) return "Write the message.";
     if (subject.length > 150) return "Keep the subject under 150 characters.";
     if (body.length > 1000) return "Keep the message under 1,000 characters.";
-    const unknown = unknownFill(subject) ?? unknownFill(body);
+    const unknown = unknownFill(subject, message.fills) ?? unknownFill(body, message.fills);
     if (unknown) return `${unknown} isn't something that can be filled in. Use the buttons to add one.`;
     const same = subject === message.original.subject && body === message.original.body;
     saveWording(kind, same ? null : { subject, body });

@@ -17,12 +17,14 @@ import {
   type SaveClientState,
   type SaveNotesState,
 } from "./actions";
+import { dueFor } from "@/lib/paid";
 import type { ClientCare as Care } from "@/lib/client-details";
 import { Avatar, ContactPhoto } from "./avatar";
 import { ClientCare } from "./client-care";
 import type { ClientLoyalty } from "@/lib/loyalty";
 import { LoyaltyForm } from "./loyalty-form";
 import { ContactActions } from "./contact-actions";
+import { PaidInline } from "./paid";
 import { SORTS, SORT_COOKIE, type SortKey } from "./contact-sort";
 import styles from "./page.module.css";
 
@@ -33,6 +35,9 @@ export type ContactBooking = {
   duration_minutes: number;
   service_name: string;
   price: number;
+  discount: number;
+  paid_total: number | null;
+  client_name: string;
   reference: string;
   status: string;
   notes: string | null;
@@ -74,10 +79,13 @@ export type Contact = {
 export function ContactsList({
   contacts,
   today,
+  minutes,
   initialSort = "first",
 }: {
   contacts: Contact[];
   today: string;
+  /** The time in Vancouver now, in minutes. */
+  minutes: number;
   /** Her last choice, from the cookie. */
   initialSort?: SortKey;
 }) {
@@ -241,8 +249,10 @@ export function ContactsList({
 
       {open && (
         <ContactDialog
-          client={open}
+          // The up-to-date copy, so a change made in here shows straight away.
+          client={contacts.find((c) => c.id === open.id) ?? open}
           today={today}
+          minutes={minutes}
           onClose={() => setOpen(null)}
         />
       )}
@@ -260,10 +270,12 @@ export function ContactsList({
 function ContactDialog({
   client,
   today,
+  minutes,
   onClose,
 }: {
   client: Contact;
   today: string;
+  minutes: number;
   onClose: () => void;
 }) {
   // Upcoming reads best soonest-first; history reads best most-recent-first,
@@ -408,7 +420,7 @@ function ContactDialog({
           ) : (
             <ul className={styles.historyList}>
               {upcoming.map((b) => (
-                <HistoryRow key={b.id} booking={b} />
+                <HistoryRow key={b.id} booking={b} started={b.date === today && b.start_minutes <= minutes} />
               ))}
             </ul>
           )}
@@ -416,12 +428,15 @@ function ContactDialog({
           <h3 className={styles.dialogSection}>
             History <span className={styles.sectionCount}>{previous.length}</span>
           </h3>
+          {previous.some((b) => b.status === "confirmed") && (
+            <p className="muted">Tap a price to add a tip or a discount.</p>
+          )}
           {previous.length === 0 ? (
             <p className="muted">No past appointments yet.</p>
           ) : (
             <ul className={styles.historyList}>
               {previous.map((b) => (
-                <HistoryRow key={b.id} booking={b} />
+                <HistoryRow key={b.id} booking={b} started={b.date < today} />
               ))}
             </ul>
           )}
@@ -679,7 +694,14 @@ function ClientDetailsForm({ client }: { client: Contact }) {
   );
 }
 
-function HistoryRow({ booking }: { booking: ContactBooking }) {
+function HistoryRow({
+  booking,
+  started,
+}: {
+  booking: ContactBooking;
+  /** It's under way or over, so what they paid can be put in. */
+  started: boolean;
+}) {
   return (
     <li className={styles.historyRow}>
       <span className={styles.historyDate}>
@@ -691,8 +713,14 @@ function HistoryRow({ booking }: { booking: ContactBooking }) {
       <span className={styles.historyService}>
         {booking.service_name}
         <span className={styles.historyMeta}>
-          {formatDuration(booking.duration_minutes)} · ${booking.price} · Ref{" "}
-          {booking.reference}
+          {formatDuration(booking.duration_minutes)} · Ref {booking.reference}
+        </span>
+        <span>
+          {started && booking.status === "confirmed" ? (
+            <PaidInline booking={booking} />
+          ) : (
+            `$${dueFor(booking)}`
+          )}
         </span>
         {booking.notes && (
           <span className={styles.historyNotes}>“{booking.notes}”</span>

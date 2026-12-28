@@ -6,8 +6,10 @@ import {
   shortDate,
   type RangePreset,
 } from "@/lib/insights";
+import { dueFor } from "@/lib/paid";
 import { formatTime12 } from "@/lib/time";
 import { GrowBars } from "./grow-bars";
+import { PaidButton } from "./paid";
 import { RangeSelect } from "./range-select";
 import { TopClients } from "./top-clients";
 import styles from "./insights.module.css";
@@ -130,7 +132,8 @@ export function InsightsTab({
           <h3 className={styles.cardTitle}>Due for a rebook</h3>
           <p className={styles.cardHint}>
             Clients who haven&apos;t been in for {Math.round(FOLLOW_UP_DAYS / 7)}+ weeks and
-            have nothing booked. Regulars first.
+            have nothing booked. Regulars first. Text opens your message, ready to
+            send. <Link href="/admin?tab=messages">Change the words</Link>
           </p>
           {data.followUps.length === 0 ? (
             <p className={styles.empty}>Everyone&apos;s been in recently or has something booked.</p>
@@ -146,7 +149,12 @@ export function InsightsTab({
                     </span>
                   </span>
                   {f.phone && (
-                    <a className={styles.textLink} href={`sms:${f.phone.replace(/[^\d+]/g, "")}`}>
+                    // "?&body=" is the form both iPhone and Android understand.
+                    <a
+                      className={styles.textLink}
+                      href={`sms:${f.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(f.message)}`}
+                      aria-label={`Text ${f.name}`}
+                    >
                       Text
                     </a>
                   )}
@@ -247,7 +255,8 @@ export function InsightsTab({
         </div>
         <div><dt>Average visit</dt><dd>{money(data.average)}</dd></div>
         <div><dt>Hours worked</dt><dd>{data.hours}</dd></div>
-        <div><dt>Loyalty rewards</dt><dd>{money(data.rewardsGiven)}</dd></div>
+        <div><dt>Tips</dt><dd>{money(data.tips)}</dd></div>
+        <div><dt>Discounts given</dt><dd>{money(data.discounts)}</dd></div>
         <div>
           <dt>Cancelled</dt>
           <dd>
@@ -366,6 +375,11 @@ export function InsightsTab({
         <h3 className={styles.cardTitle}>
           Appointments <span className={styles.count}>{data.appointments.length}</span>
         </h3>
+        {data.done > 0 && (
+          <p className={styles.cardHint}>
+            Did they tip, or did you take some off? Tap the price and enter what they paid.
+          </p>
+        )}
         {data.appointments.length === 0 ? (
           <p className={styles.empty}>No appointments in this period.</p>
         ) : (
@@ -384,7 +398,7 @@ export function InsightsTab({
                     <td>{b.client_name}</td>
                     <td>{b.service_name}</td>
                     <td className={styles.nowrap}>
-                      {money(b.price - b.discount)}
+                      {b.state === "done" ? <PaidButton booking={b} /> : money(dueFor(b))}
                       {b.discount > 0 && <span className={styles.muted}> (reward)</span>}
                     </td>
                     <td>
@@ -402,8 +416,8 @@ export function InsightsTab({
 
       <p className={styles.footnote}>
         Made counts confirmed appointments that have already happened, after
-        loyalty discounts. Tips, and anything not booked through the site or
-        the calendar here, aren&apos;t included.
+        discounts and with any tips you&apos;ve entered. Anything not booked through
+        the site or the calendar here isn&apos;t included.
       </p>
     </div>
     </GrowBars>

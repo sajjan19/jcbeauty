@@ -5,7 +5,7 @@ import { formatDateShort, studioNow } from "@/lib/time";
 import { bestReward, offerValue } from "@/lib/offer-math";
 import { clientOffers } from "@/lib/promotions";
 import { referralAmount, referralCodeFor, thankYousFor } from "@/lib/referrals";
-import { touchUpsToShow, type TouchUp } from "@/lib/touch-ups";
+import { touchUpsFromBookings, type TouchUp } from "@/lib/touch-ups";
 import { mergeVisit } from "@/lib/visits";
 import { CategoryIcon } from "@/components/motifs";
 import { InstallApp } from "@/components/install-app";
@@ -23,6 +23,8 @@ import { ComingUp, PastVisits, splitVisits } from "./visit-lists";
 import styles from "./page.module.css";
 
 const AFTERCARE_DAYS = 7;
+/** A touch-up this close, or late, is called due. */
+const SOON_DAYS = 14;
 
 /** A signed-in client's page: their card, what's next, and what's been. */
 export function SignedIn({ email }: { email: string }) {
@@ -37,7 +39,9 @@ export function SignedIn({ email }: { email: string }) {
 
   const toGo = loyalty.stampsNeeded - status.stamps;
   const [next, ...later] = upcoming;
-  const touchUps = touchUpsToShow(bookings, today);
+  // Counts down from the day after a visit, so they always know when to return.
+  const touchUps = touchUpsFromBookings(bookings, today);
+  const someDue = touchUps.some((t) => daysBetween(today, t.due) <= SOON_DAYS);
   const offers = clientOffers(today);
   const reward = bestReward(rewardsFor(email));
   const bookLabel = reward ? `Book with $${reward.amount} off` : "Book an appointment";
@@ -134,7 +138,9 @@ export function SignedIn({ email }: { email: string }) {
 
               {touchUps.length > 0 && (
                 <div className={styles.block} data-show>
-                  <h2 className={styles.sectionTitle}>Due for a touch-up</h2>
+                  <h2 className={styles.sectionTitle}>
+                    {someDue ? "Due for a touch-up" : "When to come back"}
+                  </h2>
                   <div className={styles.touchList}>
                     {touchUps.map((t) => (
                       <TouchUpCard key={t.category} touchUp={t} today={today} />
@@ -268,7 +274,7 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
       ? "Due today"
       : overdue
         ? `Overdue by ${span(-untilDue)}`
-        : `Due in ${span(untilDue)}`;
+        : `${span(untilDue)} left`;
 
   return (
     <article className={`${styles.touchCard} ${overdue ? styles.touchOverdue : ""}`}>
@@ -306,7 +312,7 @@ function TouchUpCard({ touchUp: t, today }: { touchUp: TouchUp; today: string })
 
       <Link
         href={`/book?service=${t.last.service_slug}`}
-        className="btn btn-sm btn-block"
+        className={`btn btn-sm btn-block ${untilDue > SOON_DAYS ? "btn-outline" : ""}`}
       >
         Book {t.last.service_name}
       </Link>

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "./db";
+import { dueFor } from "./paid";
 import { scheduling, type Service } from "./content";
 import { findService, offeredServices } from "./site-content";
 import { getHours } from "./hours";
@@ -53,6 +54,8 @@ export type Booking = {
   visit_id: string | null;
   /** When Japman ticked that the deposit had arrived (ms), or null. */
   deposit_paid_at: number | null;
+  /** What they really paid, with a tip or less a discount; null is as priced. */
+  paid_total: number | null;
   /** The client who sent them, on a friend's first booking. */
   referred_by: number | null;
   created_at: string;
@@ -724,6 +727,28 @@ export function moveVisit(
   })();
 }
 
+/**
+ * Records what a client really paid. Null, or the price itself, puts it back
+ * to as priced. Only once a confirmed appointment has started.
+ */
+export function setPaidTotal(id: number, total: number | null): boolean {
+  const booking = getBookingById(id);
+  const now = studioNow();
+  if (
+    !booking ||
+    booking.status !== "confirmed" ||
+    booking.date > now.date ||
+    (booking.date === now.date && booking.start_minutes > now.minutes)
+  ) {
+    return false;
+  }
+  db.prepare(`UPDATE bookings SET paid_total = ? WHERE id = ?`).run(
+    total === dueFor(booking) ? null : total,
+    id,
+  );
+  return true;
+}
+
 export function setBookingStatus(
   id: number,
   status: BookingStatus,
@@ -945,6 +970,7 @@ export type Client = {
 
 /** The address book, with each person's booking history joined on. */
 export function listClients(): Client[] {
+  const now = studioNow();
   return db
     .prepare(
       `SELECT
@@ -964,8 +990,10 @@ export function listClients(): Client[] {
                 MAX(date) AS lastVisit,
                 SUM(CASE WHEN date < ? AND status != 'cancelled'
                          THEN 1 ELSE 0 END) AS visits,
-                SUM(CASE WHEN date < ? AND status != 'cancelled'
-                         THEN price ELSE 0 END) AS spent,
+                SUM(CASE WHEN status = 'confirmed'
+                              AND (date < ? OR (date = ? AND end_minutes <= ?))
+                         THEN COALESCE(paid_total, MAX(0, price - discount))
+                         ELSE 0 END) AS spent,
                 SUM(CASE WHEN date >= ? AND status IN ('pending','confirmed')
                          THEN 1 ELSE 0 END) AS upcoming
          FROM bookings
@@ -973,7 +1001,7 @@ export function listClients(): Client[] {
        ) b ON b.key = LOWER(c.email)
        ORDER BY c.name COLLATE NOCASE`,
     )
-    .all(studioNow().date, studioNow().date, studioNow().date) as Client[];
+    .all(now.date, now.date, now.date, now.minutes, now.date) as Client[];
 }
 
 /**

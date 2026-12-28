@@ -476,6 +476,8 @@ export type CareGuide = {
    * Japman to check.
    */
   touchUpWeeks: number;
+  /** The same advice as `rebook`, as weeks: the soonest and latest to return. */
+  comeBackWeeks: [number, number];
   /** "brows", "lashes", "skin": for "Time for a brow touch-up". */
   touchUpName: string;
 };
@@ -498,6 +500,7 @@ export const careGuides: CareGuide[] = [
     ],
     rebook: "Most brow clients come back every 4 to 6 weeks.",
     touchUpWeeks: 5,
+    comeBackWeeks: [4, 6],
     touchUpName: "brow touch-up",
   },
   {
@@ -517,6 +520,7 @@ export const careGuides: CareGuide[] = [
     ],
     rebook: "A lash lift lasts 6 to 8 weeks, so most clients rebook around then.",
     touchUpWeeks: 7,
+    comeBackWeeks: [6, 8],
     touchUpName: "lash lift refresh",
   },
   {
@@ -540,6 +544,7 @@ export const careGuides: CareGuide[] = [
     rebook:
       "Skin treatments work best as a series, about 4 weeks apart.",
     touchUpWeeks: 4,
+    comeBackWeeks: [4, 4],
     touchUpName: "next skin treatment",
   },
 ];

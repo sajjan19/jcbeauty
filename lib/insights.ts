@@ -1,7 +1,9 @@
 import "server-only";
 
 import { listBookings, type Booking } from "./bookings";
+import { dueFor, extraOff, received, tipOn } from "./paid";
 import { normalizePhone } from "./phone";
+import { rebookMessage } from "./rebook-message";
 import { addDays, dateToIndex, studioNow, weekday } from "./time";
 
 /**
@@ -115,7 +117,7 @@ export type TopClient = ClientLine & {
   /** Out of everything made in this period, as a whole percent. */
   share: number;
   /** What they came for in this period, newest first. */
-  came: { id: number; date: string; service: string; paid: number; off: number }[];
+  came: { id: number; date: string; service: string; paid: number; off: number; tip: number }[];
   /** Every visit up to today, whatever the period. */
   ever: { visits: number; earned: number; first: string; last: string };
   /** Their next confirmed appointment, if there is one. */
@@ -128,6 +130,8 @@ export type FollowUp = {
   email: string;
   lastDate: string;
   lastService: string;
+  /** The text inviting them back, filled in and ready to send. */
+  message: string;
   daysSince: number;
   visits: number;
 };
@@ -166,7 +170,10 @@ export type Insights = {
   newClients: number;
   average: number;
   hours: number;
-  rewardsGiven: number;
+  /** Tips she has typed in. */
+  tips: number;
+  /** Rewards, offers and anything else taken off. */
+  discounts: number;
   /** By month for long ranges, by day for a month or less. */
   periods: Period[];
   periodUnit: "month" | "day";
@@ -176,7 +183,6 @@ export type Insights = {
   appointments: (Booking & { state: "done" | "booked" | "waiting" | "missed" })[];
 };
 
-const paid = (b: Booking) => b.price - b.discount;
 
 /** How long without a visit before a client is worth a nudge. */
 export const FOLLOW_UP_DAYS = 42;
@@ -189,6 +195,9 @@ export function getInsights(range: Range): Insights {
   const now = studioNow();
   const happened = (b: Booking) =>
     b.date < now.date || (b.date === now.date && b.end_minutes <= now.minutes);
+
+  // Ones still to come count at their price, whatever was typed in before.
+  const paid = (b: Booking) => (happened(b) ? received(b) : dueFor(b));
 
   const inRange = listBookings({ from: range.from, to: range.to });
   const live = inRange.filter((b) => b.status !== "cancelled");
@@ -345,6 +354,7 @@ export function getInsights(range: Range): Insights {
       email: last.email,
       lastDate: last.date,
       lastService: last.service_name,
+      message: rebookMessage(last, now.date),
       daysSince: dateToIndex(now.date) - dateToIndex(last.date),
       visits,
     }))
@@ -400,7 +410,8 @@ export function getInsights(range: Range): Insights {
           date: b.date,
           service: b.service_name,
           paid: paid(b),
-          off: b.discount,
+          off: b.discount + extraOff(b),
+          tip: tipOn(b),
         })),
         ever: {
           visits: ever.length,
@@ -433,7 +444,8 @@ export function getInsights(range: Range): Insights {
     newClients,
     average: done.length ? Math.round(earned / done.length) : 0,
     hours: Math.round((done.reduce((s, b) => s + b.duration_minutes, 0) / 60) * 10) / 10,
-    rewardsGiven: done.reduce((s, b) => s + b.discount, 0),
+    tips: done.reduce((s, b) => s + tipOn(b), 0),
+    discounts: done.reduce((s, b) => s + b.discount + extraOff(b), 0),
     periods: [...periods.values()],
     periodUnit: unit,
     services: [...services.values()].sort((a, b) => b.earned - a.earned),

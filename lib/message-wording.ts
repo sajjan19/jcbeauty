@@ -4,6 +4,8 @@
  * it's sent. Shared by the server and the admin's preview.
  */
 
+import { SITE_URL } from "./site-url";
+
 export type MessageKind =
   | "received"
   | "confirmed"
@@ -12,6 +14,7 @@ export type MessageKind =
   | "touchup"
   | "cancelled"
   | "changed"
+  | "rebook"
   | "declined";
 
 export type Wording = { subject: string; body: string };
@@ -32,6 +35,12 @@ export type MessageInfo = {
   when: string;
   /** What goes under her words by itself. */
   adds: string;
+  /** She sends it herself, so the greeting is part of her words. */
+  byHand?: boolean;
+  /** Only ever a text, so it has no subject to change. */
+  textOnly?: boolean;
+  /** What can be filled in, where it isn't the usual FILLS. */
+  fills?: Record<string, string>;
   original: Wording;
 };
 
@@ -111,12 +120,36 @@ export const MESSAGES: MessageInfo[] = [
     label: "Appointment changed",
     when: "The text or email you send yourself after changing one",
     adds: "",
+    byHand: true,
     original: {
       subject: "Your {service} appointment has changed",
       body:
         "Hi {name}, it's Japman from JC Beauty. Your {service} appointment has been updated. " +
         "It's now {date} at {time}, takes about {length} and is {price}. " +
         "Let me know if that works for you.",
+    },
+  },
+  {
+    kind: "rebook",
+    label: "Due for a rebook",
+    when: "The text you send yourself from Insights",
+    adds: "",
+    byHand: true,
+    textOnly: true,
+    fills: {
+      name: "Sofia",
+      service: "Brow Lamination",
+      date: "November 16",
+      every: "every 4 to 6 weeks",
+      due: "your next one was due between December 14 and December 28",
+    },
+    original: {
+      subject: "Your next {service}",
+      body:
+        "Hi {name}, it's Japman from JC Beauty. Your last {service} was on {date}. " +
+        "I recommend coming back {every}, so {due}. " +
+        "Would you like to book your next visit? " +
+        `You can pick a time here: ${SITE_URL}/book`,
     },
   },
 ];
@@ -129,9 +162,9 @@ export function fillIn(template: string, values: Record<string, string>): string
 }
 
 /** Anything in {curly brackets} that can't be filled in, or null. */
-export function unknownFill(template: string): string | null {
+export function unknownFill(template: string, fills = FILLS): string | null {
   for (const [whole, key] of template.matchAll(/\{([^{}]*)\}/g)) {
-    if (!Object.hasOwn(FILLS, key)) return whole;
+    if (!Object.hasOwn(fills, key)) return whole;
   }
   return null;
 }

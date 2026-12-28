@@ -31,6 +31,7 @@ import { BookingList } from "./booking-list";
 import { CancelBookingButton } from "./cancel-button";
 import { EditBookingButton } from "./edit-booking-form";
 import { ContactsList } from "./contacts-list";
+import { PaidButton } from "./paid";
 import { SampleDataPanel } from "./sample-data-panel";
 import { AdminNav, MoreMenu, type AdminTab } from "./admin-nav";
 import { PhoneCalendar } from "./phone-calendar";
@@ -349,6 +350,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <ContactsList
               contacts={contactsWithHistory}
               today={today}
+              minutes={studioNow().minutes}
               initialSort={await savedContactSort()}
             />
             <SampleDataPanel loaded={sampleDataLoaded()} />
@@ -654,7 +656,9 @@ function BookingCard({
 
         <p className={styles.bookingService}>
           {booking.service_name} ·{" "}
-          {booking.discount > 0 ? (
+          {past && booking.status === "confirmed" ? (
+            <PaidButton booking={booking} />
+          ) : booking.discount > 0 ? (
             <>
               <s>${booking.price}</s> ${booking.price - booking.discount}{" "}
               <span className={styles.rewardFlag}>

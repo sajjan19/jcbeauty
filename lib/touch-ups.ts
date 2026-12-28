@@ -8,8 +8,8 @@ import { addDays } from "./time";
 
 /**
  * "Time for a touch-up?": when a client's last brow, lash or skin visit was
- * long enough ago that it's due again (touchUpWeeks in lib/content.ts) and
- * they have nothing of that kind booked.
+ * due again (touchUpWeeks in lib/content.ts), while they have nothing of
+ * that kind booked.
  *
  * Used by their account page (a card with a Book button) and by the
  * scheduled emails (one reminder per visit, see scheduled-emails.ts).
@@ -50,12 +50,6 @@ export function touchUpsFromBookings(bookings: Booking[], today: string): TouchU
     });
   }
   return result.sort((a, b) => a.due.localeCompare(b.due));
-}
-
-/** What to show on a client's account: due within two weeks, or overdue. */
-export function touchUpsToShow(bookings: Booking[], today: string): TouchUp[] {
-  const soon = addDays(today, 14);
-  return touchUpsFromBookings(bookings, today).filter((t) => t.due <= soon);
 }
 
 /**

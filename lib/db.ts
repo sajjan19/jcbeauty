@@ -204,6 +204,12 @@ function connect(): Database.Database {
     db.exec(`ALTER TABLE bookings ADD COLUMN deposit_paid_at INTEGER`);
   }
 
+  // What the client really paid, tip and all, when that isn't the price
+  // (lib/paid.ts); null means as priced.
+  if (!bookingColumns.some((c) => c.name === "paid_total")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN paid_total INTEGER`);
+  }
+
   // Refer a friend (lib/referrals.ts): the client who sent this person, on
   // their first booking, and what both were promised. discount_kind tells a
   // friend's or thank-you discount from the loyalty reward (null).

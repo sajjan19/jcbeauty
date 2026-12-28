@@ -13,7 +13,7 @@ export function WordingForm({ message, current }: { message: MessageInfo; curren
   const body = useRef<HTMLTextAreaElement>(null);
   /** She has put the cursor somewhere; until then details go on the end. */
   const placed = useRef(false);
-  const { original } = message;
+  const { original, fills = FILLS } = message;
   const isOriginal = words.subject === original.subject && words.body === original.body;
 
   function change(next: Partial<Wording>) {
@@ -71,15 +71,17 @@ export function WordingForm({ message, current }: { message: MessageInfo; curren
           save(words);
         }}
       >
-        <label className="field">
-          <span className="label">Email subject</span>
-          <input
-            className="input"
-            value={words.subject}
-            maxLength={150}
-            onChange={(e) => change({ subject: e.target.value })}
-          />
-        </label>
+        {!message.textOnly && (
+          <label className="field">
+            <span className="label">Email subject</span>
+            <input
+              className="input"
+              value={words.subject}
+              maxLength={150}
+              onChange={(e) => change({ subject: e.target.value })}
+            />
+          </label>
+        )}
         <div>
           <label className="field">
             <span className="label">Message</span>
@@ -96,7 +98,7 @@ export function WordingForm({ message, current }: { message: MessageInfo; curren
           </label>
           <div className={styles.fills} role="group" aria-label="Add a detail to the message">
             <span className={styles.note}>Add:</span>
-            {Object.keys(FILLS).map((key) => (
+            {Object.keys(fills).map((key) => (
               <button key={key} type="button" className={styles.fill} onClick={() => insert(key)}>
                 {key}
               </button>
@@ -106,10 +108,10 @@ export function WordingForm({ message, current }: { message: MessageInfo; curren
 
         <div className={styles.preview}>
           <span className={styles.note}>How it reads</span>
-          <strong>{fillIn(words.subject, FILLS)}</strong>
+          {!message.textOnly && <strong>{fillIn(words.subject, fills)}</strong>}
           <p>
-            {message.kind !== "changed" && `Hi ${FILLS.name},\n\n`}
-            {fillIn(words.body, FILLS)}
+            {!message.byHand && `Hi ${fills.name},\n\n`}
+            {fillIn(words.body, fills)}
           </p>
           {message.adds && <span className={styles.note}>Then, added for you: {message.adds}.</span>}
         </div>

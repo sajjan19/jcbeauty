@@ -100,6 +100,7 @@ function Why({ client, above }: { client: TopClient; above?: TopClient }) {
               <span className={styles.whyNote}>
                 {formatDatePlain(b.date)}
                 {b.off > 0 && `, after ${money(b.off)} off`}
+                {b.tip > 0 && `, with a ${money(b.tip)} tip`}
               </span>
             </span>
             <span className={styles.rankValue}>{money(b.paid)}</span>
