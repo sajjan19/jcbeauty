@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { setDepositPaid } from "@/lib/deposits";
 import { MESSAGES, unknownFill, type MessageKind, type Wording } from "@/lib/message-wording";
-import { setPaidTotal } from "@/lib/bookings";
+import { setPaidTotal, setRebookTexted } from "@/lib/bookings";
 import { saveWording } from "@/lib/messages";
 import { MAX_PAID } from "@/lib/paid";
 import {
@@ -54,6 +54,18 @@ export async function savePaidTotal(id: number, total: number | null): Result {
     return "You can change this once a confirmed appointment has started.";
   }
   revalidatePath("/admin");
+  return null;
+}
+
+/**
+ * She pressed Text on someone due for a rebook, or undid it. The page isn't
+ * refreshed, so the list doesn't reorder under her finger.
+ */
+export async function markRebookTexted(id: number, texted: boolean): Result {
+  await requireAdmin();
+  if (!Number.isInteger(id) || !setRebookTexted(id, texted === true)) {
+    return "That couldn't be saved. Refresh the page and try again.";
+  }
   return null;
 }
 

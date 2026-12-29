@@ -125,6 +125,8 @@ export type TopClient = ClientLine & {
 };
 
 export type FollowUp = {
+  /** Their last visit, which the "Texted" mark is kept on. */
+  bookingId: number;
   name: string;
   phone: string;
   email: string;
@@ -132,6 +134,8 @@ export type FollowUp = {
   lastService: string;
   /** The text inviting them back, filled in and ready to send. */
   message: string;
+  /** The day she texted them about it, or null. */
+  textedOn: string | null;
   daysSince: number;
   visits: number;
 };
@@ -346,22 +350,31 @@ export function getInsights(range: Range): Insights {
       if (b.date > seen.last.date) seen.last = b;
     }
   }
-  const followUps: FollowUp[] = [...latest.entries()]
+  const dueBack: FollowUp[] = [...latest.entries()]
     .filter(([key]) => !upcomingKeys.has(key))
     .map(([, { last, visits }]) => ({
+      bookingId: last.id,
       name: last.client_name,
       phone: last.phone,
       email: last.email,
       lastDate: last.date,
       lastService: last.service_name,
       message: rebookMessage(last, now.date),
+      textedOn: last.rebook_texted_on,
       daysSince: dateToIndex(now.date) - dateToIndex(last.date),
       visits,
     }))
     .filter((f) => f.daysSince >= FOLLOW_UP_DAYS)
     // Regulars first: they're the ones most worth a message.
-    .sort((a, b) => b.visits - a.visits || a.daysSince - b.daysSince)
-    .slice(0, 8);
+    .sort((a, b) => b.visits - a.visits || a.daysSince - b.daysSince);
+  // Eight still to text, then the latest ones she has, so nobody gets it twice.
+  const followUps = [
+    ...dueBack.filter((f) => !f.textedOn).slice(0, 8),
+    ...dueBack
+      .filter((f) => f.textedOn)
+      .sort((a, b) => b.textedOn!.localeCompare(a.textedOn!))
+      .slice(0, 8),
+  ];
 
   // ── New: their first ever appointment (done or booked) is in this period ──
   const firsts = new Map<string, Booking>();

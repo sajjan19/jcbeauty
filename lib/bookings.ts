@@ -56,6 +56,8 @@ export type Booking = {
   deposit_paid_at: number | null;
   /** What they really paid, with a tip or less a discount; null is as priced. */
   paid_total: number | null;
+  /** The day she texted them to rebook after this visit, or null. */
+  rebook_texted_on: string | null;
   /** The client who sent them, on a friend's first booking. */
   referred_by: number | null;
   created_at: string;
@@ -747,6 +749,15 @@ export function setPaidTotal(id: number, total: number | null): boolean {
     id,
   );
   return true;
+}
+
+/** Marks that they've been texted to rebook, or takes the mark off. */
+export function setRebookTexted(id: number, texted: boolean): boolean {
+  return (
+    db
+      .prepare(`UPDATE bookings SET rebook_texted_on = ? WHERE id = ? AND status = 'confirmed'`)
+      .run(texted ? studioNow().date : null, id).changes > 0
+  );
 }
 
 export function setBookingStatus(

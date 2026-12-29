@@ -210,6 +210,12 @@ function connect(): Database.Database {
     db.exec(`ALTER TABLE bookings ADD COLUMN paid_total INTEGER`);
   }
 
+  // The day Japman texted them to come back, kept on the visit it was about:
+  // once they've been in again, that visit is a new one with no mark.
+  if (!bookingColumns.some((c) => c.name === "rebook_texted_on")) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN rebook_texted_on TEXT`);
+  }
+
   // Refer a friend (lib/referrals.ts): the client who sent this person, on
   // their first booking, and what both were promised. discount_kind tells a
   // friend's or thank-you discount from the loyalty reward (null).

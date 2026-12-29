@@ -7,9 +7,10 @@ import {
   type RangePreset,
 } from "@/lib/insights";
 import { dueFor } from "@/lib/paid";
-import { formatTime12 } from "@/lib/time";
+import { formatTime12, studioNow } from "@/lib/time";
 import { GrowBars } from "./grow-bars";
 import { PaidButton } from "./paid";
+import { RebookRow } from "./rebook-row";
 import { RangeSelect } from "./range-select";
 import { TopClients } from "./top-clients";
 import styles from "./insights.module.css";
@@ -23,6 +24,9 @@ const PRESETS: { preset: RangePreset; label: string }[] = [
 ];
 
 const money = (n: number) => `$${n.toLocaleString("en-CA")}`;
+
+/** "Dec 28". */
+const dayOnly = (date: string) => shortDate(date).replace(/, \d{4}$/, "");
 
 const STATE_LABEL = {
   done: "Done",
@@ -130,32 +134,29 @@ export function InsightsTab({
           <p className={styles.cardHint}>
             Clients who haven&apos;t been in for {Math.round(FOLLOW_UP_DAYS / 7)}+ weeks and
             have nothing booked. Regulars first. Text opens your message, ready to
-            send. <Link href="/admin?tab=messages">Change the words</Link>
+            send, and marks them as texted. <Link href="/admin?tab=messages">Change the words</Link>
           </p>
           {data.followUps.length === 0 ? (
             <p className={styles.empty}>Everyone&apos;s been in recently or has something booked.</p>
           ) : (
             <ul className={styles.clientList}>
               {data.followUps.map((f) => (
-                <li key={f.name + f.lastDate} className={styles.followRow}>
-                  <span className={styles.followMain}>
-                    <span className={styles.rankName}>{f.name}</span>
-                    <span className={styles.rankSub}>
-                      {f.lastService} · {Math.round(f.daysSince / 7)} weeks ago · {f.visits}{" "}
-                      {f.visits === 1 ? "visit" : "visits"}
-                    </span>
-                  </span>
-                  {f.phone && (
-                    // "?&body=" is the form both iPhone and Android understand.
-                    <a
-                      className={styles.textLink}
-                      href={`sms:${f.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(f.message)}`}
-                      aria-label={`Text ${f.name}`}
-                    >
-                      Text
-                    </a>
-                  )}
-                </li>
+                <RebookRow
+                  key={f.bookingId}
+                  id={f.bookingId}
+                  name={f.name}
+                  about={`${f.lastService} · ${Math.round(f.daysSince / 7)} weeks ago · ${f.visits} ${
+                    f.visits === 1 ? "visit" : "visits"
+                  }`}
+                  // "?&body=" is the form both iPhone and Android understand.
+                  href={
+                    f.phone
+                      ? `sms:${f.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(f.message)}`
+                      : null
+                  }
+                  textedOn={f.textedOn && dayOnly(f.textedOn)}
+                  today={dayOnly(studioNow().date)}
+                />
               ))}
             </ul>
           )}

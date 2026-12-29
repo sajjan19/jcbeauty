@@ -544,6 +544,30 @@
   background: var(--shell);
 }
 
+.texted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+}
+
+.undo {
+  padding: 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.textProblem {
+  font-size: 0.8125rem;
+  color: #c2413a;
+}
+
 /* ── Period as a dropdown on phones ── */
 
 .rangeSelect {
@@ -604,11 +628,13 @@
   }
 
   /* Looks the same size, but catches a finger all round. */
-  .textLink {
+  .textLink,
+  .undo {
     position: relative;
   }
 
-  .textLink::after {
+  .textLink::after,
+  .undo::after {
     content: "";
     position: absolute;
     inset: -8px -4px;
