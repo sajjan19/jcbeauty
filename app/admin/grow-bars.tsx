@@ -28,22 +28,7 @@ export function GrowBars({
       shown.current = range;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const columns = gsap.utils.toArray<HTMLElement>("[data-column]", root.current);
       const lines = gsap.utils.toArray<HTMLElement>("[data-line]", root.current);
-      if (columns.length > 0) {
-        // Starts at 99%, which leaves the line along the bottom in place.
-        gsap.fromTo(
-          columns,
-          { clipPath: "inset(99% 0% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.4,
-            ease: "power3.out",
-            stagger: { amount: 0.12 },
-            clearProps: "clipPath",
-          },
-        );
-      }
       if (lines.length > 0) {
         gsap.fromTo(
           lines,
