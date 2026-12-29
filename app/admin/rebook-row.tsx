@@ -5,7 +5,7 @@ import { markRebookTexted } from "./site-actions";
 import styles from "./insights.module.css";
 
 /**
- * Someone due for a rebook. Text opens her own Messages with the words
+ * Someone worth texting to book again. Text opens her own Messages with the words
  * filled in and marks them as texted. There's no way to know whether she
  * went on to press send, so the mark can be undone.
  */

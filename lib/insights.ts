@@ -150,15 +150,8 @@ export type Insights = {
   weekdays: { day: string; appointments: number; earned: number }[];
   /** Regulars who haven't been back in a while and have nothing booked. */
   followUps: FollowUp[];
-  /** Clients whose very first visit falls in this period, newest first. */
-  newClientList: {
-    name: string;
-    phone: string;
-    firstDate: string;
-    firstService: string;
-    visits: number;
-    booked: boolean;
-  }[];
+  /** In once, lately, with nothing booked: a second visit makes a regular. */
+  notRebooked: FollowUp[];
   /** Confirmed, already happened, after discounts. */
   earned: number;
   done: number;
@@ -171,6 +164,7 @@ export type Insights = {
   cancelledCount: number;
   cancelledValue: number;
   clients: number;
+  /** Whose very first appointment falls in this range. */
   newClients: number;
   average: number;
   hours: number;
@@ -260,7 +254,7 @@ export function getInsights(range: Range): Insights {
     line.earned += paid(b);
     clients.set(key, line);
   }
-  const newClients = new Set(done.filter((b) => b.first_time === 1).map(personKey)).size;
+
 
   const state = (b: Booking): "done" | "booked" | "waiting" | "missed" =>
     b.status === "confirmed"
@@ -340,41 +334,67 @@ export function getInsights(range: Range): Insights {
       .filter((b) => b.status !== "cancelled" && !happened(b))
       .map(personKey),
   );
-  const latest = new Map<string, { last: Booking; visits: number }>();
+  const latest = new Map<string, { last: Booking; visits: number; days: Set<string> }>();
   for (const b of doneEver) {
     const key = personKey(b);
     const seen = latest.get(key);
-    if (!seen) latest.set(key, { last: b, visits: 1 });
+    if (!seen) latest.set(key, { last: b, visits: 1, days: new Set([b.date]) });
     else {
       seen.visits++;
+      seen.days.add(b.date);
       if (b.date > seen.last.date) seen.last = b;
     }
   }
-  const dueBack: FollowUp[] = [...latest.entries()]
-    .filter(([key]) => !upcomingKeys.has(key))
-    .map(([, { last, visits }]) => ({
-      bookingId: last.id,
-      name: last.client_name,
-      phone: last.phone,
-      email: last.email,
-      lastDate: last.date,
-      lastService: last.service_name,
-      message: rebookMessage(last, now.date),
-      textedOn: last.rebook_texted_on,
-      daysSince: dateToIndex(now.date) - dateToIndex(last.date),
-      visits,
-    }))
-    .filter((f) => f.daysSince >= FOLLOW_UP_DAYS)
-    // Regulars first: they're the ones most worth a message.
-    .sort((a, b) => b.visits - a.visits || a.daysSince - b.daysSince);
+  const followUp = (
+    { last, visits }: { last: Booking; visits: number },
+    kind: "rebook" | "secondvisit",
+  ): FollowUp => ({
+    bookingId: last.id,
+    name: last.client_name,
+    phone: last.phone,
+    email: last.email,
+    lastDate: last.date,
+    lastService: last.service_name,
+    message: rebookMessage(last, now.date, kind),
+    textedOn: last.rebook_texted_on,
+    daysSince: dateToIndex(now.date) - dateToIndex(last.date),
+    visits,
+  });
   // Eight still to text, then the latest ones she has, so nobody gets it twice.
-  const followUps = [
-    ...dueBack.filter((f) => !f.textedOn).slice(0, 8),
-    ...dueBack
+  const textedLast = (list: FollowUp[]) => [
+    ...list.filter((f) => !f.textedOn).slice(0, 8),
+    ...list
       .filter((f) => f.textedOn)
       .sort((a, b) => b.textedOn!.localeCompare(a.textedOn!))
       .slice(0, 8),
   ];
+  const nothingBooked = [...latest.entries()]
+    .filter(([key]) => !upcomingKeys.has(key))
+    .map(([, line]) => line);
+
+  const followUps = textedLast(
+    nothingBooked
+      .map((line) => followUp(line, "rebook"))
+      .filter((f) => f.daysSince >= FOLLOW_UP_DAYS)
+      // A thank-you sent soon after the visit isn't this text.
+      .map((f) =>
+        f.textedOn && f.textedOn < addDays(f.lastDate, FOLLOW_UP_DAYS)
+          ? { ...f, textedOn: null }
+          : f,
+      )
+      // Regulars first: they're the ones most worth a message.
+      .sort((a, b) => b.visits - a.visits || a.daysSince - b.daysSince),
+  );
+
+  // ── New and not rebooked: in on one day only, until they're due above ──
+  const notRebooked = textedLast(
+    nothingBooked
+      .filter((line) => line.days.size === 1)
+      .map((line) => followUp(line, "secondvisit"))
+      .filter((f) => f.daysSince >= 1 && f.daysSince < FOLLOW_UP_DAYS)
+      // The longest wait first: they're the closest to being due.
+      .sort((a, b) => b.daysSince - a.daysSince),
+  );
 
   // ── New: their first ever appointment (done or booked) is in this period ──
   const firsts = new Map<string, Booking>();
@@ -386,19 +406,9 @@ export function getInsights(range: Range): Insights {
       firsts.set(key, b);
     }
   }
-  const visitCount = new Map<string, number>();
-  for (const b of doneEver) visitCount.set(personKey(b), (visitCount.get(personKey(b)) ?? 0) + 1);
-  const newClientList = [...firsts.entries()]
-    .filter(([, b]) => b.date >= range.from && b.date <= range.to)
-    .map(([key, b]) => ({
-      name: b.client_name,
-      phone: b.phone,
-      firstDate: b.date,
-      firstService: b.service_name,
-      visits: visitCount.get(key) ?? 0,
-      booked: upcomingKeys.has(key),
-    }))
-    .sort((a, b) => b.firstDate.localeCompare(a.firstDate));
+  const newClients = [...firsts.values()].filter(
+    (b) => b.date >= range.from && b.date <= range.to,
+  ).length;
 
   // ── Top clients: by what they've paid, then by how often they came ──
   const newestFirst = (a: Booking, b: Booking) =>
@@ -441,10 +451,10 @@ export function getInsights(range: Range): Insights {
   return {
     range,
     previous,
-    newClientList,
     returningClients,
     weekdays,
     followUps,
+    notRebooked,
     earned,
     done: done.length,
     booked: sum(booked),

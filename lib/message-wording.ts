@@ -15,6 +15,7 @@ export type MessageKind =
   | "cancelled"
   | "changed"
   | "rebook"
+  | "secondvisit"
   | "declined";
 
 export type Wording = { subject: string; body: string };
@@ -155,6 +156,32 @@ export const MESSAGES: MessageInfo[] = [
         "Next due: {due}\n\n" +
         // Messages pulls a link at the very end out into its own bubble, so
         // there are words after it, and no "https://" to read past.
+        `Book here: ${SITE_URL.replace("https://", "")}/book\n\n` +
+        "Hope to see you soon!",
+    },
+  },
+  {
+    kind: "secondvisit",
+    label: "New client, not rebooked",
+    when: "The text you send yourself from Insights",
+    adds: "",
+    byHand: true,
+    textOnly: true,
+    fills: {
+      name: "Sofia",
+      service: "Brow Lamination",
+      date: "December 20",
+      every: "every 4 to 6 weeks",
+      due: "January 17 to 31",
+    },
+    original: {
+      subject: "Your next {service}",
+      // Doesn't say "first visit": they may have come before the website.
+      body:
+        "Hi {name}, it's Japman from JC Beauty. Thank you for coming in! " +
+        "Want to book your next visit?\n\n" +
+        "Service: {service}\n" +
+        "Next due: {due}\n\n" +
         `Book here: ${SITE_URL.replace("https://", "")}/book\n\n` +
         "Hope to see you soon!",
     },

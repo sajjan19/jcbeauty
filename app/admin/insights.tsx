@@ -4,6 +4,7 @@ import {
   getInsights,
   resolveRange,
   shortDate,
+  type FollowUp,
   type RangePreset,
 } from "@/lib/insights";
 import { dueFor } from "@/lib/paid";
@@ -27,6 +28,22 @@ const money = (n: number) => `$${n.toLocaleString("en-CA")}`;
 
 /** "Dec 28". */
 const dayOnly = (date: string) => shortDate(date).replace(/, \d{4}$/, "");
+
+const ago = (days: number) =>
+  days === 1 ? "yesterday" : days < 14 ? `${days} days ago` : `${Math.round(days / 7)} weeks ago`;
+
+/** What a row needs, worked out here so the text is ready before she taps. */
+const rebookRow = (f: FollowUp, extra?: string) => ({
+  id: f.bookingId,
+  name: f.name,
+  about: [f.lastService, ago(f.daysSince), extra].filter(Boolean).join(" · "),
+  // "?&body=" is the form both iPhone and Android understand.
+  href: f.phone
+    ? `sms:${f.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(f.message)}`
+    : null,
+  textedOn: f.textedOn && dayOnly(f.textedOn),
+  today: dayOnly(studioNow().date),
+});
 
 const STATE_LABEL = {
   done: "Done",
@@ -141,36 +158,41 @@ export function InsightsTab({
           ) : (
             <ul className={styles.clientList}>
               {data.followUps.map((f) => (
-                <RebookRow
-                  key={f.bookingId}
-                  id={f.bookingId}
-                  name={f.name}
-                  about={`${f.lastService} · ${Math.round(f.daysSince / 7)} weeks ago · ${f.visits} ${
-                    f.visits === 1 ? "visit" : "visits"
-                  }`}
-                  // "?&body=" is the form both iPhone and Android understand.
-                  href={
-                    f.phone
-                      ? `sms:${f.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(f.message)}`
-                      : null
-                  }
-                  textedOn={f.textedOn && dayOnly(f.textedOn)}
-                  today={dayOnly(studioNow().date)}
-                />
+                <RebookRow key={f.bookingId} {...rebookRow(f, `${f.visits} ${f.visits === 1 ? "visit" : "visits"}`)} />
               ))}
             </ul>
           )}
         </section>
 
-        {/* ── Clients ── */}
-        <section className={styles.card}>
-          <h3 className={styles.cardTitle}>Top clients</h3>
-          {data.topClients.length === 0 ? (
-            <p className={styles.empty}>No appointments done in this period yet.</p>
-          ) : (
-            <TopClients clients={data.topClients} period={range.label} />
-          )}
-        </section>
+        <div className={styles.stack}>
+          {/* ── In once, not booked again ── */}
+          <section className={styles.card}>
+            <h3 className={styles.cardTitle}>New clients to rebook</h3>
+            <p className={styles.cardHint}>
+              In once in the last {Math.round(FOLLOW_UP_DAYS / 7)} weeks, with nothing booked
+              since. <Link href="/admin?tab=messages">Change the words</Link>
+            </p>
+            {data.notRebooked.length === 0 ? (
+              <p className={styles.empty}>No new clients waiting to rebook.</p>
+            ) : (
+              <ul className={styles.clientList}>
+                {data.notRebooked.map((f) => (
+                  <RebookRow key={f.bookingId} {...rebookRow(f)} />
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* ── Clients ── */}
+          <section className={styles.card}>
+            <h3 className={styles.cardTitle}>Top clients</h3>
+            {data.topClients.length === 0 ? (
+              <p className={styles.empty}>No appointments done in this period yet.</p>
+            ) : (
+              <TopClients clients={data.topClients} period={range.label} />
+            )}
+          </section>
+        </div>
       </div>
 
       {/* ── By month, for a longer stretch ── */}
@@ -205,15 +227,7 @@ export function InsightsTab({
         </div>
         <div>
           <dt>New clients</dt>
-          <dd>
-            {data.newClientList.length > 0 ? (
-              <a href="#new-clients" className={styles.statLink}>
-                {data.newClientList.length}
-              </a>
-            ) : (
-              0
-            )}
-          </dd>
+          <dd>{data.newClients}</dd>
         </div>
         <div>
           <dt>Came back</dt>
@@ -290,44 +304,6 @@ export function InsightsTab({
           )}
         </section>
       </div>
-
-      {/* ── New clients ── */}
-      <section className={styles.card} id="new-clients">
-        <h3 className={styles.cardTitle}>
-          New clients <span className={styles.count}>{data.newClientList.length}</span>
-        </h3>
-        <p className={styles.cardHint}>
-          People whose first appointment with you falls in this period,
-          including first visits still to come.
-        </p>
-        {data.newClientList.length === 0 ? (
-          <p className={styles.empty}>No new clients in this period.</p>
-        ) : (
-          <ul className={styles.clientList}>
-            {data.newClientList.map((c) => (
-              <li key={c.name + c.firstDate} className={styles.followRow}>
-                <span className={styles.followMain}>
-                  <span className={styles.rankName}>{c.name}</span>
-                  <span className={styles.rankSub}>
-                    First: {c.firstService}, {shortDate(c.firstDate).replace(/, \d{4}$/, "")}
-                    {" · "}
-                    {c.visits === 0
-                      ? "not in yet"
-                      : c.visits === 1
-                        ? c.booked ? "1 visit, booked again" : "1 visit, not rebooked"
-                        : `${c.visits} visits`}
-                  </span>
-                </span>
-                {c.phone && (
-                  <a className={styles.textLink} href={`sms:${c.phone.replace(/[^\d+]/g, "")}`}>
-                    Text
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {/* ── Which ones ── */}
       <section className={styles.card}>

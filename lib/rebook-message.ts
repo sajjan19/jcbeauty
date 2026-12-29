@@ -8,7 +8,11 @@ import { addDays, dateToIndex, formatDatePlain } from "./time";
  * The text inviting a client back: when they were last in, and when it's
  * best to return for that kind of service (comeBackWeeks in content.ts).
  */
-export function rebookMessage(last: Booking, today: string): string {
+export function rebookMessage(
+  last: Booking,
+  today: string,
+  kind: "rebook" | "secondvisit" = "rebook",
+): string {
   // "November 16": the year only matters once it's about a year ago.
   const day = (date: string) =>
     dateToIndex(today) - dateToIndex(date) > 300
@@ -34,7 +38,7 @@ export function rebookMessage(last: Booking, today: string): string {
     }
   }
 
-  return fillIn(wordingFor("rebook").body, {
+  return fillIn(wordingFor(kind).body, {
     name: last.client_name.trim().split(" ")[0] || "there",
     service: last.service_name,
     date: day(last.date),
