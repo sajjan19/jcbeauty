@@ -14,6 +14,7 @@ import { formatDuration } from "@/lib/time";
 import { BusinessDetails } from "@/components/business-details";
 import { LogoLockup } from "@/components/logo";
 import { GalleryGrid } from "@/components/gallery-grid";
+import { ResultStack } from "@/components/result-stack";
 import styles from "./page.module.css";
 import { DrawnSteps } from "@/components/drawn-steps";
 
@@ -27,6 +28,10 @@ export default function HomePage() {
       return inCategory.find((s) => s.popular) ?? inCategory[0];
     })
     .filter(Boolean);
+  const results = getGallery();
+  const pairs = results
+    .flatMap((item) => (item.pair ? [{ ...item, pair: item.pair }] : []))
+    .slice(0, 4);
   const fromPrice = Math.min(...services.map((s) => s.price));
 
   return (
@@ -225,12 +230,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Same tiles as the gallery page, so a paired one opens the
-              before and after slider here too. */}
-          <GalleryGrid
-            items={getGallery().slice(0, 4)}
-            className={styles.galleryStrip}
-          />
+          {/* The stack needs befores to go with the afters. Without at least
+              two pairs, it's the same tiles as the gallery page. */}
+          {pairs.length > 1 ? (
+            <ResultStack items={pairs} />
+          ) : (
+            <GalleryGrid items={results.slice(0, 4)} className={styles.galleryStrip} />
+          )}
 
           <div className={styles.sectionFoot}>
             <Link href="/gallery" className="btn btn-outline">

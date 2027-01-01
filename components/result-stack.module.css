@@ -1,0 +1,133 @@
+/* Flex, not margins: a margin would let go of the covered cards early. */
+.stack {
+  --head: 76px;
+  --peek: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10svh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each one stops a little lower, so the edges of the pile show. */
+.slot {
+  position: sticky;
+  top: calc(var(--head) + var(--sp-3) + var(--i) * var(--peek));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  /* Always fits under the header with the whole pile showing. */
+  height: min(520px, calc(100svh - var(--head) - 72px));
+  padding: var(--sp-5);
+  background: var(--bone);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 -6px 24px rgba(42, 37, 34, 0.08);
+  transform-origin: 50% 0;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.2;
+  color: var(--char);
+}
+
+.photos {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--shell);
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.tag,
+.compare {
+  position: absolute;
+  bottom: var(--sp-3);
+  padding: 4px var(--sp-3);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.tag {
+  left: var(--sp-3);
+  color: var(--bone);
+  background: rgba(22, 19, 15, 0.68);
+}
+
+.compare {
+  right: var(--sp-3);
+  color: var(--char);
+  background: var(--bone);
+}
+
+@media (max-width: 759px) {
+  .card {
+    height: min(560px, calc(100svh - var(--head) - 64px));
+    padding: var(--sp-3);
+    gap: var(--sp-3);
+  }
+
+  .name {
+    font-size: 1.375rem;
+  }
+
+  .photos {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+}
+
+/* A phone on its side is too short to pile anything up. */
+@media (max-height: 479px), (prefers-reduced-motion: reduce) {
+  .stack {
+    gap: var(--sp-5);
+  }
+
+  .slot {
+    position: static;
+  }
+
+  .card {
+    height: auto;
+    box-shadow: none;
+  }
+
+  .photo {
+    aspect-ratio: 7 / 5;
+  }
+}
+
+@media (max-height: 479px) and (min-width: 480px) {
+  .photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+}
